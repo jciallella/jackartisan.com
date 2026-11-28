@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jack Artisan</title>
+  <meta name="description" content="Jack Artisan — maker and game developer. Home of FogWright.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav>
+      <div class="brand">Jack <span>Artisan</span></div>
+      <div class="links">
+        <a href="/">Home</a>
+        <a href="/fogwright.html">FogWright</a>
+        <a href="/fogwright-privacy.html">Privacy</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="eyebrow">Maker &amp; Game Developer</div>
+      <h1>Hi, I'm Jack.</h1>
+      <p class="lead">
+        I design and build things — on the computer and in the shop. This site is home to
+        my apps and games, starting with my first mobile game, FogWright.
+      </p>
+    </section>
+
+    <div class="card">
+      <div class="eyebrow">First Release</div>
+      <h2>FogWright</h2>
+      <p>
+        An Android tower-defense roguelike. Lay the road, raise the towers, and guard
+        the heart of your isle through seven roads of fog-born enemies.
+      </p>
+      <a class="btn" href="/fogwright.html">Learn more</a>
+      <a class="btn-secondary" href="/fogwright-privacy.html">Privacy Policy</a>
+    </div>
+  </main>
+
+  <footer>
+    &copy; <span id="year"></span> Jack Artisan. All rights reserved.
+  </footer>
+  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>
