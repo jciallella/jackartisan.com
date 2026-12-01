@@ -257,6 +257,7 @@ a{color:var(--holo)}
 .edit input[type=text],.edit input[type=number],.edit select,.edit textarea{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:42px;width:100%}
 .edit .chk{flex-direction:row;align-items:center;gap:8px;font-size:15px;color:var(--ink)}
 .edit .chk input{width:22px;height:22px}
+#woodCv{width:100%;height:auto;display:block;border-radius:10px;box-shadow:0 6px 18px rgba(22,33,43,.25)}
 .ll{font-family:var(--mono);font-size:11.5px;color:var(--mute)}
 .coach{border:1px solid;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
 .coach .step{display:flex;gap:10px;align-items:center;font-weight:700;font-size:15px}
@@ -305,7 +306,7 @@ a{color:var(--holo)}
           <button class="btn go" id="bLayers" aria-expanded="false" style="background:rgba(4,12,22,.8);font-family:var(--display)">Layers</button>
         </div>
         <div class="hud" id="hudTR"></div>
-        <div class="hud" id="hudBL"><div id="hint"></div><div style="display:flex;gap:6px;margin-top:6px;pointer-events:auto"><button class="btn" id="bReset">Reset</button><button class="btn go" id="bFull" aria-pressed="false">Full map</button></div></div>
+        <div class="hud" id="hudBL"><div id="hint"></div><div style="display:flex;gap:6px;margin-top:6px;pointer-events:auto"><button class="btn" id="bReset">Reset</button><button class="btn go" id="bFull" aria-pressed="false">Full map</button><button class="btn" id="bWood" style="border-color:#c9a36b;color:#f0d9b0">Buy in wood</button></div></div>
         <div id="info" hidden></div>
         <div id="toast" role="status" hidden></div>
         <div id="sheet" hidden>
@@ -1133,6 +1134,24 @@ function openProfile(i){var b=BEACONS[i],p=PROF[b.n],x=PEEPS[b.n],me=!p,el=$('pr
     $('mePhoto').onchange=function(){var f=this.files&&this.files[0];if(!f)return;var img=new Image();img.onload=function(){var c=document.createElement('canvas');c.width=c.height=160;var sz=Math.min(img.width,img.height);
         c.getContext('2d').drawImage(img,(img.width-sz)/2,(img.height-sz)/2,sz,sz,0,0,160,160);ME.photo=c.toDataURL('image/jpeg',.8);saveMe();renderCrew();openProfile(0);};img.src=URL.createObjectURL(f);};}
   else el.scrollTop=0;}
+var WOOD={size:'18 × 13 in',wood:'Maple',lakes:true,names:false},WTONE={Maple:[232,203,158],Walnut:[128,88,60],Cherry:[186,112,76]};
+function drawWood(){var c=$('woodCv');if(!c)return;var px=4,x=c.getContext('2d'),t=WTONE[WOOD.wood],m=14;c.width=NX*px+m*2;c.height=NY*px+m*2;
+  x.fillStyle='rgb('+(t[0]*.55|0)+','+(t[1]*.55|0)+','+(t[2]*.55|0)+')';x.fillRect(0,0,c.width,c.height);
+  for(var j=0;j<NY;j++)for(var i=0;i<NX;i++){var id=j*NX+i,L=Math.min(9,Math.max(0,Math.floor((GH[id]-280)/205))),f=.62+.38*L/9+Math.sin((j*7+i*.6)*.9)*.025;
+    var nb=(i>0&&j<NY-1)?Math.min(9,Math.max(0,Math.floor((GH[id+NX-1]-280)/205))):L;if(nb>L)f*=.8;else if(nb<L)f*=1.06;
+    var lake=false;if(WOOD.lakes)for(var q=0;q<LK.length;q++)if(lakeD(LK[q],GX[id],GY[id])<1)lake=true;
+    x.fillStyle=lake?'rgb(52,120,190)':'rgb('+Math.min(255,t[0]*f|0)+','+Math.min(255,t[1]*f|0)+','+Math.min(255,t[2]*f|0)+')';x.fillRect(m+i*px,m+(NY-1-j)*px,px,px);}
+  if(WOOD.names){x.font='600 9px Barlow,sans-serif';x.textAlign='center';x.fillStyle='rgba(40,24,12,.85)';AREAS.forEach(function(a){if(a.kind!=='crag')return;var fx=(a.x+WKM/2)/WKM*(NX-1),fy=(a.y+HKM/2)/HKM*(NY-1);x.fillText(a.name,m+fx*px,m+(NY-1-fy)*px-3);});}
+  x.strokeStyle='rgba(40,24,12,.5)';x.lineWidth=2;x.strokeRect(m-1,m-1,NX*px+2,NY*px+2);}
+function woodText(){return 'Carved wood topo map of the Shawangunk Ridge. Size: '+WOOD.size+'. Wood: '+WOOD.wood+'. Lakes in blue epoxy: '+(WOOD.lakes?'yes':'no')+'. Engraved crag names: '+(WOOD.names?'yes':'no')+'.';}
+function openWood(){var el=$('profile');function opt(key,vals){return '<div class="pick">'+vals.map(function(v){return '<button class="chip" data-wopt="'+key+':'+v+'" aria-pressed="'+(WOOD[key]===v)+'">'+v+'</button>';}).join('')+'</div>';}
+  el.innerHTML='<div class="ph" style="grid-template-columns:1fr 40px"><div><b>The ridge, carved in wood</b><span>CNC-carved topo map of the Gunks, made to order</span></div><button class="x" data-pclose="1" aria-label="Close">×</button></div>'+
+   '<canvas id="woodCv" role="img" aria-label="Preview of the carved wood map"></canvas><span class="cap" style="font-size:12.5px;color:var(--mute)">Preview from the app\'s stylized terrain. The real carve is cut from survey elevation data.</span>'+
+   '<h2>Size</h2>'+opt('size',['12 × 9 in','18 × 13 in','24 × 18 in'])+'<h2>Wood</h2>'+opt('wood',['Maple','Walnut','Cherry'])+
+   '<h2>Extras</h2><div class="pick"><button class="chip" data-wtog="lakes" aria-pressed="'+WOOD.lakes+'">Lakes in blue epoxy</button><button class="chip" data-wtog="names" aria-pressed="'+WOOD.names+'">Engraved crag names</button></div>'+
+   '<h2>Order</h2><div class="coach"><p style="margin:0;font-size:14.5px" id="woodSum">'+esc(woodText())+'</p><button class="btn" data-wcopy="1">1. Copy these details</button>'+
+   '<a class="fileBtn" href="https://jackartisan.com/quote.html" style="text-decoration:none">2. Request a quote at Jack Artisan</a><span style="font-size:12.5px;color:var(--mute)">Paste the details into the quote form. Price and lead time come back with the quote.</span></div>';
+  el.hidden=false;el.scrollTop=0;document.body.classList.remove('full');$('bFull').textContent='Full map';$('bFull').setAttribute('aria-pressed',false);drawWood();}
 function renderCrew(){$('crew').innerHTML=BEACONS.map(function(b,i){var open=b.me?ME.open:PEEPS[b.n].open;return '<button class="cw'+(b.me?' me':'')+'" data-beacon="'+i+'">'+avatar(b)+'<span><b>'+esc(dn(b))+'</b><small>'+esc(b.st)+'</small></span><span class="tag'+(open?' ok':'')+'">'+(open?'Open to climb':'Busy')+'</span></button>';}).join('')+
   '<button class="btn" data-mebeacon="1">Drop my beacon at the map crosshair</button>';}
 var LYR=[['trek','My trek · demo','Breadcrumb trail','#ffb454'],['friends','Friends · demo','You and your crew','#5df2c3'],['crags','Crags','Roped cliffs','#ff5fa2'],['boulders','Boulders','Bouldering zones','#b79bff'],['roads','Roads','US 44/55, NY 299','#ffb454'],['trails','Trails','Carriage roads, footpaths','#f0e1be'],
@@ -1285,7 +1304,10 @@ $('legend').innerHTML=BANDS.map(function(b){return '<span><i style="background:'
 $('areaSel').onchange=function(){if(this.value)selectArea(this.value,false);else{S.fa='';S.area=null;goal={yaw:cam.yaw,pitch:HOME.pitch,dist:HOME.dist,tx:0,ty:0,tz:HOME.tz};if(S.mode==='wall')setMode('ridge');renderAll();}};
 $('q').oninput=function(){S.q=this.value;renderRoutes();};
 document.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;
-  if(t.dataset.av){ME.av=+t.dataset.av;ME.photo='';saveMe();renderCrew();var st=$('profile').scrollTop;openProfile(0);$('profile').scrollTop=st;}
+  if(t.dataset.wopt){var wo=t.dataset.wopt.split(':');WOOD[wo[0]]=wo[1];var ws=$('profile').scrollTop;openWood();$('profile').scrollTop=ws;}
+  else if(t.dataset.wtog){WOOD[t.dataset.wtog]=!WOOD[t.dataset.wtog];var ws2=$('profile').scrollTop;openWood();$('profile').scrollTop=ws2;}
+  else if(t.dataset.wcopy){try{navigator.clipboard.writeText(woodText()).then(function(){toast('Order details copied');},function(){toast('Copy blocked. Select the text above instead.');});}catch(_){toast('Copy blocked. Select the text above instead.');}}
+  else if(t.dataset.av){ME.av=+t.dataset.av;ME.photo='';saveMe();renderCrew();var st=$('profile').scrollTop;openProfile(0);$('profile').scrollTop=st;}
   else if(t.dataset.wave){var wv=t.dataset.wave.split(':');toast(wv[1]+' sent to '+BEACONS[+wv[0]].n+' (demo, not delivered)');}
   else if(t.dataset.pclose){$('profile').hidden=true;}
   else if(t.dataset.pmap){$('profile').hidden=true;showBeacon(+t.dataset.pmap);}
@@ -1342,6 +1364,7 @@ $('vidIn').onchange=function(){var f=this.files&&this.files[0];if(!f)return;var 
       i++;if(i<times.length)v.currentTime=times[i];else{v.onseeked=null;v.currentTime=0;}}
     v.onseeked=grab;v.currentTime=times[0];};};
 renderLayers();renderGame();renderCrew();
+$('bWood').onclick=openWood;
 $('tkGo').onclick=function(){if(TREK.i>=TREK.path.length-1){TREK.i=0;TREK.dist=0;TREK.gain=0;}TREK.on=!TREK.on;if(TREK.on){BEACONS[0].st='On the move, tracking';renderCrew();if(S.mode!=='ridge')setMode('ridge');var p=TREK.path[Math.floor(TREK.i)];goal={yaw:cam.yaw,pitch:.75,dist:9,tx:p[0]+1,ty:p[1]+.6,tz:zOf(hAt(p[0],p[1]))};}trekUI();};
 $('tkReset').onclick=function(){TREK.on=false;TREK.i=0;TREK.dist=0;TREK.gain=0;var l=TREKP[0];BEACONS[0].lat=l[0];BEACONS[0].lon=l[1];BEACONS[0].st='At the West Trapps lot';renderCrew();trekUI();};
 $('lakeBars').innerHTML=LAKES.slice().sort(function(a,b){return b[5]-a[5];}).map(function(l){return '<div class="bar"><span>'+esc(l[0].replace('Lake ',''))+'</span><div><i style="width:'+(l[5]/2289*100)+'%"></i></div><em>'+esc(l[7])+'</em></div><div class="ll" style="margin:-3px 0 2px">'+fmtLL(l[1],l[2])+'</div>';}).join('');
