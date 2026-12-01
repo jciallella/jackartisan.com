@@ -20,7 +20,7 @@
   <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="preload" href="fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=649d954c">
+  <link rel="stylesheet" href="style.css?v=dfb456a6">
   <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -58,16 +58,16 @@
       <ol class="steps">
         <li><strong>Tell me about the job.</strong> The more detail, the better the estimate.</li>
         <li><strong>Send it.</strong> Your email app opens with everything filled in. Hit send there.</li>
-        <li><strong>I reply</strong> with questions or a price.</li>
+        <li><strong>I reply.</strong> With questions or a price.</li>
       </ol>
       <p class="quote-alt">Rather write it yourself? <a href="mailto:jciallella@gmail.com">jciallella@gmail.com</a></p>
     </aside>
     <form class="quote-form" id="quote-form" action="mailto:jciallella@gmail.com" method="post" enctype="text/plain" novalidate>
-      <fieldset>
-        <legend>What do you need?</legend>
-        <div class="picks"><label class="pick"><input type="checkbox" name="service" value="Photography"><span>Photography</span></label><label class="pick"><input type="checkbox" name="service" value="Design"><span>Design</span></label><label class="pick"><input type="checkbox" name="service" value="Woodwork"><span>Woodwork</span></label><label class="pick"><input type="checkbox" name="service" value="Building and renovation"><span>Building and renovation</span></label><label class="pick"><input type="checkbox" name="service" value="Something else"><span>Something else</span></label></div>
-        <p class="error" id="err-service" hidden>Pick at least one.</p>
-      </fieldset>
+      <div class="field">
+        <label for="q-need">What do you need?</label>
+        <input id="q-need" name="need" required placeholder="A custom table, a photo shoot, a room redone, a logo...">
+        <p class="error" id="err-need" hidden>Tell me what you need.</p>
+      </div>
       <div class="field">
         <label for="q-details">Project details</label>
         <textarea id="q-details" name="details" rows="7" required placeholder="What you have in mind, sizes or quantities, anything you've already tried."></textarea>
@@ -111,6 +111,6 @@
     <div class="foot-base"><span>&copy; <span data-year>2026</span> Jack Artisan</span><span>Made by hand. Measured twice.</span></div>
   </div>
 </footer>
-<script src="script.js?v=649d954c" defer></script>
+<script src="script.js?v=dfb456a6" defer></script>
 </body>
 </html>

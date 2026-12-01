@@ -573,7 +573,7 @@ html:not(.js) .listen { display: none; }
 .steps { margin: 0; padding: 0; list-style: none; counter-reset: step; border-top: var(--hair-soft); }
 .steps li { counter-increment: step; position: relative; padding: var(--s3) 0 var(--s3) 2rem; border-bottom: var(--hair-soft); color: var(--muted); font-size: var(--fs-sm); }
 .steps li::before { content: counter(step); position: absolute; left: 0; top: var(--s3); font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
-.steps strong { color: var(--ink); font-weight: 600; }
+.steps strong { display: block; color: var(--ink); font-weight: 600; }
 .quote-alt { margin: var(--s5) 0 0; font-size: var(--fs-sm); color: var(--muted); }
 .quote-alt a, .quote-done a { color: var(--ink); font-weight: 500; text-decoration: none; background: linear-gradient(currentColor, currentColor) left bottom / 100% 1px no-repeat; overflow-wrap: anywhere; }
 .quote-alt a:hover, .quote-done a:hover { background-color: var(--tape); }
@@ -581,15 +581,6 @@ html:not(.js) .listen { display: none; }
 .quote-form fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 .quote-form legend, .field label { display: block; margin-bottom: var(--s2); padding: 0; font-size: var(--fs-sm); font-weight: 600; letter-spacing: -0.01em; }
 .opt { margin-left: .35em; font-weight: 400; color: var(--muted); }
-.picks { display: flex; flex-wrap: wrap; gap: var(--s2); }
-.pick { position: relative; cursor: pointer; }
-.pick input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
-.pick span { display: inline-flex; align-items: center; height: 2.5rem; padding: 0 var(--s4); border: var(--hair); border-radius: 999px; background: var(--paper); font-size: var(--fs-sm); font-weight: 500; transition: background-color .15s, color .15s; }
-.pick span::before { content: ""; width: 0; height: 10px; margin-right: 0; border-left: 0 solid; transition: width .15s, margin .15s; }
-.pick:hover span { background: var(--wash); }
-.pick input:checked + span { background: var(--ink); color: var(--on-ink); }
-.pick input:checked + span::before { width: 5px; height: 9px; margin: -3px 10px 0 0; border: solid var(--tape); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
-.pick input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 5px var(--tape); }
 .row-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s6) var(--gap); }
 .field input, .field textarea, .field select {
   display: block; width: 100%; margin: 0; padding: 0 var(--s4); height: var(--btn);

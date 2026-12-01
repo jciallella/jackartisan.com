@@ -240,10 +240,9 @@
   const show = (id, on, field) => { $(id).hidden = !on; if (field) field.closest(".field").classList.toggle("bad", on); };
   form.addEventListener("submit", e => {
     e.preventDefault();
-    const services = [...form.querySelectorAll('input[name="service"]:checked')].map(i => i.value);
     const f = n => form.elements[n].value.trim();
     const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f("email"));
-    show("err-service", !services.length);
+    show("err-need", !f("need"), form.elements.need);
     show("err-details", !f("details"), form.elements.details);
     show("err-name", !f("name"), form.elements.name);
     show("err-email", !emailOk, form.elements.email);
@@ -252,13 +251,12 @@
     const opt = (label, v) => v ? `${label}: ${v}` : null;
     const lines = [
       `Name: ${f("name")}`, `Email: ${f("email")}`, opt("Phone", f("phone")), opt("Location", f("location")),
-      `Services: ${services.join(", ")}`, opt("Budget", f("budget")), opt("Timeline", f("timeline")),
+      `Need: ${f("need")}`, opt("Budget", f("budget")), opt("Timeline", f("timeline")),
       "", "Project details:", f("details")
     ].filter(l => l !== null);
-    const subject = `Quote request: ${services.join(", ")} (${f("name")})`;
+    const subject = `Quote request: ${f("need")} (${f("name")})`;
     location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join("\n"))}`;
     $("quote-done").hidden = false;
   });
   form.addEventListener("input", e => { const fl = e.target.closest(".field"); if (fl) { fl.classList.remove("bad"); const er = fl.querySelector(".error"); if (er) er.hidden = true; } });
-  form.addEventListener("change", e => { if (e.target.name === "service") $("err-service").hidden = true; });
 })();
