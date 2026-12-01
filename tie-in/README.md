@@ -1,6 +1,6 @@
-# Cragbeam
+# Tie In
 
-A holographic climber's atlas of the Shawangunk Ridge ("the Gunks"), New York.
+A social climbing app with a holographic atlas. It starts with the Shawangunk Ridge ("the Gunks"), New York, and is meant to grow to other areas.
 One self-contained `index.html`. No build step, no server.
 
 ## What it does
@@ -9,8 +9,6 @@ One self-contained `index.html`. No build step, no server.
 - Wall scan: cliff hologram with route lines by grade
 - 123 climbs with fact sheets, original route sketches and a personal to-do list
 - Crowd estimates per area, a Mountain tab (geology, lakes, timeline) and an Access tab (fees, rules)
-- Quest tab: XP, levels, 19 badges, a ridge quiz and a send logbook (saved on the device)
-- Area sketches, Satellite / Topo map / Hillshade overlays (USGS), demo friend beacons and a demo trek tracker
 - Coach tab: the bones of "Analyze my climb" (local video, key frames, tag-based feedback)
 
 ## Honest limits
