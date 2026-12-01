@@ -349,6 +349,7 @@ a{color:var(--holo)}
           <div class="lyrs" id="lyrs"></div>
         </div>
         <div id="zoom">
+          <button class="rbtn" id="bMe" aria-label="Find me on the map" style="border-color:#ffb454;color:#ffb454;font-size:20px">◎</button>
           <button class="rbtn" id="zIn" aria-label="Zoom in">+</button>
           <button class="rbtn" id="zOut" aria-label="Zoom out">−</button>
         </div>
@@ -812,7 +813,7 @@ var TREK={path:densify(TREKP,.05),i:0,on:false,dist:0,gain:0,ui:0};
 
 /* ---------- STATE ---------- */
 var S={mode:'ridge',style:'contour',ov:'',spin:!matchMedia('(prefers-reduced-motion: reduce)').matches,relief:4,
-  layers:{trek:1,friends:1,crags:1,boulders:1,roads:1,trails:1,water:1,streams:1,peaks:1,poi:1,land:0,geo:0,grid:1,scan:1},feat:null,todo:{},coach:{},area:null,route:null,tab:'areas',fb:-1,q:'',fa:''};
+  layers:{me:1,trek:1,friends:1,crags:1,boulders:1,roads:1,trails:1,water:1,streams:1,peaks:1,poi:1,land:0,geo:0,grid:1,scan:1},feat:null,todo:{},coach:{},area:null,route:null,tab:'areas',fb:-1,q:'',fa:''};
 var HOME={yaw:-.5,pitch:.62,dist:34,tx:0,ty:0,tz:.9};
 var cam={yaw:-.5,pitch:.62,dist:34,tx:0,ty:0,tz:.9},goal=null;
 var wcam={yaw:-.32,pitch:.16,dist:15,tx:0,ty:0,tz:2.2},wgoal=null,WALL=null;
@@ -869,7 +870,10 @@ function loadPhoto(kind){if(PS[kind])return;PS[kind]='loading';
     im.onload=function(){if(dead)return;c2.drawImage(im,(xx-x0)*256,(yy-y0)*256);if(--left===0)done();};im.onerror=fail;
     im.src='https://basemap.nationalmap.gov/arcgis/rest/services/'+SVC[kind]+'/MapServer/tile/'+z+'/'+yy+'/'+xx;})(xx,yy);}
 
-var PRESET={climbs:{crags:1,boulders:1,roads:1,water:1},friends:{friends:1,trek:1,crags:1,roads:1,water:1},hike:{trails:1,streams:1,peaks:1,poi:1,water:1,roads:1,trek:1},park:{roads:1,poi:1,crags:1}};
+var PRESET={climbs:{me:1,crags:1,boulders:1,roads:1,water:1},friends:{me:1,friends:1,trek:1,crags:1,roads:1,water:1},hike:{me:1,trails:1,streams:1,peaks:1,poi:1,water:1,roads:1,trek:1},park:{me:1,roads:1,poi:1,crags:1}};
+var AVIMG={};function avImg(b){var key=b.me?(ME.photo?'p'+ME.photo.length+ME.photo.slice(-24):'a'+ME.av):'a'+AVOF[b.n],im=AVIMG[key];
+  if(!im){im=AVIMG[key]=new Image();im.src=b.me&&ME.photo?ME.photo:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(avSVG(b.me?ME.av:AVOF[b.n]).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" '));}
+  return im.complete&&im.naturalWidth?im:null;}
 /* ---------- RIDGE RENDER ---------- */
 var SX=new Float32Array(NX*NY),SY=new Float32Array(NX*NY),SD=new Float32Array(NX*NY);
 var quadOrder=new Uint16Array((NX-1)*(NY-1)),quadDepth=new Float32Array((NX-1)*(NY-1));
@@ -898,7 +902,7 @@ function drawProjector(time){
 }
 function drawRidge(time){
   var Ly=S.focus?PRESET[S.focus]:S.layers,dimF=S.focus?.45:1,dimCrag=S.focus==='friends'||S.focus==='park',far=isPhone()&&cam.dist>20,clus=isPhone()&&cam.dist>26&&S.focus!=='friends';
-  if(far)Ly={friends:Ly.friends,trek:Ly.trek,crags:Ly.crags,roads:Ly.roads,water:Ly.water,land:Ly.land,geo:Ly.geo,scan:Ly.scan};
+  if(far)Ly={me:Ly.me,friends:Ly.friends,trek:Ly.trek,crags:Ly.crags,roads:Ly.roads,water:Ly.water,land:Ly.land,geo:Ly.geo,scan:Ly.scan};
   setCam(cam);var i,j,id,k;
   drawProjector(time);
   for(id=0;id<NX*NY;id++){proj(GX[id],GY[id],zOf(GH[id]));SX[id]=PX;SY[id]=PY;SD[id]=PD;}
@@ -978,15 +982,19 @@ function drawRidge(time){
   if(Ly.trek&&TREK.i>0){var tn=Math.min(TREK.path.length-1,Math.floor(TREK.i));ctx.globalCompositeOperation='lighter';
     for(var pass=0;pass<2;pass++){ctx.beginPath();for(k=0;k<=tn;k++){var tp=TREK.path[k];proj(tp[0],tp[1],zOf(hAt(tp[0],tp[1]))+.08);if(k===0)ctx.moveTo(PX,PY);else ctx.lineTo(PX,PY);}
       ctx.strokeStyle=pass?'rgba(255,240,210,.95)':'rgba(255,180,84,.35)';ctx.lineWidth=pass?2:7;ctx.lineJoin='round';ctx.stroke();}ctx.lineWidth=1;}
-  if(Ly.friends&&clus){var ccx=0,ccy=0;BEACONS.forEach(function(b){var q=toXY(b.lat,b.lon);ccx+=q[0]/BEACONS.length;ccy+=q[1]/BEACONS.length;});proj(ccx,ccy,zOf(hAt(ccx,ccy))+1.2);
-    ctx.globalCompositeOperation='source-over';ctx.beginPath();ctx.arc(PX,PY,17,0,6.2832);ctx.fillStyle='#5df2c3';ctx.fill();ctx.fillStyle='#04141c';ctx.font='700 15px "Chakra Petch",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(BEACONS.length,PX,PY+.5);
+  if(Ly.friends&&clus){var ccx=0,ccy=0,nf=BEACONS.length-1;BEACONS.forEach(function(b){if(b.me)return;var q=toXY(b.lat,b.lon);ccx+=q[0]/nf;ccy+=q[1]/nf;});proj(ccx,ccy,zOf(hAt(ccx,ccy))+1.2);
+    ctx.globalCompositeOperation='source-over';ctx.beginPath();ctx.arc(PX,PY,17,0,6.2832);ctx.fillStyle='#5df2c3';ctx.fill();ctx.fillStyle='#04141c';ctx.font='700 15px "Chakra Petch",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(nf,PX,PY+.5);
     hits.push({x:PX,y:PY,r:30,clus:1});label('climbers here',PX+18,PY,'#5df2c3',true,undefined,true);}
-  if(Ly.friends&&!clus)BEACONS.forEach(function(b,i){var q=toXY(b.lat,b.lon),wx=b.me?0:Math.sin(time*.0004+i*2)*.05,wy=b.me?0:Math.cos(time*.0005+i)*.05,bx=q[0]+wx,by=q[1]+wy,z=zOf(hAt(bx,by));
+  BEACONS.forEach(function(b,i){if(b.me?!Ly.me:(!Ly.friends||clus))return;var q=toXY(b.lat,b.lon),wx=b.me?0:Math.sin(time*.0004+i*2)*.05,wy=b.me?0:Math.cos(time*.0005+i)*.05,bx=q[0]+wx,by=q[1]+wy,z=zOf(hAt(bx,by));
     var col=b.me?'#ffb454':'#5df2c3',hgt=1.5*(cam.dist/34)+.5;proj(bx,by,z);var x0=PX,y0=PY;proj(bx,by,z+hgt);var x1=PX,y1=PY;
     ctx.globalCompositeOperation='lighter';for(var rr=0;rr<2;rr++){var ph=((time*.0008+rr*.5+i*.2)%1),rad=4+ph*22;ctx.beginPath();ctx.ellipse(x0,y0,rad,rad*C.sp,0,0,6.2832);ctx.strokeStyle=rgba(col,1-ph);ctx.lineWidth=1.5;ctx.stroke();}
     ctx.strokeStyle=rgba(col,.9);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();ctx.lineWidth=1;
-    ctx.globalCompositeOperation='source-over';ctx.beginPath();ctx.arc(x1,y1,10,0,6.2832);ctx.fillStyle=col;ctx.fill();ctx.fillStyle='#04141c';ctx.font='700 11px "Chakra Petch",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(b.n[0],x1,y1+.5);
-    hits.push({x:x1,y:y1,r:24,beacon:i});if(!far||S.focus==='friends')label(b.n,x1+8,y1,col,true,undefined,true);});
+    if(b.me){ctx.beginPath();ctx.ellipse(x0,y0,30,30*C.sp,0,0,6.2832);ctx.fillStyle='rgba(255,180,84,.16)';ctx.fill();}
+    ctx.globalCompositeOperation='source-over';var R=(b.me?18:14)*(isPhone()?1.15:1),im=avImg(b);ctx.beginPath();ctx.arc(x1,y1,R+3,0,6.2832);ctx.fillStyle=col;ctx.fill();
+    if(im){ctx.save();ctx.beginPath();ctx.arc(x1,y1,R,0,6.2832);ctx.clip();ctx.drawImage(im,x1-R,y1-R,R*2,R*2);ctx.restore();}
+    else{ctx.fillStyle='#04141c';ctx.font='700 12px "Chakra Petch",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(b.n[0],x1,y1+.5);}
+    if(b.me){ctx.beginPath();ctx.moveTo(x1-6,y1+R+2);ctx.lineTo(x1+6,y1+R+2);ctx.lineTo(x1,y1+R+10);ctx.closePath();ctx.fillStyle=col;ctx.fill();}
+    hits.push({x:x1,y:y1,r:26,beacon:i});if(b.me||!far||S.focus==='friends')label(b.me?(ME.name||'You')+' · here':b.n,x1+R+6,y1,col,true,undefined,true);});
   FE.forEach(function(p,i){var lay=p.t==='K'?'peaks':p.t==='F'?'streams':p.t==='L'?'water':'poi';if(!Ly[lay]||(S.focus==='park'&&p.t==='S'))return;
     proj(p.x,p.y,(p.t==='L'?zOf(p.le):zOf(hAt(p.x,p.y)))+.12);var x=PX,y=PY,sel=S.feat===i,col=sel?'#ffb454':TC[p.t];
     ctx.globalCompositeOperation='lighter';ctx.fillStyle=col;ctx.strokeStyle=col;ctx.lineWidth=sel?2:1.2;
@@ -1221,7 +1229,7 @@ function openWood(){toPanel();var el=$('profile');function opt(key,vals){return 
   el.hidden=false;el.scrollTop=0;document.body.classList.remove('full');$('bFull').textContent='Full map';$('bFull').setAttribute('aria-pressed',false);drawWood();}
 function renderCrew(){document.querySelectorAll('[data-ppl]').forEach(function(c){c.setAttribute('aria-pressed',c.dataset.ppl===(S.ppl||'all'));});$('crew').innerHTML=BEACONS.map(function(b,i){var open=b.me?ME.open:PEEPS[b.n].open;if(S.ppl==='open'&&!open&&!b.me)return '';return '<button class="cw'+(b.me?' me':'')+'" data-beacon="'+i+'">'+avatar(b)+'<span><b>'+esc(dn(b))+'</b><small>'+esc(b.st)+'</small></span><span class="tag'+(open?' ok':'')+'">'+(open?'Open to climb':'Busy')+'</span></button>';}).join('')+
   '<button class="btn" data-mebeacon="1">Drop my beacon at the map crosshair</button>';}
-var LYR=[['trek','My trek · demo','Breadcrumb trail','#ffb454'],['friends','Friends · demo','You and your crew','#5df2c3'],['crags','Crags','Roped cliffs','#ff5fa2'],['boulders','Boulders','Bouldering zones','#b79bff'],['roads','Roads','US 44/55, NY 299','#ffb454'],['trails','Trails','Carriage roads, footpaths','#f0e1be'],
+var LYR=[['me','My location','Where you are · demo','#ffb454'],['trek','My trek · demo','Breadcrumb trail','#ffb454'],['friends','People · demo','Other climbers','#5df2c3'],['crags','Crags','Roped cliffs','#ff5fa2'],['boulders','Boulders','Bouldering zones','#b79bff'],['roads','Roads','US 44/55, NY 299','#ffb454'],['trails','Trails','Carriage roads, footpaths','#f0e1be'],
  ['water','Sky lakes','Five ridgetop lakes','#4688ff'],['streams','Streams + falls','Kills and waterfalls','#7fb4ff'],['peaks','Peaks + elevation','Summits, contour labels','#ffffff'],['poi','Parking + sights','Lots, camp, landmarks','#d9f1ff'],
  ['land','Land managers','Who runs which ground','#5df2c3'],['geo','Geology','Caprock vs shale','#a98bff'],['grid','Lat / long grid','Every 0.05 degrees','#c9963f'],['scan','Scan beam','Sweeping contour','#dcfaff']];
 function renderLayers(){$('lyrs').innerHTML=LYR.map(function(l){return '<button class="lyr" data-layer="'+l[0]+'" aria-pressed="'+!!S.layers[l[0]]+'"><i style="background:'+l[3]+'"></i><span>'+l[1]+'<small>'+l[2]+'</small></span></button>';}).join('');
@@ -1447,6 +1455,7 @@ $('bWood').onclick=openWood;
 $('tkGo').onclick=function(){if(TREK.i>=TREK.path.length-1){TREK.i=0;TREK.dist=0;TREK.gain=0;}TREK.on=!TREK.on;if(TREK.on){BEACONS[0].st='On the move, tracking';renderCrew();if(S.mode!=='ridge')setMode('ridge');var p=TREK.path[Math.floor(TREK.i)];goal={yaw:cam.yaw,pitch:.75,dist:9,tx:p[0]+1,ty:p[1]+.6,tz:zOf(hAt(p[0],p[1]))};}trekUI();};
 $('tkReset').onclick=function(){TREK.on=false;TREK.i=0;TREK.dist=0;TREK.gain=0;var l=TREKP[0];BEACONS[0].lat=l[0];BEACONS[0].lon=l[1];BEACONS[0].st='At the West Trapps lot';renderCrew();trekUI();};
 $('lakeBars').innerHTML=LAKES.slice().sort(function(a,b){return b[5]-a[5];}).map(function(l){return '<div class="bar"><span>'+esc(l[0].replace('Lake ',''))+'</span><div><i style="width:'+(l[5]/2289*100)+'%"></i></div><em>'+esc(l[7])+'</em></div><div class="ll" style="margin:-3px 0 2px">'+fmtLL(l[1],l[2])+'</div>';}).join('');
+$('bMe').onclick=function(){var q=toXY(BEACONS[0].lat,BEACONS[0].lon);S.layers.me=1;renderLayers();if(S.mode!=='ridge')setMode('ridge');goal={yaw:cam.yaw,pitch:.8,dist:8,tx:q[0],ty:q[1],tz:zOf(hAt(q[0],q[1]))};toast('You are here');};
 $('bStyle').onclick=function(){var o=document.body.classList.toggle('styleOpen');this.setAttribute('aria-expanded',o);};
 cv.addEventListener('pointerdown',function(){document.body.classList.remove('styleOpen');});
 if(isPhone()){S.layers.grid=0;renderLayers();var tA=AMAP.trapps;HOME={yaw:-.35,pitch:.78,dist:15,tx:tA.x-1,ty:tA.y-.6,tz:zOf(tA.h)};for(var hk in HOME)cam[hk]=HOME[hk];}
