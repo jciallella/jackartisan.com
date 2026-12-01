@@ -244,6 +244,19 @@ a{color:var(--holo)}
 .ph.me .av{background:#d9480f}
 .ph b{font-size:22px;display:block;line-height:1.1}.ph span{font-size:14px;color:var(--mute)}
 .ph .x{width:40px;height:40px;border:1px solid var(--line);border-radius:50%;background:#fff;font-size:20px;color:var(--ink)}
+.ph .avx,.cw .avx{border-radius:50%;overflow:hidden;display:block;background:#dfe9ee}
+.ph .avx{width:72px;height:72px}.ph{grid-template-columns:72px 1fr 40px}
+.cw .avx{width:40px;height:40px}.cw{grid-template-columns:40px minmax(0,1fr) auto}
+.avx img,.avx svg{width:100%;height:100%;display:block;object-fit:cover}
+.avpick{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.avpick button{padding:0;border:2px solid var(--line);border-radius:50%;overflow:hidden;aspect-ratio:1;background:#dfe9ee}
+.avpick button[aria-pressed="true"]{border-color:var(--amber);box-shadow:0 0 0 2px rgba(217,72,15,.25)}
+.avpick svg{width:100%;height:100%;display:block}
+.edit{display:flex;flex-direction:column;gap:8px}
+.edit label{font-size:12.5px;font-weight:600;color:var(--mute);display:flex;flex-direction:column;gap:3px}
+.edit input[type=text],.edit input[type=number],.edit select,.edit textarea{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:42px;width:100%}
+.edit .chk{flex-direction:row;align-items:center;gap:8px;font-size:15px;color:var(--ink)}
+.edit .chk input{width:22px;height:22px}
 .ll{font-family:var(--mono);font-size:11.5px;color:var(--mute)}
 .coach{border:1px solid;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
 .coach .step{display:flex;gap:10px;align-items:center;font-weight:700;font-size:15px}
@@ -332,9 +345,9 @@ a{color:var(--holo)}
         <button role="tab" data-tab="access" aria-selected="false">Access</button>
       </div>
       <div class="pane on" id="p-areas">
-        <h2>On the ridge now · demo</h2>
+        <h2>Climbers on the ridge · demo</h2>
         <div class="crew" id="crew"></div>
-        <p class="note" style="margin:0 0 4px">Pretend positions for now. Real GPS and friends come later.</p>
+        <p class="note" style="margin:0 0 4px">Tap a climber to see their profile. Pretend people and positions for now.</p>
         <h2>Trek tracker · demo</h2>
         <div class="coach">
           <div class="trio"><div><b id="tkD">0.0 mi</b>distance</div><div><b id="tkT">0 min</b>moving time</div><div><b id="tkG">0 ft</b>climbed</div></div>
@@ -1059,22 +1072,68 @@ var PROF={
  Priya:{yrs:2,lead:'5.6',home:'Peterskill',fav:'The Golden Dream',sends:48,lv:3,style:'Newer leader. Top-ropes hard, leads easy.',bands:[26,14,6,2,0,0,0],recent:['Psycho Crack Right','The Golden Dream','Horseman'],bd:['1','10','C']},
  Marco:{yrs:15,lead:'5.11',home:'Near Trapps',fav:'Yellow Ridge',sends:640,lv:8,style:'Old-school trad. Knows every rappel line.',bands:[120,160,130,140,70,20,0],recent:['Fat City Direct','Birdland','Roseland'],bd:['5.10','NT','3P']},
  Dee:{yrs:5,lead:'V6',home:'Trapps Boulders',fav:'The Gill Egg',sends:130,lv:5,style:'Boulderer. Three pads, zero ropes.',bands:[4,6,3,1,0,0,116],recent:['The Buddha','Andrew Boulder Problem','Black Boulder Problem'],bd:['V','x3','MAP']}};
-function openProfile(i){var b=BEACONS[i],p=PROF[b.n],me=!p,el=$('profile'),xp=calcXP(),li=0;LV.forEach(function(l,k){if(xp>=l[0])li=k;});
-  var bands=[0,0,0,0,0,0,0],rec,bd,lv,sends;
-  if(me){sent().forEach(function(r){bands[r.band]++;});rec=sent().sort(function(a,c){return G.sends[c.name]-G.sends[a.name];}).slice(0,3);bd=earned().slice(0,5).map(function(x){return x[1];});lv=li+1;sends=sent().length;}
+var SK=['#f3d2b3','#e8b48a','#d9a273','#b9794c','#8d5a3b','#5e3a25'];
+/* 24 climber avatars: skin, headwear color, hair color, jacket, hair style, headwear, extra. 0-11 masculine, 12-23 feminine. */
+var AVS=[[1,'#d9480f','#5a3a22','#2f6f8f','short','helmet',''],[3,'#1c6fd1','#1c1410','#d3a100','short','helmet','beard'],[0,'#16212b','#b5651d','#1f8a4c','short','beanie','beard'],[5,'#ffd166','#1c1410','#c2255c','short','helmet',''],
+ [2,'#f2f4f1','#8a8f93','#1f8a4c','short','helmet','beard'],[4,'#1f8a4c','#1c1410','#16212b','short','cap','shades'],[1,'#7b3fd1','#d8b45a','#d9480f','short','none',''],[3,'#c2255c','#1c1410','#2f6f8f','short','helmet','shades'],
+ [0,'#2f6f8f','#8a8f93','#7b3fd1','short','cap','beard'],[5,'#f2f4f1','#1c1410','#d3a100','short','beanie',''],[2,'#d9480f','#3b2a1c','#16212b','pony','helmet','beard'],[4,'#1c6fd1','#1c1410','#1f8a4c','short','none','beard'],
+ [3,'#1c6fd1','#1c1410','#c2255c','pony','helmet',''],[5,'#7b3fd1','#1c1410','#d3a100','braid','helmet',''],[0,'#c2255c','#d8b45a','#2f6f8f','long','helmet',''],[1,'#ffd166','#5a3a22','#1f8a4c','braid','helmet',''],
+ [2,'#1f8a4c','#b5651d','#7b3fd1','long','beanie',''],[4,'#f2f4f1','#1c1410','#d9480f','bun','none',''],[0,'#16212b','#8a8f93','#c2255c','pony','cap',''],[3,'#d9480f','#3b2a1c','#16212b','long','none','shades'],
+ [5,'#1c6fd1','#1c1410','#1f8a4c','bun','none',''],[1,'#7b3fd1','#b5651d','#d3a100','pony','helmet','shades'],[2,'#ffd166','#1c1410','#2f6f8f','long','helmet',''],[4,'#c2255c','#3b2a1c','#7b3fd1','braid','beanie','']];
+var AVOF={Sam:0,Priya:12,Marco:4,Dee:13};
+function avSVG(k){var c=AVS[k],sk=SK[c[0]],hc=c[1],hr=c[2],o='<rect width="64" height="64" fill="#dfe9ee"/>',ink='#16212b';
+  if(c[4]==='long')o+='<path d="M17,26 q-4,20 1,30 h28 q5,-10 1,-30 z" fill="'+hr+'"/>';
+  if(c[4]==='pony')o+='<path d="M44,24 q11,7 7,24" stroke="'+hr+'" stroke-width="6" fill="none" stroke-linecap="round"/>';
+  if(c[4]==='bun')o+='<circle cx="32" cy="10" r="7" fill="'+hr+'"/>';
+  o+='<path d="M8,64 q4,-20 24,-20 q20,0 24,20 z" fill="'+c[3]+'"/><rect x="27" y="38" width="10" height="9" fill="'+sk+'"/><ellipse cx="32" cy="30" rx="12" ry="13.5" fill="'+sk+'"/>';
+  if(c[4]==='braid')o+='<path d="M20,30 q-3,12 0,22 M44,30 q3,12 0,22" stroke="'+hr+'" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="5 2"/>';
+  if(c[4]==='short'||c[4]==='pony')o+='<path d="M19.5,27 q-1,6 1,10 M44.5,27 q1,6 -1,10" stroke="'+hr+'" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
+  if(c[6]==='beard')o+='<path d="M20.5,32 q0,14 11.5,15 q11.5,-1 11.5,-15 q-11.5,8 -23,0 z" fill="'+hr+'"/>';
+  if(c[5]==='helmet')o+='<path d="M17,27 a15,15 0 0 1 30,0 v2 h-30 z" fill="'+hc+'" stroke="'+ink+'" stroke-width="1.6"/><path d="M26,15 v8 M32,13.5 v9 M38,15 v8" stroke="'+ink+'" stroke-width="1.4" opacity=".5"/>';
+  else if(c[5]==='beanie')o+='<path d="M18,26 a14,16 0 0 1 28,0 z" fill="'+hc+'" stroke="'+ink+'" stroke-width="1.4"/><rect x="16.5" y="22" width="31" height="6.5" rx="3" fill="'+hc+'" stroke="'+ink+'" stroke-width="1.4"/><circle cx="32" cy="9" r="3.6" fill="'+hc+'" stroke="'+ink+'" stroke-width="1.2"/>';
+  else if(c[5]==='cap')o+='<path d="M19,25 a13,13 0 0 1 26,0 z" fill="'+hc+'" stroke="'+ink+'" stroke-width="1.4"/><path d="M19,25 h34 q-3,5 -13,3 z" fill="'+hc+'" stroke="'+ink+'" stroke-width="1.4"/>';
+  else o+='<path d="M19,28 a13,15 0 0 1 26,0 q-13,-10 -26,0 z" fill="'+hr+'"/>';
+  o+=c[6]==='shades'?'<rect x="22" y="29" width="8.5" height="5.5" rx="2" fill="'+ink+'"/><rect x="33.5" y="29" width="8.5" height="5.5" rx="2" fill="'+ink+'"/><path d="M30,31 h4" stroke="'+ink+'" stroke-width="1.5"/>':'<circle cx="27" cy="32" r="1.6" fill="'+ink+'"/><circle cx="37" cy="32" r="1.6" fill="'+ink+'"/>';
+  o+='<path d="M27,38 q5,4 10,0" stroke="'+(c[6]==='beard'?'#fff':ink)+'" stroke-width="1.6" fill="none" stroke-linecap="round"/>';
+  return '<svg viewBox="0 0 64 64" aria-hidden="true">'+o+'</svg>';}
+var PEEPS={Sam:{town:'Brooklyn, NY',open:true,bio:'Weekend warrior. Happy to swing leads on anything up to 5.9, and I always have snacks.',want:['Trad partner','Multi-pitch'],share:['Double rack','70 m rope','Ride from NYC'],plan:'Trapps until about 4, then the deli.'},
+ Priya:{town:'New Paltz, NY',open:true,bio:'Learning to lead. Looking for patient partners and people to share a top-rope with.',want:['Top-rope partner','Lead mentor'],share:['Rope','Belay'],plan:'Peterskill laps all morning.'},
+ Marco:{town:'Gardiner, NY',open:false,bio:'Been climbing here since the nineties. Ask me about the old-school sandbags.',want:['Not looking today'],share:['Local beta','Rappel lines'],plan:'Showing a friend the Nears.'},
+ Dee:{town:'Kingston, NY',open:true,bio:'Pebble wrestler. If you have pads and psych, come find me at the boulders.',want:['Boulder crew','Spotters'],share:['Three pads','Brushes'],plan:'Coffee, then the carriage road boulders.'}};
+var ME={name:'',years:'',home:'',bio:'',open:true,photo:'',av:6};
+try{var m0=JSON.parse(localStorage.getItem('cragbeam-me')||'null');if(m0)for(var mk in ME)if(m0[mk]!=null)ME[mk]=m0[mk];}catch(_){}
+function saveMe(){try{localStorage.setItem('cragbeam-me',JSON.stringify(ME));}catch(_){toast('Could not save on this device');}}
+function dn(b){return b.me&&ME.name?ME.name:b.n;}
+function avatar(b){if(b.me&&ME.photo)return '<span class="avx"><img alt="" src="'+ME.photo+'"></span>';return '<span class="avx">'+avSVG(b.me?ME.av:AVOF[b.n])+'</span>';}
+function openProfile(i){var b=BEACONS[i],p=PROF[b.n],x=PEEPS[b.n],me=!p,el=$('profile'),xp=calcXP(),li=0;LV.forEach(function(l,k){if(xp>=l[0])li=k;});
+  var bands=[0,0,0,0,0,0,0],rec,bd,lv,sends,open=me?ME.open:x.open;
+  if(me){sent().forEach(function(r){bands[r.band]++;});rec=sent().sort(function(a,c){return G.sends[c.name]-G.sends[a.name];}).slice(0,3);bd=earned().slice(0,5).map(function(q){return q[1];});lv=li+1;sends=sent().length;}
   else{bands=p.bands;rec=p.recent.map(function(n){return ROUTES.filter(function(r){return r.name===n;})[0];}).filter(Boolean);bd=p.bd;lv=p.lv;sends=p.sends;}
-  var mx=Math.max.apply(null,bands)||1;
-  el.innerHTML='<div class="ph'+(me?' me':'')+'"><span class="av">'+b.n[0]+'</span><div><b>'+esc(b.n)+'</b><span>Level '+lv+' · '+LV[lv-1][1]+'</span></div><button class="x" data-pclose="1" aria-label="Close profile">×</button></div>'+
-   '<div class="facts">'+(me?'<span class="tag ok">Your live stats</span>':'<span class="tag warn">Demo profile</span>')+'<span class="tag">Home crag: '+esc(me?'Not set':p.home)+'</span></div>'+
-   '<div class="coach"><div class="trio"><div><b>'+(me?'–':p.yrs)+'</b>years climbing</div><div><b>'+sends+'</b>sends logged</div><div><b>'+(me?(function(){var t=sent(function(r){return r.band<6;}).sort(function(a,c){return c.gn-a.gn;})[0];return t?t.grade:'–';})():p.lead)+'</b>'+(me?'hardest send':'leads up to')+'</div></div>'+
-     '<p style="margin:0;font-size:14.5px">'+esc(me?'Log sends in the Routes tab and this profile fills in.':p.style)+'</p></div>'+
-   '<h2>Right now</h2><div class="coach"><b style="font-size:15px">'+esc(b.st)+'</b><span class="ll">'+fmtLL(b.lat,b.lon)+'</span><button class="btn go" data-pmap="'+i+'">Show on map</button></div>'+
-   '<h2>Grade pyramid</h2><div class="coach"><div class="cbars" style="height:70px">'+bands.map(function(n,k){return '<span><i style="height:'+(n?Math.max(6,n/mx*100):3)+'%;background:'+(n?BANDS[k].d:'#dfe5e1')+'"></i>'+BANDS[k].label.replace('Boulder','V')+'</span>';}).join('')+'</div></div>'+
+  var mx=Math.max.apply(null,bands)||1,hard=sent(function(r){return r.band<6;}).sort(function(a,c){return c.gn-a.gn;})[0];
+  function chips(a,cls){return '<div class="facts">'+a.map(function(t){return '<span class="tag'+(cls||'')+'">'+esc(t)+'</span>';}).join('')+'</div>';}
+  el.innerHTML='<div class="ph'+(me?' me':'')+'">'+avatar(b)+'<div><b>'+esc(dn(b))+'</b><span>Level '+lv+' · '+LV[lv-1][1]+(me?'':' · '+esc(x.town))+'</span></div><button class="x" data-pclose="1" aria-label="Close profile">×</button></div>'+
+   '<div class="facts"><span class="tag '+(open?'ok':'')+'">'+(open?'Open to climb today':'Not looking today')+'</span>'+(me?'<span class="tag ok">Your profile</span>':'<span class="tag warn">Demo profile</span>')+'<span class="tag">Home crag: '+esc(me?(ME.home||'Not set'):p.home)+'</span></div>'+
+   '<p style="margin:0;font-size:15px;line-height:1.4">'+esc(me?(ME.bio||'Add a line about yourself below so other climbers know who they are meeting.'):x.bio)+'</p>'+
+   (me?'':'<div style="display:flex;gap:8px"><button class="btn go" style="flex:1" data-wave="'+i+':Ask to climb">Ask to climb</button><button class="btn" style="flex:1" data-wave="'+i+':Wave">Wave</button></div>')+
+   '<div class="coach"><div class="trio"><div><b>'+(me?(ME.years||'–'):p.yrs)+'</b>years climbing</div><div><b>'+sends+'</b>sends logged</div><div><b>'+(me?(hard?hard.grade:'–'):p.lead)+'</b>'+(me?'hardest send':'leads up to')+'</div></div>'+(me?'':'<p style="margin:0;font-size:14.5px">'+esc(p.style)+'</p>')+'</div>'+
+   (me?'':'<h2>Looking for</h2>'+chips(x.want,' ok')+'<h2>Can share</h2>'+chips(x.share)+'<h2>Plan today</h2><div class="coach"><b style="font-size:15px">'+esc(x.plan)+'</b></div>')+
+   '<h2>Right now</h2><div class="coach"><b style="font-size:15px">'+esc(b.st)+'</b><span class="ll">'+fmtLL(b.lat,b.lon)+'</span><button class="btn'+(me?' go':'')+'" data-pmap="'+i+'">Show on map</button></div>'+
+   (me?'<h2>Edit my profile</h2><div class="coach edit"><label>Pick an avatar</label><div class="avpick">'+AVS.map(function(c,q){return '<button data-av="'+q+'" aria-pressed="'+(!ME.photo&&ME.av===q)+'" aria-label="Avatar '+(q+1)+'">'+avSVG(q)+'</button>';}).join('')+'</div><label>Or use my own photo<input id="mePhoto" type="file" accept="image/*"></label><label>Name<input id="meName" type="text" maxlength="24" value="'+esc(ME.name)+'" placeholder="What climbers call you"></label>'+
+     '<label>Years climbing<input id="meYears" type="number" min="0" max="80" value="'+esc(ME.years)+'"></label><label>Home crag<select id="meHome"><option value="">Not set</option>'+AREAS.map(function(a){return '<option'+(ME.home===a.name?' selected':'')+'>'+esc(a.name)+'</option>';}).join('')+'</select></label>'+
+     '<label>About me<textarea id="meBio" rows="2" maxlength="160" placeholder="What you climb, what you are looking for">'+esc(ME.bio)+'</textarea></label><label class="chk"><input id="meOpen" type="checkbox"'+(ME.open?' checked':'')+'>Open to climb with new partners</label>'+
+     '<span style="font-size:12.5px;color:var(--mute)">Saved on this device only. Nobody else can see it yet.</span></div>':'')+
+   '<h2>Grade pyramid</h2><div class="coach"><div class="cbars" style="height:70px">'+bands.map(function(n,q){return '<span><i style="height:'+(n?Math.max(6,n/mx*100):3)+'%;background:'+(n?BANDS[q].d:'#dfe5e1')+'"></i>'+BANDS[q].label.replace('Boulder','V')+'</span>';}).join('')+'</div></div>'+
    '<h2>Recent sends</h2>'+(rec.length?'<div class="list">'+rec.map(function(r){return '<div class="rt" style="grid-template-columns:62px 1fr"><span class="g" style="background:'+BANDS[r.band].d+'">'+esc(r.grade)+'</span><span><span class="n">'+esc(r.name)+'</span><span class="s">'+esc(AMAP[r.area].name)+'</span></span></div>';}).join('')+'</div>':'<div class="empty">No sends logged yet.</div>')+
    (me?'':'<h2>Favorite route</h2><div class="coach"><b style="font-size:15px">'+esc(p.fav)+'</b></div>')+
-   '<h2>Badges</h2><div style="display:flex;gap:8px;flex-wrap:wrap">'+(bd.length?bd.map(function(g){return hex(g,true);}).join(''):'<span style="color:var(--mute)">None yet.</span>')+'</div>';
-  el.hidden=false;el.scrollTop=0;document.body.classList.remove('full');$('bFull').textContent='Full map';$('bFull').setAttribute('aria-pressed',false);}
-function renderCrew(){$('crew').innerHTML=BEACONS.map(function(b,i){return '<button class="cw'+(b.me?' me':'')+'" data-beacon="'+i+'"><i>'+b.n[0]+'</i><span><b>'+esc(b.n)+'</b><small>'+esc(b.st)+'</small></span><span class="tag">Profile</span></button>';}).join('')+
+   '<h2>Badges</h2><div style="display:flex;gap:8px;flex-wrap:wrap">'+(bd.length?bd.map(function(g){return hex(g,true);}).join(''):'<span style="color:var(--mute)">None yet.</span>')+'</div>'+
+   '<p class="note">Meeting someone new? Meet at a busy spot like the Uberfall, and check each other\'s knot and belay before anyone leaves the ground.</p>';
+  el.hidden=false;document.body.classList.remove('full');$('bFull').textContent='Full map';$('bFull').setAttribute('aria-pressed',false);
+  if(me){var set=function(id,key,fn){var e=$(id);if(e)e.onchange=function(){ME[key]=fn?fn(e):e.value.trim();saveMe();renderCrew();openProfile(0);};};
+    set('meName','name');set('meYears','years');set('meHome','home');set('meBio','bio');set('meOpen','open',function(e){return e.checked;});
+    $('mePhoto').onchange=function(){var f=this.files&&this.files[0];if(!f)return;var img=new Image();img.onload=function(){var c=document.createElement('canvas');c.width=c.height=160;var sz=Math.min(img.width,img.height);
+        c.getContext('2d').drawImage(img,(img.width-sz)/2,(img.height-sz)/2,sz,sz,0,0,160,160);ME.photo=c.toDataURL('image/jpeg',.8);saveMe();renderCrew();openProfile(0);};img.src=URL.createObjectURL(f);};}
+  else el.scrollTop=0;}
+function renderCrew(){$('crew').innerHTML=BEACONS.map(function(b,i){var open=b.me?ME.open:PEEPS[b.n].open;return '<button class="cw'+(b.me?' me':'')+'" data-beacon="'+i+'">'+avatar(b)+'<span><b>'+esc(dn(b))+'</b><small>'+esc(b.st)+'</small></span><span class="tag'+(open?' ok':'')+'">'+(open?'Open to climb':'Busy')+'</span></button>';}).join('')+
   '<button class="btn" data-mebeacon="1">Drop my beacon at the map crosshair</button>';}
 var LYR=[['trek','My trek · demo','Breadcrumb trail','#ffb454'],['friends','Friends · demo','You and your crew','#5df2c3'],['crags','Crags','Roped cliffs','#ff5fa2'],['boulders','Boulders','Bouldering zones','#b79bff'],['roads','Roads','US 44/55, NY 299','#ffb454'],['trails','Trails','Carriage roads, footpaths','#f0e1be'],
  ['water','Sky lakes','Five ridgetop lakes','#4688ff'],['streams','Streams + falls','Kills and waterfalls','#7fb4ff'],['peaks','Peaks + elevation','Summits, contour labels','#ffffff'],['poi','Parking + sights','Lots, camp, landmarks','#d9f1ff'],
@@ -1226,7 +1285,9 @@ $('legend').innerHTML=BANDS.map(function(b){return '<span><i style="background:'
 $('areaSel').onchange=function(){if(this.value)selectArea(this.value,false);else{S.fa='';S.area=null;goal={yaw:cam.yaw,pitch:HOME.pitch,dist:HOME.dist,tx:0,ty:0,tz:HOME.tz};if(S.mode==='wall')setMode('ridge');renderAll();}};
 $('q').oninput=function(){S.q=this.value;renderRoutes();};
 document.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;
-  if(t.dataset.pclose){$('profile').hidden=true;}
+  if(t.dataset.av){ME.av=+t.dataset.av;ME.photo='';saveMe();renderCrew();var st=$('profile').scrollTop;openProfile(0);$('profile').scrollTop=st;}
+  else if(t.dataset.wave){var wv=t.dataset.wave.split(':');toast(wv[1]+' sent to '+BEACONS[+wv[0]].n+' (demo, not delivered)');}
+  else if(t.dataset.pclose){$('profile').hidden=true;}
   else if(t.dataset.pmap){$('profile').hidden=true;showBeacon(+t.dataset.pmap);}
   else if(t.dataset.beacon){showBeacon(+t.dataset.beacon);openProfile(+t.dataset.beacon);}
   else if(t.dataset.mebeacon){var ml=xyLL(cam.tx,cam.ty);BEACONS[0].lat=ml[0];BEACONS[0].lon=ml[1];BEACONS[0].st='Beacon dropped here';renderCrew();toast('Beacon moved');}
