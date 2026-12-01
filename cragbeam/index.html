@@ -49,6 +49,9 @@ h1 b{color:var(--holo);font-weight:700}
 #hudTL{left:10px;top:8px;display:flex;gap:6px;pointer-events:auto}
 #hudTR{right:10px;top:8px;text-align:right;line-height:1.5}
 #hudBL{left:10px;bottom:10px;color:var(--mute);text-shadow:none;max-width:70%}
+.key{display:flex;flex-wrap:wrap;gap:3px 10px;font-family:var(--display);font-size:11px;font-weight:600;color:#d9f1ff;text-shadow:0 0 4px #000}
+.key span{display:inline-flex;align-items:center;gap:5px}
+.key i{width:9px;height:9px;display:inline-block}
 #hudBL .btn{background:rgba(4,12,22,.8);font-family:var(--display)}
 #zoom{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}
 .seg{display:inline-flex;border:1px solid var(--holo-dim);border-radius:6px;overflow:hidden;background:rgba(4,12,22,.75)}
@@ -131,6 +134,9 @@ a{color:var(--holo)}
 .src{display:flex;flex-direction:column;gap:4px;font-size:12px}
 
 #info{position:absolute;left:10px;right:58px;top:50px;border:1px solid var(--amber);border-radius:10px;background:rgba(4,12,22,.92);padding:9px 34px 9px 11px;font-size:12.5px;line-height:1.35;box-shadow:0 0 18px rgba(255,180,84,.25);max-width:420px}
+#info{max-height:calc(100% - 58px);overflow-y:auto}
+#info .art{margin:6px 0}
+#info small{display:block;color:var(--mute);font-size:11px;margin-top:4px}
 #info b{display:block;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--amber)}
 #info .facts{margin:4px 0}
 #info .x,#sheet .x{position:absolute;right:4px;top:4px;width:30px;height:30px;border:0;background:none;color:var(--mute);font-size:18px}
@@ -294,16 +300,16 @@ a{color:var(--holo)}
       <div id="deck">
         <div class="row">
           <span class="lab">View</span>
+          <div class="seg" role="group" aria-label="What to show" style="flex:none"><button data-focus="" aria-pressed="true">All</button><button data-focus="climbs" aria-pressed="false">Climbs</button><button data-focus="friends" aria-pressed="false">Friends</button><button data-focus="hike" aria-pressed="false">Hike</button><button data-focus="park" aria-pressed="false">Parking</button></div>
           <div class="seg" role="group" aria-label="Terrain style" style="flex:none">
             <button data-style="contour" aria-pressed="true">Contour</button>
             <button data-style="mesh" aria-pressed="false">Mesh</button>
             <button data-style="solid" aria-pressed="false">Solid</button>
           </div>
           <button class="btn" id="bSpin" aria-pressed="true">Spin</button>
-          <button class="btn" id="bFriends" aria-pressed="false">Friends</button>
+          <button class="btn" id="bTop">Top down</button>
           <div class="seg" role="group" aria-label="Map overlay" style="flex:none"><button data-ov="" aria-pressed="true">Holo</button><button data-ov="sat" aria-pressed="false">Satellite</button><button data-ov="topo" aria-pressed="false">Topo map</button><button data-ov="relief" aria-pressed="false">Hillshade</button></div>
           <button class="btn" id="bRelief">Relief 4×</button>
-          <button class="btn" id="bTop">Top down</button>
                   </div>
       </div>
     </div>
@@ -750,15 +756,15 @@ function proj(x,y,z){var c=C.c,dx=x-c.tx,dy=y-c.ty,dz=z-c.tz;var x1=dx*C.cy-dy*C
 /* ---------- DRAW HELPERS ---------- */
 function rgba(hex,a){var n=parseInt(hex.slice(1),16);return 'rgba('+(n>>16)+','+((n>>8)&255)+','+(n&255)+','+a+')';}
 var placed=[];
-function label(txt,x,y,col,strong,align){
+function label(txt,x,y,col,strong,align,solidChip){
   txt=txt.toUpperCase();if(x<-30||x>W+30||y<-20||y>H+20)return false;ctx.font=(strong?'700 12px ':'600 10.5px ')+'"Chakra Petch",sans-serif';var w=ctx.measureText(txt).width+10,h=strong?19:16;
   var bx=align==='c'?x-w/2:x+7,by=y-h/2;
   if(bx<4)bx=4;if(bx+w>W-4)bx=W-4-w;
   if(!strong){for(var i=0;i<placed.length;i++){var p=placed[i];if(bx<p[0]+p[2]&&bx+w>p[0]&&by<p[1]+p[3]&&by+h>p[1])return false;}}
   placed.push([bx,by,w,h]);
-  ctx.globalCompositeOperation='source-over';ctx.fillStyle='rgba(3,10,18,.82)';ctx.fillRect(bx,by,w,h);
-  ctx.strokeStyle=rgba(col,strong?1:.55);ctx.lineWidth=1;ctx.strokeRect(bx+.5,by+.5,w-1,h-1);
-  ctx.fillStyle=col;ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillText(txt,bx+5,by+h/2+.5);return true;
+  ctx.globalCompositeOperation='source-over';ctx.fillStyle=solidChip?col:'rgba(3,10,18,.82)';ctx.fillRect(bx,by,w,h);
+  if(!solidChip){ctx.strokeStyle=rgba(col,strong?1:.55);ctx.lineWidth=1;ctx.strokeRect(bx+.5,by+.5,w-1,h-1);}
+  ctx.fillStyle=solidChip?'#04121a':col;ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillText(txt,bx+5,by+h/2+.5);return true;
 }
 function elevColor(h,a){var t=Math.max(0,Math.min(1,(h-300)/1900));var r=(30+t*140)|0,g=(150+t*95)|0,b=(210+t*45)|0;return 'rgba('+r+','+g+','+b+','+a+')';}
 
@@ -783,6 +789,7 @@ function loadPhoto(kind){if(PS[kind])return;PS[kind]='loading';
     im.onload=function(){if(dead)return;c2.drawImage(im,(xx-x0)*256,(yy-y0)*256);if(--left===0)done();};im.onerror=fail;
     im.src='https://basemap.nationalmap.gov/arcgis/rest/services/'+SVC[kind]+'/MapServer/tile/'+z+'/'+yy+'/'+xx;})(xx,yy);}
 
+var PRESET={climbs:{crags:1,boulders:1,roads:1,water:1},friends:{friends:1,trek:1,crags:1,roads:1,water:1},hike:{trails:1,streams:1,peaks:1,poi:1,water:1,roads:1,trek:1},park:{roads:1,poi:1,crags:1}};
 /* ---------- RIDGE RENDER ---------- */
 var SX=new Float32Array(NX*NY),SY=new Float32Array(NX*NY),SD=new Float32Array(NX*NY);
 var quadOrder=new Uint16Array((NX-1)*(NY-1)),quadDepth=new Float32Array((NX-1)*(NY-1));
@@ -810,7 +817,7 @@ function drawProjector(time){
   cs.forEach(function(c,i){proj(c[0]*WKM/2,c[1]*HKM/2,0);if(i===0)ctx.moveTo(PX,PY);else ctx.lineTo(PX,PY);});ctx.strokeStyle='rgba(88,230,255,.28)';ctx.stroke();
 }
 function drawRidge(time){
-  var Ly=S.focus?{friends:1,trek:1,crags:1,roads:1,water:1}:S.layers,dimF=S.focus?.45:1;
+  var Ly=S.focus?PRESET[S.focus]:S.layers,dimF=S.focus?.45:1,dimCrag=S.focus==='friends'||S.focus==='park';
   setCam(cam);var i,j,id,k;
   drawProjector(time);
   for(id=0;id<NX*NY;id++){proj(GX[id],GY[id],zOf(GH[id]));SX[id]=PX;SY[id]=PY;SD[id]=PD;}
@@ -863,7 +870,7 @@ function drawRidge(time){
   function lines(g,col,dash,wd){g.forEach(function(r){ctx.beginPath();r.xy.forEach(function(p,i){proj(p[0],p[1],zOf(hAt(p[0],p[1]))+.04);if(i===0)ctx.moveTo(PX,PY);else ctx.lineTo(PX,PY);});
     ctx.setLineDash(dash);ctx.strokeStyle=col;ctx.lineWidth=wd;ctx.stroke();});ctx.setLineDash([]);ctx.lineWidth=1;}
   if(Ly.streams)lines(STREAMS,'rgba(110,170,255,.85)',[5,3],1.3);
-  if(Ly.trails)lines(TRAILS,'rgba(120,255,170,.8)',[1.5,3.5],1.6);
+  if(Ly.trails)lines(TRAILS,'rgba(240,225,190,.85)',[1.5,3.5],1.6);
   if(Ly.roads)lines(ROADS,'rgba(255,180,84,.85)',[],1.6);
   // cliff bands
   if(Ly.crags){AREAS.forEach(function(a){if(!a.lineXY)return;var sel=S.area===a.id,pts=[];
@@ -880,13 +887,13 @@ function drawRidge(time){
   var pulse=.5+.5*Math.sin(time*.005);
   pins.forEach(function(p){var a=p.a,z=zOf(a.h),hgt=(a.kind==='crag'?2.0:1.1)*(cam.dist/34)+(p.sel?.5:0);
     proj(a.x,a.y,z);var bx=PX,by=PY;proj(a.x,a.y,z+hgt);var hx=PX,hy=PY;
-    var col=p.sel?'#ffb454':(a.kind==='crag'?'#58e6ff':'#9db0ff');
+    var col=p.sel?'#ffb454':(a.kind==='crag'?'#ff5fa2':'#b79bff');
     ctx.globalCompositeOperation='lighter';ctx.strokeStyle=rgba(col,.9);ctx.lineWidth=p.sel?2:1;ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(hx,hy);ctx.stroke();
     ctx.beginPath();ctx.ellipse(bx,by,5+(p.sel?pulse*8:0),(5+(p.sel?pulse*8:0))*C.sp,0,0,6.2832);ctx.strokeStyle=rgba(col,p.sel?1-pulse*.7:.7);ctx.stroke();
     var r=a.kind==='crag'?6:4.5;ctx.beginPath();if(a.kind==='crag'){ctx.moveTo(hx,hy-r);ctx.lineTo(hx+r,hy);ctx.lineTo(hx,hy+r);ctx.lineTo(hx-r,hy);ctx.closePath();}else ctx.arc(hx,hy,r,0,6.2832);
     ctx.fillStyle=rgba(col,p.sel?1:.85);ctx.fill();
     hits.push({x:hx,y:hy,r:24,area:a.id});hits.push({x:bx,y:by,r:16,area:a.id});
-    label(S.focus?a.name:a.name+(a.total?'  '+a.total:''),hx+2,hy,S.focus&&!p.sel?'#5f8ea3':col,p.sel);});
+    label(dimCrag?a.name:a.name+(a.total?'  '+a.total:''),hx+2,hy,dimCrag&&!p.sel?'#5f8ea3':col,p.sel,undefined,!dimCrag);});
   if(Ly.trek&&TREK.i>0){var tn=Math.min(TREK.path.length-1,Math.floor(TREK.i));ctx.globalCompositeOperation='lighter';
     for(var pass=0;pass<2;pass++){ctx.beginPath();for(k=0;k<=tn;k++){var tp=TREK.path[k];proj(tp[0],tp[1],zOf(hAt(tp[0],tp[1]))+.08);if(k===0)ctx.moveTo(PX,PY);else ctx.lineTo(PX,PY);}
       ctx.strokeStyle=pass?'rgba(255,240,210,.95)':'rgba(255,180,84,.35)';ctx.lineWidth=pass?2:7;ctx.lineJoin='round';ctx.stroke();}ctx.lineWidth=1;}
@@ -895,8 +902,8 @@ function drawRidge(time){
     ctx.globalCompositeOperation='lighter';for(var rr=0;rr<2;rr++){var ph=((time*.0008+rr*.5+i*.2)%1),rad=4+ph*22;ctx.beginPath();ctx.ellipse(x0,y0,rad,rad*C.sp,0,0,6.2832);ctx.strokeStyle=rgba(col,1-ph);ctx.lineWidth=1.5;ctx.stroke();}
     ctx.strokeStyle=rgba(col,.9);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();ctx.lineWidth=1;
     ctx.globalCompositeOperation='source-over';ctx.beginPath();ctx.arc(x1,y1,10,0,6.2832);ctx.fillStyle=col;ctx.fill();ctx.fillStyle='#04141c';ctx.font='700 11px "Chakra Petch",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(b.n[0],x1,y1+.5);
-    hits.push({x:x1,y:y1,r:24,beacon:i});label(b.n,x1+8,y1,col,true);});
-  FE.forEach(function(p,i){var lay=p.t==='K'?'peaks':p.t==='F'?'streams':p.t==='L'?'water':'poi';if(!Ly[lay])return;
+    hits.push({x:x1,y:y1,r:24,beacon:i});label(b.n,x1+8,y1,col,true,undefined,true);});
+  FE.forEach(function(p,i){var lay=p.t==='K'?'peaks':p.t==='F'?'streams':p.t==='L'?'water':'poi';if(!Ly[lay]||(S.focus==='park'&&p.t==='S'))return;
     proj(p.x,p.y,(p.t==='L'?zOf(p.le):zOf(hAt(p.x,p.y)))+.12);var x=PX,y=PY,sel=S.feat===i,col=sel?'#ffb454':TC[p.t];
     ctx.globalCompositeOperation='lighter';ctx.fillStyle=col;ctx.strokeStyle=col;ctx.lineWidth=sel?2:1.2;
     if(p.t==='K'){ctx.beginPath();ctx.moveTo(x,y-7);ctx.lineTo(x+6,y+4);ctx.lineTo(x-6,y+4);ctx.closePath();ctx.stroke();}
@@ -981,9 +988,9 @@ function hud(){
   var tr=$('hudTR'),bl=$('hint');
   if(S.mode==='ridge'){var brg=((-cam.yaw*180/Math.PI)%360+360)%360;
     var cl=xyLL(cam.tx,cam.ty);tr.innerHTML=cl[0].toFixed(4)+'°N<br>'+Math.abs(cl[1]).toFixed(4)+'°W<br>HDG '+('00'+Math.round(brg)).slice(-3)+'° · '+S.relief+'×';
-    bl.textContent=S.focus?'Friends view. Tap Friends again for the full map.':S.ov?(PS[S.ov]==='ok'?'USGS '+OVN[S.ov]+', coarse drape':PS[S.ov]==='loading'?'Loading '+OVN[S.ov]+'…':'Stand-in colors. USGS '+OVN[S.ov]+' loads on the hosted site.'):'Drag · pinch · tap a marker';}
+    var hh=S.ov?(PS[S.ov]==='ok'?'USGS '+OVN[S.ov]+', coarse drape':PS[S.ov]==='loading'?'Loading '+OVN[S.ov]+'…':'Stand-in colors. USGS '+OVN[S.ov]+' loads on the hosted site.'):KEY;if(hh!==lastHint){lastHint=hh;bl.innerHTML=hh;}}
   else{var a=AMAP[WALL.area];tr.innerHTML=a.name.toUpperCase()+'<br>≈'+a.ht+' FT<br>'+WALL.routes.length+' LINES';
-    bl.textContent='Slide along cliff · tap a line';}
+    if(lastHint!=='w'){lastHint='w';bl.textContent='Slide along cliff · tap a line';}}
 }
 function resize(){var r=cv.getBoundingClientRect();if(!r.width||!r.height)return;DPR=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);}
 if(window.ResizeObserver)new ResizeObserver(resize).observe(cv);window.addEventListener('resize',resize);resize();
@@ -1009,8 +1016,28 @@ cv.addEventListener('wheel',function(e){e.preventDefault();var c=S.mode==='ridge
 function tap(e){var r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,best=null,bd=1e9;
   hits.forEach(function(h){var d=Math.hypot(h.x-x,h.y-y);if(d<h.r&&d<bd){bd=d;best=h;}});
   if(!best){showFeat(null);return;}if(best.beacon!=null)showBeacon(best.beacon);else if(best.feat!=null)showFeat(best.feat);else if(best.area){showFeat(null);selectArea(best.area,true);}else if(best.route!=null)selectRoute(best.route,false);}
+function lakeArt(nm){
+  var ink='#2b3640',o='',k,x;function pine(px,py,h,c){return '<path d="M'+px+','+py+' l'+(h*.32)+',-'+h+' l'+(h*.32)+','+h+' z" fill="'+(c||'#4f7f63')+'"/>';}
+  function cliff(x0,x1,top,base,flip){var p='M'+x0+','+base;for(var u=0;u<=6;u++){var xx=x0+(x1-x0)*u/6;p+=' L'+xx.toFixed(0)+','+(top+(flip?u:6-u)*((base-top)/9)+((u*37)%7)).toFixed(0);}p+=' L'+x1+','+base+' Z';
+    var g='<path d="'+p+'" fill="#e9ede8" stroke="'+ink+'" stroke-width="1.6"/>';for(var y=top+14;y<base;y+=9)g+='<path d="M'+(x0+4)+','+y+' H'+(x1-4)+'" stroke="#b9c3bd"/>';return g;}
+  function water(y,c){var w='<rect x="0" y="'+y+'" width="320" height="'+(150-y)+'" fill="'+c+'"/>';for(var r=0;r<6;r++)w+='<path d="M'+(20+r*47)+','+(y+10+(r%3)*11)+' h26" stroke="#fff" stroke-width="1.5" opacity=".55"/>';return w;}
+  if(nm==='Mohonk Lake'){o=cliff(214,320,24,104,1)+'<rect x="262" y="6" width="9" height="20" fill="#fff" stroke="'+ink+'" stroke-width="1.4"/><path d="M260,6 h13" stroke="'+ink+'" stroke-width="2.5"/>'+
+      '<rect x="8" y="66" width="150" height="38" fill="#c9b79a" stroke="'+ink+'" stroke-width="1.5"/><rect x="24" y="48" width="22" height="56" fill="#b9a586" stroke="'+ink+'" stroke-width="1.5"/><path d="M22,48 l13,-16 l13,16 z" fill="#8a3b2e" stroke="'+ink+'"/>'+
+      '<rect x="96" y="54" width="26" height="50" fill="#b9a586" stroke="'+ink+'" stroke-width="1.5"/><path d="M94,54 l15,-14 l15,14 z" fill="#8a3b2e" stroke="'+ink+'"/><path d="M8,66 h150" stroke="#8a3b2e" stroke-width="5"/>';
+    for(x=14;x<152;x+=12)o+='<rect x="'+x+'" y="76" width="5" height="8" fill="#5b6b78"/><rect x="'+x+'" y="90" width="5" height="8" fill="#5b6b78"/>';
+    o+='<path d="M196,104 v-12 h10 v12 M193,92 l8,-7 l8,7 z" fill="#a8763e" stroke="'+ink+'"/>'+water(104,'#3f86b8')+'<text x="8" y="16" font-size="10.5" fill="#566673">Mountain House on the shore, Sky Top tower above</text>';}
+  else if(nm==='Lake Minnewaska'){o=cliff(0,112,34,100,0)+cliff(206,320,28,100,1);for(x=6;x<108;x+=17)o+=pine(x,38+((x*7)%9),16);for(x=214;x<316;x+=17)o+=pine(x,34+((x*5)%9),16);
+    for(x=118;x<204;x+=11)o+=pine(x,84,22,'#6b987c');o+=water(100,'#2f9aa6')+'<text x="8" y="16" font-size="10.5" fill="#566673">Blue-green water ringed by white cliffs</text>';}
+  else if(nm==='Lake Awosting'){for(x=0;x<320;x+=9)o+=pine(x,84,20+((x*13)%12),x%18?'#4f7f63':'#3f6b52');o+=water(84,'#3a7fb0')+'<polygon points="0,150 0,116 150,104 232,150" fill="#e9ede8" stroke="'+ink+'" stroke-width="1.6"/><path d="M10,128 L170,112 M24,142 L200,128" stroke="#b9c3bd"/>'+
+      '<text x="8" y="16" font-size="10.5" fill="#566673">Long, pine-lined, with a rock slab sliding into the water</text>';}
+  else if(nm==='Mud Pond'){o='<rect x="0" y="92" width="320" height="58" fill="#b7c49a"/><ellipse cx="160" cy="112" rx="112" ry="24" fill="#5d8a9a" stroke="'+ink+'" stroke-width="1.4"/>';
+    for(k=0;k<7;k++)o+='<ellipse cx="'+(90+k*23)+'" cy="'+(106+(k%3)*7)+'" rx="6" ry="2.4" fill="#7fa65a"/>';for(x=10;x<316;x+=14)o+='<path d="M'+x+',146 l-3,-10 M'+x+',146 l1,-13 M'+x+',146 l4,-9" stroke="#6f8a45" stroke-width="1.3"/>';
+    for(x=8;x<320;x+=31)o+=pine(x,92,13+((x*3)%7));o+='<text x="8" y="16" font-size="10.5" fill="#566673">Small, shallow and boggy, with lily pads</text>';}
+  else{o='<ellipse cx="70" cy="34" rx="34" ry="9" fill="#fff"/><ellipse cx="96" cy="30" rx="24" ry="8" fill="#fff"/><ellipse cx="236" cy="48" rx="30" ry="7" fill="#fff"/>';for(x=0;x<320;x+=10)o+=pine(x,98,8+((x*11)%6),'#5f8a55');
+    o+=water(98,'#4a90c2')+'<rect x="0" y="136" width="320" height="14" fill="#d9d2c0"/>';for(x=4;x<320;x+=22)o+=pine(x,140,9,'#5f8a55');o+='<text x="8" y="16" font-size="10.5" fill="#566673">Open plateau pond among dwarf pitch pines</text>';}
+  return '<svg class="art" viewBox="0 0 320 150" role="img" aria-label="Illustration of '+nm+'" font-family="Barlow,sans-serif" style="background:#eef3f6">'+o+'</svg>';}
 function showFeat(i){S.feat=i;var el=$('info');if(i==null){el.hidden=true;return;}var p=FE[i];if(!G.feats[p.n])play(function(){G.feats[p.n]=1;},'Found '+p.n);
-  el.innerHTML='<b>'+esc(p.n)+'</b><div class="facts"><span class="tag">'+TN[p.t]+'</span>'+(p.e?'<span class="tag ok">'+esc(p.e)+'</span>':'')+'<span class="tag">'+fmtLL(p.lat,p.lon)+'</span></div>'+esc(p.f)+'<button class="x" aria-label="Close">×</button>';
+  el.innerHTML='<b>'+esc(p.n)+'</b><div class="facts"><span class="tag">'+TN[p.t]+'</span>'+(p.e?'<span class="tag ok">'+esc(p.e)+'</span>':'')+'<span class="tag">'+fmtLL(p.lat,p.lon)+'</span></div>'+(p.t==='L'?lakeArt(p.n):'')+esc(p.f)+(p.t==='L'?'<small>Drawn from the lake\'s known look. Not traced from a photo.</small>':'')+'<button class="x" aria-label="Close">×</button>';
   el.hidden=false;el.querySelector('.x').onclick=function(){showFeat(null);};
   goal={yaw:cam.yaw,pitch:cam.pitch,dist:Math.min(cam.dist,16),tx:p.x,ty:p.y,tz:zOf(hAt(p.x,p.y))};}
 function showBeacon(i){var b=BEACONS[i],q=toXY(b.lat,b.lon),el=$('info');S.feat=null;
@@ -1021,17 +1048,18 @@ function trekUI(){var mi=TREK.dist*.6214;$('tkD').textContent=mi.toFixed(1)+' mi
   $('tkGo').textContent=TREK.on?'Pause':(TREK.i>0&&TREK.i<TREK.path.length-1?'Resume':TREK.i>0?'Walk it again':'Start trek');}
 function renderCrew(){$('crew').innerHTML=BEACONS.map(function(b,i){return '<button class="cw'+(b.me?' me':'')+'" data-beacon="'+i+'"><i>'+b.n[0]+'</i><span><b>'+esc(b.n)+'</b><small>'+esc(b.st)+'</small></span><span class="tag">Find</span></button>';}).join('')+
   '<button class="btn" data-mebeacon="1">Drop my beacon at the map crosshair</button>';}
-var LYR=[['trek','My trek · demo','Breadcrumb trail','#ffb454'],['friends','Friends · demo','You and your crew','#5df2c3'],['crags','Crags','Roped cliffs','#ff5fa2'],['boulders','Boulders','Bouldering zones','#9db0ff'],['roads','Roads','US 44/55, NY 299','#ffb454'],['trails','Trails','Carriage roads, footpaths','#78ffaa'],
+var LYR=[['trek','My trek · demo','Breadcrumb trail','#ffb454'],['friends','Friends · demo','You and your crew','#5df2c3'],['crags','Crags','Roped cliffs','#ff5fa2'],['boulders','Boulders','Bouldering zones','#b79bff'],['roads','Roads','US 44/55, NY 299','#ffb454'],['trails','Trails','Carriage roads, footpaths','#f0e1be'],
  ['water','Sky lakes','Five ridgetop lakes','#4688ff'],['streams','Streams + falls','Kills and waterfalls','#7fb4ff'],['peaks','Peaks + elevation','Summits, contour labels','#ffffff'],['poi','Parking + sights','Lots, camp, landmarks','#d9f1ff'],
  ['land','Land managers','Who runs which ground','#5df2c3'],['geo','Geology','Caprock vs shale','#a98bff'],['grid','Lat / long grid','Every 0.05 degrees','#c9963f'],['scan','Scan beam','Sweeping contour','#dcfaff']];
 function renderLayers(){$('lyrs').innerHTML=LYR.map(function(l){return '<button class="lyr" data-layer="'+l[0]+'" aria-pressed="'+!!S.layers[l[0]]+'"><i style="background:'+l[3]+'"></i><span>'+l[1]+'<small>'+l[2]+'</small></span></button>';}).join('');
   var n=LYR.filter(function(l){return S.layers[l[0]];}).length;$('bLayers').textContent='Layers '+n+'/'+LYR.length;}
+var KEY='<div class="key"><span><i style="background:#ff5fa2;transform:rotate(45deg)"></i>Climbs</span><span><i style="background:#b79bff;border-radius:50%"></i>Boulders</span><span><i style="background:#5df2c3;border-radius:50%"></i>Friends</span><span><i style="background:#ffb454;border-radius:50%"></i>You</span><span><i style="border:1.5px solid #ffb454"></i>Parking</span><span><i style="background:#fff;clip-path:polygon(50% 0,100% 100%,0 100%)"></i>Peaks</span><span><i style="background:#7fb4ff;border-radius:2px"></i>Water</span><span><i style="border-top:2px dotted #f0e1be;height:2px"></i>Trails</span></div>',lastHint='';
 function toggleSheet(on){var sh=$('sheet');sh.hidden=on==null?!sh.hidden:!on;$('bLayers').setAttribute('aria-expanded',!sh.hidden);if(!sh.hidden)showFeat(null);}
 
 /* ---------- UI ---------- */
 function setMode(m){if(m==='wall'&&!G.wall)play(function(){G.wall=1;},'First wall scan');showFeat(null);toggleSheet(false);$('bLayers').style.display=m==='wall'?'none':'';if(m==='wall'){var id=S.area&&AMAP[S.area].kind==='crag'?S.area:'trapps';if(S.area!==id)selectArea(id,false);if(!WALL||WALL.area!==id){WALL=buildWall(id);wcam.tx=0;wcam.dist=Math.min(26,Math.max(12,WALL.L*.55));wcam.tz=WALL.H*.45;wcam.pitch=.16;}}
   S.mode=m;$('mRidge').setAttribute('aria-pressed',m==='ridge');$('mWall').setAttribute('aria-pressed',m==='wall');
-  document.querySelectorAll('[data-style],[data-ov]').forEach(function(b){b.disabled=m==='wall';b.style.opacity=m==='wall'?.4:1;});
+  document.querySelectorAll('[data-style],[data-ov],[data-focus]').forEach(function(b){b.disabled=m==='wall';b.style.opacity=m==='wall'?.4:1;});
   if(m==='wall'&&S.route!=null)focusRoute();}
 function focusRoute(){if(!WALL)return;WALL.routes.forEach(function(o){if(o.r.i===S.route)wgoal={yaw:wcam.yaw,pitch:.16,dist:Math.min(wcam.dist,12),tx:o.u-WALL.L/2,ty:0,tz:WALL.H*.45};});}
 function selectArea(id,switchTab){if(!G.areas[id])play(function(){G.areas[id]=1;},'Scouted '+AMAP[id].name);S.area=id;S.fa=id;var a=AMAP[id];if(S.route!=null&&ROUTES[S.route].area!==id)S.route=null;
@@ -1183,6 +1211,10 @@ document.addEventListener('click',function(e){var t=e.target.closest('button');i
   else if(t.dataset.route)selectRoute(+t.dataset.route,true);
   else if(t.dataset.fb!=null){S.fb=+t.dataset.fb;renderRoutes();}
   else if(t.dataset.tab)setTab(t.dataset.tab);
+  else if(t.hasAttribute('data-focus')){S.focus=t.dataset.focus;document.querySelectorAll('[data-focus]').forEach(function(b){b.setAttribute('aria-pressed',b===t);});showFeat(null);
+    if(S.mode!=='ridge')setMode('ridge');
+    if(S.focus==='friends'){var cx=0,cy=0,sp=0,pts=BEACONS.map(function(b){return toXY(b.lat,b.lon);});pts.forEach(function(p){cx+=p[0]/pts.length;cy+=p[1]/pts.length;});
+      pts.forEach(function(p){sp=Math.max(sp,Math.hypot(p[0]-cx,p[1]-cy));});goal={yaw:cam.yaw,pitch:.8,dist:Math.max(9,sp*3.4),tx:cx,ty:cy,tz:zOf(hAt(cx,cy))};toast(BEACONS.length-1+' friends on the ridge');}}
   else if(t.hasAttribute('data-ov')){S.ov=t.dataset.ov;if(S.ov){loadPhoto(S.ov);if(!G.views.ov)play(function(){G.views.ov=1;},'First overlay');}document.querySelectorAll('[data-ov]').forEach(function(b){b.setAttribute('aria-pressed',b===t);});}
   else if(t.dataset.style){S.style=t.dataset.style;if(!G.views[S.style])play(function(){G.views[S.style]=1;},'New view');document.querySelectorAll('[data-style]').forEach(function(b){b.setAttribute('aria-pressed',b===t);});}
   else if(t.dataset.layer){var k=t.dataset.layer;S.layers[k]=S.layers[k]?0:1;renderLayers();if(k==='geo'&&!G.geo)play(function(){G.geo=1;},'Geology layer');}});
@@ -1219,9 +1251,6 @@ $('vidIn').onchange=function(){var f=this.files&&this.files[0];if(!f)return;var 
       i++;if(i<times.length)v.currentTime=times[i];else{v.onseeked=null;v.currentTime=0;}}
     v.onseeked=grab;v.currentTime=times[0];};};
 renderLayers();renderGame();renderCrew();
-$('bFriends').onclick=function(){S.focus=!S.focus;this.setAttribute('aria-pressed',!!S.focus);if(!S.focus){toast('Full map back on');return;}S.layers.friends=1;renderLayers();showFeat(null);
-  if(S.mode!=='ridge')setMode('ridge');var cx=0,cy=0,sp=0,pts=BEACONS.map(function(b){return toXY(b.lat,b.lon);});pts.forEach(function(p){cx+=p[0]/pts.length;cy+=p[1]/pts.length;});
-  pts.forEach(function(p){sp=Math.max(sp,Math.hypot(p[0]-cx,p[1]-cy));});goal={yaw:cam.yaw,pitch:.8,dist:Math.max(9,sp*3.4),tx:cx,ty:cy,tz:zOf(hAt(cx,cy))};toast(BEACONS.length-1+' friends on the ridge');};
 $('tkGo').onclick=function(){if(TREK.i>=TREK.path.length-1){TREK.i=0;TREK.dist=0;TREK.gain=0;}TREK.on=!TREK.on;if(TREK.on){BEACONS[0].st='On the move, tracking';renderCrew();if(S.mode!=='ridge')setMode('ridge');var p=TREK.path[Math.floor(TREK.i)];goal={yaw:cam.yaw,pitch:.75,dist:9,tx:p[0]+1,ty:p[1]+.6,tz:zOf(hAt(p[0],p[1]))};}trekUI();};
 $('tkReset').onclick=function(){TREK.on=false;TREK.i=0;TREK.dist=0;TREK.gain=0;var l=TREKP[0];BEACONS[0].lat=l[0];BEACONS[0].lon=l[1];BEACONS[0].st='At the West Trapps lot';renderCrew();trekUI();};
 $('lakeBars').innerHTML=LAKES.slice().sort(function(a,b){return b[5]-a[5];}).map(function(l){return '<div class="bar"><span>'+esc(l[0].replace('Lake ',''))+'</span><div><i style="width:'+(l[5]/2289*100)+'%"></i></div><em>'+esc(l[7])+'</em></div><div class="ll" style="margin:-3px 0 2px">'+fmtLL(l[1],l[2])+'</div>';}).join('');
