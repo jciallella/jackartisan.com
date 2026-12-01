@@ -246,7 +246,7 @@ a{color:var(--holo)}
 .ph .x{width:40px;height:40px;border:1px solid var(--line);border-radius:50%;background:#fff;font-size:20px;color:var(--ink)}
 .ph .avx,.cw .avx{border-radius:50%;overflow:hidden;display:block;background:#dfe9ee}
 .ph .avx{width:72px;height:72px}.ph{grid-template-columns:72px 1fr 40px}
-.cw .avx{width:40px;height:40px}.cw{grid-template-columns:40px minmax(0,1fr) auto}
+.cw .avx{width:48px;height:48px}.cw{grid-template-columns:48px minmax(0,1fr) auto;min-height:64px}
 .avx img,.avx svg{width:100%;height:100%;display:block;object-fit:cover}
 .avpick{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 .avpick button{padding:0;border:2px solid var(--line);border-radius:50%;overflow:hidden;aspect-ratio:1;background:#dfe9ee}
@@ -276,6 +276,36 @@ a{color:var(--holo)}
 .fb{border-left:4px solid var(--holo);background:#eef6fa;border-radius:8px;padding:9px 11px;font-size:14.5px;line-height:1.4}
 .fb b{display:block}.fb em{font-style:normal;color:var(--mute);display:block;margin-top:3px}
 @media (max-width:560px){#panel .tabs button{font-size:13px}}
+#nav,#mfocus,#bStyle{display:none}
+.more{display:flex;flex-direction:column;gap:8px}
+.more button{display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;font-family:inherit;color:inherit;min-height:60px}
+.more b{font-size:16px;display:block}.more small{font-size:13px;color:var(--mute)}
+@media (max-width:899px){
+  header{padding:6px 12px}.logo{width:28px;height:28px}h1{font-size:17px}.sub{display:none}
+  #panel .tabs{display:none}
+  #nav{display:grid;grid-template-columns:repeat(5,1fr);background:#fff;border-top:1px solid #d3dbd6;padding-bottom:env(safe-area-inset-bottom)}
+  #nav button{background:none;border:0;border-top:3px solid transparent;padding:8px 2px 9px;font-family:Barlow,sans-serif;font-size:13px;font-weight:600;color:#566673;min-height:52px;display:flex;flex-direction:column;align-items:center;gap:3px}
+  #nav button[aria-current="page"]{color:#16212b;border-top-color:#d9480f}
+  #nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  body[data-view="map"] #panel{display:none}
+  body:not([data-view="map"]) #left{display:none}
+  #left{flex:1 1 auto;min-height:0}#panel{flex:1 1 auto}
+  #deck{display:none;position:absolute;left:8px;right:8px;bottom:62px;z-index:6;border:1px solid var(--holo-dim);border-radius:12px;background:rgba(4,12,22,.96);padding:10px;max-height:70%;overflow-y:auto}
+  body.styleOpen #deck{display:flex}
+  #deck [aria-label="What to show"]{display:none}
+  #left{position:relative}
+  #mfocus{display:flex;position:absolute;left:8px;right:8px;top:52px;gap:6px;overflow-x:auto;scrollbar-width:none;pointer-events:auto}
+  #mfocus::-webkit-scrollbar{display:none}
+  #mfocus button{flex:none;border:1px solid var(--holo-dim);background:rgba(4,12,22,.82);color:#d9f1ff;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;min-height:38px;font-family:var(--display)}
+  #mfocus button[aria-pressed="true"]{background:var(--holo);color:#03141c;border-color:var(--holo)}
+  #bStyle{display:inline-block}#bFull,#bWood,.key{display:none}
+  #hudTR{font-size:9px;opacity:.8}
+  #info{top:auto;bottom:66px;right:58px;max-height:50%}
+  #toast{top:98px}
+  .rbtn{width:44px;height:44px}
+  #hudBL .btn{min-height:44px;padding:8px 14px;font-size:14px}
+  #sheet{top:98px}
+}
 @media (min-width:900px){
   #main{flex-direction:row}
   #left{flex:1 1 auto;min-width:0}
@@ -310,7 +340,8 @@ a{color:var(--holo)}
           <button class="btn go" id="bLayers" aria-expanded="false" style="background:rgba(4,12,22,.8);font-family:var(--display)">Layers</button>
         </div>
         <div class="hud" id="hudTR"></div>
-        <div class="hud" id="hudBL"><div id="hint"></div><div style="display:flex;gap:6px;margin-top:6px;pointer-events:auto"><button class="btn" id="bReset">Reset</button><button class="btn go" id="bFull" aria-pressed="false">Full map</button><button class="btn" id="bWood" style="border-color:#c9a36b;color:#f0d9b0">Buy in wood</button></div></div>
+        <div class="hud" id="hudBL"><div id="hint"></div><div style="display:flex;gap:6px;margin-top:6px;pointer-events:auto"><button class="btn go" id="bStyle" aria-expanded="false">Map style</button><button class="btn" id="bReset">Reset</button><button class="btn go" id="bFull" aria-pressed="false">Full map</button><button class="btn" id="bWood" style="border-color:#c9a36b;color:#f0d9b0">Buy in wood</button></div></div>
+        <div id="mfocus" role="group" aria-label="What to show"><button data-focus="" aria-pressed="true">All</button><button data-focus="climbs" aria-pressed="false">Climbs</button><button data-focus="friends" aria-pressed="false">People</button><button data-focus="hike" aria-pressed="false">Hike</button><button data-focus="park" aria-pressed="false">Parking</button></div>
         <div id="info" hidden></div>
         <div id="toast" role="status" hidden></div>
         <div id="sheet" hidden>
@@ -342,23 +373,37 @@ a{color:var(--holo)}
     <div id="panel">
       <div id="profile" hidden></div>
       <div class="tabs" role="tablist">
-        <button role="tab" data-tab="areas" aria-selected="true">Areas</button>
+        <button role="tab" data-tab="people" aria-selected="true">People</button>
+        <button role="tab" data-tab="areas" aria-selected="false">Areas</button>
         <button role="tab" data-tab="routes" aria-selected="false">Routes<span id="tabN"></span></button>
         <button role="tab" data-tab="game" aria-selected="false">Quest</button>
         <button role="tab" data-tab="coach" aria-selected="false">Coach</button>
         <button role="tab" data-tab="mountain" aria-selected="false">Mountain</button>
         <button role="tab" data-tab="access" aria-selected="false">Access</button>
       </div>
-      <div class="pane on" id="p-areas">
-        <h2>Climbers on the ridge · demo</h2>
+      <div class="pane on" id="p-people">
+        <div class="filters" id="pplFilter"><button class="chip" data-ppl="all" aria-pressed="true">Everyone</button><button class="chip" data-ppl="open" aria-pressed="false">Open to climb</button></div>
+        <h2>Climbers near the Gunks · demo</h2>
         <div class="crew" id="crew"></div>
         <p class="note" style="margin:0 0 4px">Tap a climber to see their profile. Pretend people and positions for now.</p>
-        <h2>Trek tracker · demo</h2>
+        <button class="btn go" data-seemap="1" style="width:100%;margin:4px 0 2px">See everyone on the map</button>
+        <h2>My day · trek tracker demo</h2>
         <div class="coach">
           <div class="trio"><div><b id="tkD">0.0 mi</b>distance</div><div><b id="tkT">0 min</b>moving time</div><div><b id="tkG">0 ft</b>climbed</div></div>
           <div style="display:flex;gap:8px"><button class="btn go" id="tkGo" style="flex:1">Start trek</button><button class="btn" id="tkReset">Reset</button></div>
           <span style="font-size:12.5px;color:var(--mute)">Pretend walk, sped up: West Trapps lot, the bridge, then the Undercliff and Overcliff loop. Real GPS tracking comes later.</span>
         </div>
+      </div>
+      <div class="pane" id="p-more">
+        <div class="more">
+          <button data-tab="areas"><span><b>Areas</b><small>Every cliff and boulder field, with crowd levels</small></span><span>›</span></button>
+          <button data-tab="coach"><span><b>Coach</b><small>Analyze a video of your climb</small></span><span>›</span></button>
+          <button data-tab="mountain"><span><b>The mountain</b><small>Geology, sky lakes, timeline</small></span><span>›</span></button>
+          <button data-tab="access"><span><b>Access and fees</b><small>Passes, rules, closures</small></span><span>›</span></button>
+          <button data-wood="1"><span><b>Buy the map in wood</b><small>CNC-carved topo, made to order</small></span><span>›</span></button>
+        </div>
+      </div>
+      <div class="pane" id="p-areas">
         <h2>Roped climbing</h2>
         <div class="cards" id="cardsCrag"></div>
         <h2>Bouldering</h2>
@@ -489,6 +534,13 @@ a{color:var(--holo)}
       </div>
     </div>
   </div>
+  <nav id="nav" aria-label="Main">
+    <button data-tab="people" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17.5" cy="9" r="2.4"/><path d="M16 14.2c3 .2 5 2.3 5 5.3"/></svg>People</button>
+    <button data-tab="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Map</button>
+    <button data-tab="routes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20V9l4-5h5l3 5v11"/><path d="M12 20v-6l-2-3"/><circle cx="14" cy="8" r="1"/></svg>Climbs</button>
+    <button data-tab="game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4c0 3 1.5 4.5 3.5 4.5M17 6h3c0 3-1.5 4.5-3.5 4.5M12 14v4M8.5 20h7"/></svg>Quest</button>
+    <button data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>More</button>
+  </nav>
 </div>
 
 <script>
@@ -766,6 +818,7 @@ var cam={yaw:-.5,pitch:.62,dist:34,tx:0,ty:0,tz:.9},goal=null;
 var wcam={yaw:-.32,pitch:.16,dist:15,tx:0,ty:0,tz:2.2},wgoal=null,WALL=null;
 var cv=document.getElementById('holo'),ctx=cv.getContext('2d'),W=0,H=0,DPR=1,hits=[],t0=performance.now();
 function $(id){return document.getElementById(id);}
+var MQ=matchMedia('(max-width:899px)');function isPhone(){return MQ.matches;}
 try{S.todo=JSON.parse(localStorage.getItem('cragbeam-todo')||'{}')||{};}catch(_){S.todo={};}
 var G={sends:{},feats:{},areas:{},views:{},quiz:{}};
 try{var g0=JSON.parse(localStorage.getItem('cragbeam-game')||'null');if(g0&&g0.sends){G=g0;['sends','feats','areas','views','quiz'].forEach(function(k){G[k]=G[k]||{};});}}catch(_){}
@@ -784,7 +837,7 @@ function proj(x,y,z){var c=C.c,dx=x-c.tx,dy=y-c.ty,dz=z-c.tz;var x1=dx*C.cy-dy*C
 function rgba(hex,a){var n=parseInt(hex.slice(1),16);return 'rgba('+(n>>16)+','+((n>>8)&255)+','+(n&255)+','+a+')';}
 var placed=[];
 function label(txt,x,y,col,strong,align,solidChip){
-  txt=txt.toUpperCase();if(x<-30||x>W+30||y<-20||y>H+20)return false;ctx.font=(strong?'700 12px ':'600 10.5px ')+'"Chakra Petch",sans-serif';var w=ctx.measureText(txt).width+10,h=strong?19:16;
+  txt=txt.toUpperCase();if(x<-30||x>W+30||y<-20||y>H+20)return false;var ph=isPhone();ctx.font=(strong?'700 '+(ph?14:12)+'px ':'600 '+(ph?12.5:10.5)+'px ')+'"Chakra Petch",sans-serif';var w=ctx.measureText(txt).width+10,h=(strong?19:16)+(ph?3:0);
   var bx=align==='c'?x-w/2:x+7,by=y-h/2;
   if(bx<4)bx=4;if(bx+w>W-4)bx=W-4-w;
   if(!strong){for(var i=0;i<placed.length;i++){var p=placed[i];if(bx<p[0]+p[2]&&bx+w>p[0]&&by<p[1]+p[3]&&by+h>p[1])return false;}}
@@ -844,7 +897,8 @@ function drawProjector(time){
   cs.forEach(function(c,i){proj(c[0]*WKM/2,c[1]*HKM/2,0);if(i===0)ctx.moveTo(PX,PY);else ctx.lineTo(PX,PY);});ctx.strokeStyle='rgba(88,230,255,.28)';ctx.stroke();
 }
 function drawRidge(time){
-  var Ly=S.focus?PRESET[S.focus]:S.layers,dimF=S.focus?.45:1,dimCrag=S.focus==='friends'||S.focus==='park';
+  var Ly=S.focus?PRESET[S.focus]:S.layers,dimF=S.focus?.45:1,dimCrag=S.focus==='friends'||S.focus==='park',far=isPhone()&&cam.dist>20,clus=isPhone()&&cam.dist>26&&S.focus!=='friends';
+  if(far)Ly={friends:Ly.friends,trek:Ly.trek,crags:Ly.crags,roads:Ly.roads,water:Ly.water,land:Ly.land,geo:Ly.geo,scan:Ly.scan};
   setCam(cam);var i,j,id,k;
   drawProjector(time);
   for(id=0;id<NX*NY;id++){proj(GX[id],GY[id],zOf(GH[id]));SX[id]=PX;SY[id]=PY;SD[id]=PD;}
@@ -877,7 +931,7 @@ function drawRidge(time){
       ctx.beginPath();for(k=0;k<seg.length;k+=4){proj(seg[k],seg[k+1],z);ctx.moveTo(PX,PY);proj(seg[k+2],seg[k+3],z);ctx.lineTo(PX,PY);}
       var a1=(real?(idx?.3:.1):solid?(idx?.5:.22):(idx?.85:.45))*dimF;
       if(isScan){ctx.strokeStyle='rgba(220,250,255,.95)';ctx.lineWidth=2;}
-      else{ctx.strokeStyle=Ly.geo&&!real?(un?'rgba(235,244,255,'+a1+')':'rgba(150,110,255,'+a1+')'):elevColor(lv,a1);ctx.lineWidth=idx?1.4:1;}
+      else{ctx.strokeStyle=Ly.geo&&!real?(un?'rgba(235,244,255,'+a1+')':'rgba(150,110,255,'+a1+')'):elevColor(lv,a1);ctx.lineWidth=(idx?1.4:1)*(far!==undefined&&isPhone()?1.5:1);}
       ctx.stroke();}
     if(idx&&Ly.peaks){var sg2=CONT[li][1].length>8?CONT[li][1]:CONT[li][0];if(sg2.length>8){var k0=Math.floor(sg2.length/8)*4;proj(sg2[k0],sg2[k0+1],z);elab.push([lv.toLocaleString('en-US')+' ft',PX,PY]);}}}
   ctx.lineWidth=1;
@@ -924,12 +978,15 @@ function drawRidge(time){
   if(Ly.trek&&TREK.i>0){var tn=Math.min(TREK.path.length-1,Math.floor(TREK.i));ctx.globalCompositeOperation='lighter';
     for(var pass=0;pass<2;pass++){ctx.beginPath();for(k=0;k<=tn;k++){var tp=TREK.path[k];proj(tp[0],tp[1],zOf(hAt(tp[0],tp[1]))+.08);if(k===0)ctx.moveTo(PX,PY);else ctx.lineTo(PX,PY);}
       ctx.strokeStyle=pass?'rgba(255,240,210,.95)':'rgba(255,180,84,.35)';ctx.lineWidth=pass?2:7;ctx.lineJoin='round';ctx.stroke();}ctx.lineWidth=1;}
-  if(Ly.friends)BEACONS.forEach(function(b,i){var q=toXY(b.lat,b.lon),wx=b.me?0:Math.sin(time*.0004+i*2)*.05,wy=b.me?0:Math.cos(time*.0005+i)*.05,bx=q[0]+wx,by=q[1]+wy,z=zOf(hAt(bx,by));
+  if(Ly.friends&&clus){var ccx=0,ccy=0;BEACONS.forEach(function(b){var q=toXY(b.lat,b.lon);ccx+=q[0]/BEACONS.length;ccy+=q[1]/BEACONS.length;});proj(ccx,ccy,zOf(hAt(ccx,ccy))+1.2);
+    ctx.globalCompositeOperation='source-over';ctx.beginPath();ctx.arc(PX,PY,17,0,6.2832);ctx.fillStyle='#5df2c3';ctx.fill();ctx.fillStyle='#04141c';ctx.font='700 15px "Chakra Petch",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(BEACONS.length,PX,PY+.5);
+    hits.push({x:PX,y:PY,r:30,clus:1});label('climbers here',PX+18,PY,'#5df2c3',true,undefined,true);}
+  if(Ly.friends&&!clus)BEACONS.forEach(function(b,i){var q=toXY(b.lat,b.lon),wx=b.me?0:Math.sin(time*.0004+i*2)*.05,wy=b.me?0:Math.cos(time*.0005+i)*.05,bx=q[0]+wx,by=q[1]+wy,z=zOf(hAt(bx,by));
     var col=b.me?'#ffb454':'#5df2c3',hgt=1.5*(cam.dist/34)+.5;proj(bx,by,z);var x0=PX,y0=PY;proj(bx,by,z+hgt);var x1=PX,y1=PY;
     ctx.globalCompositeOperation='lighter';for(var rr=0;rr<2;rr++){var ph=((time*.0008+rr*.5+i*.2)%1),rad=4+ph*22;ctx.beginPath();ctx.ellipse(x0,y0,rad,rad*C.sp,0,0,6.2832);ctx.strokeStyle=rgba(col,1-ph);ctx.lineWidth=1.5;ctx.stroke();}
     ctx.strokeStyle=rgba(col,.9);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();ctx.lineWidth=1;
     ctx.globalCompositeOperation='source-over';ctx.beginPath();ctx.arc(x1,y1,10,0,6.2832);ctx.fillStyle=col;ctx.fill();ctx.fillStyle='#04141c';ctx.font='700 11px "Chakra Petch",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(b.n[0],x1,y1+.5);
-    hits.push({x:x1,y:y1,r:24,beacon:i});label(b.n,x1+8,y1,col,true,undefined,true);});
+    hits.push({x:x1,y:y1,r:24,beacon:i});if(!far||S.focus==='friends')label(b.n,x1+8,y1,col,true,undefined,true);});
   FE.forEach(function(p,i){var lay=p.t==='K'?'peaks':p.t==='F'?'streams':p.t==='L'?'water':'poi';if(!Ly[lay]||(S.focus==='park'&&p.t==='S'))return;
     proj(p.x,p.y,(p.t==='L'?zOf(p.le):zOf(hAt(p.x,p.y)))+.12);var x=PX,y=PY,sel=S.feat===i,col=sel?'#ffb454':TC[p.t];
     ctx.globalCompositeOperation='lighter';ctx.fillStyle=col;ctx.strokeStyle=col;ctx.lineWidth=sel?2:1.2;
@@ -1042,7 +1099,12 @@ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',function
 cv.addEventListener('wheel',function(e){e.preventDefault();var c=S.mode==='ridge'?cam:wcam;c.dist*=Math.exp(e.deltaY*.0012);clampCam();},{passive:false});
 function tap(e){var r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,best=null,bd=1e9;
   hits.forEach(function(h){var d=Math.hypot(h.x-x,h.y-y);if(d<h.r&&d<bd){bd=d;best=h;}});
-  if(!best){showFeat(null);return;}if(best.beacon!=null){showBeacon(best.beacon);openProfile(best.beacon);}else if(best.feat!=null)showFeat(best.feat);else if(best.area){showFeat(null);selectArea(best.area,true);}else if(best.route!=null)selectRoute(best.route,false);}
+  if(!best){showFeat(null);return;}if(best.clus){setFocus('friends');}else if(best.beacon!=null){showBeacon(best.beacon);if(isPhone())beaconCard(best.beacon);else openProfile(best.beacon);}else if(best.feat!=null)showFeat(best.feat);
+  else if(best.area){showFeat(null);if(isPhone()){selectArea(best.area,false);areaCard(best.area);}else selectArea(best.area,true);}else if(best.route!=null)selectRoute(best.route,false);}
+function card(html){var el=$('info');el.innerHTML=html+'<button class="x" aria-label="Close">×</button>';el.hidden=false;el.querySelector('.x').onclick=function(){el.hidden=true;};}
+function areaCard(id){var a=AMAP[id];card('<b>'+esc(a.name)+'</b><div class="facts"><span class="tag">'+(a.total==null?'Routes not listed':a.total+(a.kind==='crag'?' routes':' problems'))+'</span><span class="tag">'+CNAME[CROWD[id][0]]+'</span><span class="tag">'+esc(a.facts[0])+'</span></div>'+esc(a.blurb)+'<div style="display:flex;gap:6px;margin-top:8px"><button class="btn go" data-tab="routes">See the climbs</button>'+(a.kind==='crag'?'<button class="btn" data-wallgo="1">Wall scan</button>':'')+'</div>');}
+function beaconCard(i){var b=BEACONS[i],x=PEEPS[b.n];card('<b>'+esc(dn(b))+'</b><div class="facts"><span class="tag '+((b.me?ME.open:x.open)?'ok':'')+'">'+((b.me?ME.open:x.open)?'Open to climb':'Busy')+'</span><span class="tag warn">Demo</span></div>'+esc(b.st)+'<div style="margin-top:8px"><button class="btn go" data-beacon="'+i+'">View profile</button></div>');}
+function routeCard(i){var r=ROUTES[i],ft=FT[r.name];card('<b>'+esc(r.name)+'</b><div class="facts"><span class="tag">'+esc(r.grade)+'</span><span class="tag">'+(r.pitches?r.pitches+(r.pitches>1?' pitches':' pitch'):'Boulder')+'</span><span class="tag">'+esc(r.secName||AMAP[r.area].name)+'</span></div>'+esc(ft?ft[1]:'')+'<div style="margin-top:8px"><button class="btn go" data-tab="routes">Open route card</button></div>');}
 function lakeArt(nm){
   var ink='#2b3640',o='',k,x;function pine(px,py,h,c){return '<path d="M'+px+','+py+' l'+(h*.32)+',-'+h+' l'+(h*.32)+','+h+' z" fill="'+(c||'#4f7f63')+'"/>';}
   function cliff(x0,x1,top,base,flip){var p='M'+x0+','+base;for(var u=0;u<=6;u++){var xx=x0+(x1-x0)*u/6;p+=' L'+xx.toFixed(0)+','+(top+(flip?u:6-u)*((base-top)/9)+((u*37)%7)).toFixed(0);}p+=' L'+x1+','+base+' Z';
@@ -1111,7 +1173,7 @@ try{var m0=JSON.parse(localStorage.getItem('cragbeam-me')||'null');if(m0)for(var
 function saveMe(){try{localStorage.setItem('cragbeam-me',JSON.stringify(ME));}catch(_){toast('Could not save on this device');}}
 function dn(b){return b.me&&ME.name?ME.name:b.n;}
 function avatar(b){if(b.me&&ME.photo)return '<span class="avx"><img alt="" src="'+ME.photo+'"></span>';return '<span class="avx">'+avSVG(b.me?ME.av:AVOF[b.n])+'</span>';}
-function openProfile(i){var b=BEACONS[i],p=PROF[b.n],x=PEEPS[b.n],me=!p,el=$('profile'),xp=calcXP(),li=0;LV.forEach(function(l,k){if(xp>=l[0])li=k;});
+function openProfile(i){toPanel();$('info').hidden=true;var b=BEACONS[i],p=PROF[b.n],x=PEEPS[b.n],me=!p,el=$('profile'),xp=calcXP(),li=0;LV.forEach(function(l,k){if(xp>=l[0])li=k;});
   var bands=[0,0,0,0,0,0,0],rec,bd,lv,sends,open=me?ME.open:x.open;
   if(me){sent().forEach(function(r){bands[r.band]++;});rec=sent().sort(function(a,c){return G.sends[c.name]-G.sends[a.name];}).slice(0,3);bd=earned().slice(0,5).map(function(q){return q[1];});lv=li+1;sends=sent().length;}
   else{bands=p.bands;rec=p.recent.map(function(n){return ROUTES.filter(function(r){return r.name===n;})[0];}).filter(Boolean);bd=p.bd;lv=p.lv;sends=p.sends;}
@@ -1149,7 +1211,7 @@ function drawWood(){var c=$('woodCv');if(!c)return;var px=4,x=c.getContext('2d')
   if(WOOD.names){x.font='600 9px Barlow,sans-serif';x.textAlign='center';x.fillStyle='rgba(40,24,12,.85)';AREAS.forEach(function(a){if(a.kind!=='crag')return;var fx=(a.x+WKM/2)/WKM*(NX-1),fy=(a.y+HKM/2)/HKM*(NY-1);x.fillText(a.name,m+fx*px,m+(NY-1-fy)*px-3);});}
   x.strokeStyle='rgba(40,24,12,.5)';x.lineWidth=2;x.strokeRect(m-1,m-1,NX*px+2,NY*px+2);}
 function woodText(){return 'Carved wood topo map of the Shawangunk Ridge. Size: '+WOOD.size+'. Wood: '+WOOD.wood+'. Lakes in blue epoxy: '+(WOOD.lakes?'yes':'no')+'. Engraved crag names: '+(WOOD.names?'yes':'no')+'.';}
-function openWood(){var el=$('profile');function opt(key,vals){return '<div class="pick">'+vals.map(function(v){return '<button class="chip" data-wopt="'+key+':'+v+'" aria-pressed="'+(WOOD[key]===v)+'">'+v+'</button>';}).join('')+'</div>';}
+function openWood(){toPanel();var el=$('profile');function opt(key,vals){return '<div class="pick">'+vals.map(function(v){return '<button class="chip" data-wopt="'+key+':'+v+'" aria-pressed="'+(WOOD[key]===v)+'">'+v+'</button>';}).join('')+'</div>';}
   el.innerHTML='<div class="ph" style="grid-template-columns:1fr 40px"><div><b>The ridge, carved in wood</b><span>CNC-carved topo map of the Gunks, made to order</span></div><button class="x" data-pclose="1" aria-label="Close">×</button></div>'+
    '<canvas id="woodCv" role="img" aria-label="Preview of the carved wood map"></canvas><span class="cap" style="font-size:12.5px;color:var(--mute)">Preview from the app\'s stylized terrain. The real carve is cut from survey elevation data.</span>'+
    '<h2>Size</h2>'+opt('size',['12 × 9 in','18 × 13 in','24 × 18 in'])+'<h2>Wood</h2>'+opt('wood',['Maple','Walnut','Cherry'])+
@@ -1157,7 +1219,7 @@ function openWood(){var el=$('profile');function opt(key,vals){return '<div clas
    '<h2>Order</h2><div class="coach"><p style="margin:0;font-size:14.5px" id="woodSum">'+esc(woodText())+'</p><button class="btn" data-wcopy="1">1. Copy these details</button>'+
    '<a class="fileBtn" href="https://jackartisan.com/quote.html" style="text-decoration:none">2. Request a quote at Jack Artisan</a><span style="font-size:12.5px;color:var(--mute)">Paste the details into the quote form. Price and lead time come back with the quote.</span></div>';
   el.hidden=false;el.scrollTop=0;document.body.classList.remove('full');$('bFull').textContent='Full map';$('bFull').setAttribute('aria-pressed',false);drawWood();}
-function renderCrew(){$('crew').innerHTML=BEACONS.map(function(b,i){var open=b.me?ME.open:PEEPS[b.n].open;return '<button class="cw'+(b.me?' me':'')+'" data-beacon="'+i+'">'+avatar(b)+'<span><b>'+esc(dn(b))+'</b><small>'+esc(b.st)+'</small></span><span class="tag'+(open?' ok':'')+'">'+(open?'Open to climb':'Busy')+'</span></button>';}).join('')+
+function renderCrew(){document.querySelectorAll('[data-ppl]').forEach(function(c){c.setAttribute('aria-pressed',c.dataset.ppl===(S.ppl||'all'));});$('crew').innerHTML=BEACONS.map(function(b,i){var open=b.me?ME.open:PEEPS[b.n].open;if(S.ppl==='open'&&!open&&!b.me)return '';return '<button class="cw'+(b.me?' me':'')+'" data-beacon="'+i+'">'+avatar(b)+'<span><b>'+esc(dn(b))+'</b><small>'+esc(b.st)+'</small></span><span class="tag'+(open?' ok':'')+'">'+(open?'Open to climb':'Busy')+'</span></button>';}).join('')+
   '<button class="btn" data-mebeacon="1">Drop my beacon at the map crosshair</button>';}
 var LYR=[['trek','My trek · demo','Breadcrumb trail','#ffb454'],['friends','Friends · demo','You and your crew','#5df2c3'],['crags','Crags','Roped cliffs','#ff5fa2'],['boulders','Boulders','Bouldering zones','#b79bff'],['roads','Roads','US 44/55, NY 299','#ffb454'],['trails','Trails','Carriage roads, footpaths','#f0e1be'],
  ['water','Sky lakes','Five ridgetop lakes','#4688ff'],['streams','Streams + falls','Kills and waterfalls','#7fb4ff'],['peaks','Peaks + elevation','Summits, contour labels','#ffffff'],['poi','Parking + sights','Lots, camp, landmarks','#d9f1ff'],
@@ -1178,10 +1240,19 @@ function selectArea(id,switchTab){if(!G.areas[id])play(function(){G.areas[id]=1;
   if(S.mode==='wall'){if(a.kind==='crag'){WALL=null;setMode('wall');}else setMode('ridge');}
   if(switchTab)setTab('routes');renderAll();}
 function selectRoute(i,fromList){var r=ROUTES[i];S.route=S.route===i&&fromList?null:i;if(S.area!==r.area){S.area=r.area;S.fa=r.area;var a=AMAP[r.area];goal={yaw:cam.yaw,pitch:.7,dist:11,tx:a.x,ty:a.y,tz:zOf(a.h)};if(S.mode==='wall'){WALL=null;setMode(a.kind==='crag'?'wall':'ridge');}}
-  if(S.mode==='wall')focusRoute();if(!fromList)setTab('routes');renderAll();
+  if(S.mode==='wall')focusRoute();if(!fromList){if(isPhone())routeCard(i);else setTab('routes');}renderAll();
   if(!fromList){var el=document.querySelector('.rt[aria-pressed="true"]');if(el&&el.scrollIntoView)el.scrollIntoView({block:'nearest'});}}
-function setTab(t){$('profile').hidden=true;S.tab=t;document.querySelectorAll('.tabs button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.tab===t);});
-  document.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('on',p.id==='p-'+t);});}
+function setTab(t){$('profile').hidden=true;S.back=0;document.body.classList.remove('styleOpen');
+  if(t==='map'){document.body.dataset.view='map';}
+  else{document.body.dataset.view='panel';S.tab=t;document.querySelectorAll('.tabs button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.tab===t);});
+    document.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('on',p.id==='p-'+t);});}
+  var nk=t==='map'?'map':(['people','routes','game'].indexOf(t)>=0?t:'more');document.querySelectorAll('#nav button').forEach(function(b){if(b.dataset.tab===nk)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+  setTimeout(resize,40);}
+function toPanel(){if(document.body.dataset.view==='map'){S.back=1;document.body.dataset.view='panel';}}
+function setFocus(f){S.focus=f;document.querySelectorAll('[data-focus]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.focus===f);});showFeat(null);
+  if(S.mode!=='ridge')setMode('ridge');
+  if(f==='friends'){var cx=0,cy=0,sp=0,pts=BEACONS.map(function(b){return toXY(b.lat,b.lon);});pts.forEach(function(p){cx+=p[0]/pts.length;cy+=p[1]/pts.length;});
+    pts.forEach(function(p){sp=Math.max(sp,Math.hypot(p[0]-cx,p[1]-cy));});goal={yaw:cam.yaw,pitch:.8,dist:Math.max(9,sp*(isPhone()?4.6:3.4)),tx:cx,ty:cy,tz:zOf(hAt(cx,cy))};toast(BEACONS.length-1+' friends on the ridge');}}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function histHTML(id){var c=[0,0,0,0,0,0,0];ROUTES.forEach(function(r){if(r.area===id)c[r.band]++;});var mx=Math.max.apply(null,c)||1;
   return '<div class="hist" aria-hidden="true">'+c.map(function(n,i){return '<i style="height:'+(n?Math.max(12,n/mx*100):6)+'%;background:'+(n?BANDS[i].d:'#dfe5e1')+'"></i>';}).join('')+'</div>';}
@@ -1316,8 +1387,8 @@ document.addEventListener('click',function(e){var t=e.target.closest('button');i
   else if(t.dataset.wcopy){try{navigator.clipboard.writeText(woodText()).then(function(){toast('Order details copied');},function(){toast('Copy blocked. Select the text above instead.');});}catch(_){toast('Copy blocked. Select the text above instead.');}}
   else if(t.dataset.av){ME.av=+t.dataset.av;ME.photo='';saveMe();renderCrew();var st=$('profile').scrollTop;openProfile(0);$('profile').scrollTop=st;}
   else if(t.dataset.wave){var wv=t.dataset.wave.split(':');toast(wv[1]+' sent to '+BEACONS[+wv[0]].n+' (demo, not delivered)');}
-  else if(t.dataset.pclose){$('profile').hidden=true;}
-  else if(t.dataset.pmap){$('profile').hidden=true;showBeacon(+t.dataset.pmap);}
+  else if(t.dataset.pclose){$('profile').hidden=true;if(S.back){S.back=0;document.body.dataset.view='map';setTimeout(resize,40);}}
+  else if(t.dataset.pmap){$('profile').hidden=true;if(isPhone())setTab('map');showBeacon(+t.dataset.pmap);if(isPhone())beaconCard(+t.dataset.pmap);}
   else if(t.dataset.beacon){showBeacon(+t.dataset.beacon);openProfile(+t.dataset.beacon);}
   else if(t.dataset.mebeacon){var ml=xyLL(cam.tx,cam.ty);BEACONS[0].lat=ml[0];BEACONS[0].lon=ml[1];BEACONS[0].st='Beacon dropped here';renderCrew();toast('Beacon moved');}
   else if(t.dataset.todo){var tr=ROUTES[+t.dataset.todo];if(S.todo[tr.name])delete S.todo[tr.name];else S.todo[tr.name]=1;saveTodo();play(function(){},'');renderRoutes();}
@@ -1331,10 +1402,11 @@ document.addEventListener('click',function(e){var t=e.target.closest('button');i
   else if(t.dataset.route)selectRoute(+t.dataset.route,true);
   else if(t.dataset.fb!=null){S.fb=+t.dataset.fb;renderRoutes();}
   else if(t.dataset.tab)setTab(t.dataset.tab);
-  else if(t.hasAttribute('data-focus')){S.focus=t.dataset.focus;document.querySelectorAll('[data-focus]').forEach(function(b){b.setAttribute('aria-pressed',b===t);});showFeat(null);
-    if(S.mode!=='ridge')setMode('ridge');
-    if(S.focus==='friends'){var cx=0,cy=0,sp=0,pts=BEACONS.map(function(b){return toXY(b.lat,b.lon);});pts.forEach(function(p){cx+=p[0]/pts.length;cy+=p[1]/pts.length;});
-      pts.forEach(function(p){sp=Math.max(sp,Math.hypot(p[0]-cx,p[1]-cy));});goal={yaw:cam.yaw,pitch:.8,dist:Math.max(9,sp*3.4),tx:cx,ty:cy,tz:zOf(hAt(cx,cy))};toast(BEACONS.length-1+' friends on the ridge');}}
+  else if(t.hasAttribute('data-focus')){setFocus(t.dataset.focus);}
+  else if(t.dataset.seemap){setTab('map');setFocus('friends');}
+  else if(t.dataset.wood){openWood();}
+  else if(t.dataset.wallgo){$('info').hidden=true;setMode('wall');}
+  else if(t.dataset.ppl){S.ppl=t.dataset.ppl;renderCrew();}
   else if(t.hasAttribute('data-ov')){S.ov=t.dataset.ov;if(S.ov){loadPhoto(S.ov);if(!G.views.ov)play(function(){G.views.ov=1;},'First overlay');}document.querySelectorAll('[data-ov]').forEach(function(b){b.setAttribute('aria-pressed',b===t);});}
   else if(t.dataset.style){S.style=t.dataset.style;if(!G.views[S.style])play(function(){G.views[S.style]=1;},'New view');document.querySelectorAll('[data-style]').forEach(function(b){b.setAttribute('aria-pressed',b===t);});}
   else if(t.dataset.layer){var k=t.dataset.layer;S.layers[k]=S.layers[k]?0:1;renderLayers();if(k==='geo'&&!G.geo)play(function(){G.geo=1;},'Geology layer');}});
@@ -1346,7 +1418,7 @@ $('bSpin').setAttribute('aria-pressed',S.spin);
 $('bRelief').onclick=function(){var o=[2,4,6,8];S.relief=o[(o.indexOf(S.relief)+1)%o.length];this.textContent='Relief '+S.relief+'×';AREAS.forEach(function(){});if(S.area&&goal)goal.tz=zOf(AMAP[S.area].h);};
 $('bTop').onclick=function(){var c=S.mode==='ridge'?cam:wcam;if(S.mode==='ridge'){var top=cam.pitch>1.3;goal={yaw:top?HOME.yaw:0,pitch:top?HOME.pitch:1.5,dist:cam.dist,tx:cam.tx,ty:cam.ty,tz:cam.tz};this.textContent=top?'Top down':'Tilt';S.spin=top&&S.spin;$('bSpin').setAttribute('aria-pressed',S.spin);}
   else wgoal={yaw:c.yaw,pitch:c.pitch>.5?.16:.8,dist:c.dist,tx:c.tx,ty:0,tz:c.tz};};
-$('bReset').onclick=function(){if(S.mode==='ridge'){goal={yaw:HOME.yaw,pitch:HOME.pitch,dist:HOME.dist,tx:0,ty:0,tz:HOME.tz};$('bTop').textContent='Top down';}else wgoal={yaw:-.32,pitch:.16,dist:Math.min(26,Math.max(12,WALL.L*.55)),tx:0,ty:0,tz:WALL.H*.45};};
+$('bReset').onclick=function(){if(S.mode==='ridge'){goal={yaw:HOME.yaw,pitch:HOME.pitch,dist:HOME.dist,tx:HOME.tx,ty:HOME.ty,tz:HOME.tz};$('bTop').textContent='Top down';}else wgoal={yaw:-.32,pitch:.16,dist:Math.min(26,Math.max(12,WALL.L*.55)),tx:0,ty:0,tz:WALL.H*.45};};
 $('bFull').onclick=function(){var f=document.body.classList.toggle('full');this.setAttribute('aria-pressed',f);this.textContent=f?'Show list':'Full map';};
 $('zIn').onclick=function(){var c=S.mode==='ridge'?cam:wcam;(S.mode==='ridge'?(goal=Object.assign({},goal||cam)):(wgoal=Object.assign({},wgoal||wcam))).dist=Math.max(5,c.dist*.7);};
 $('zOut').onclick=function(){var c=S.mode==='ridge'?cam:wcam;(S.mode==='ridge'?(goal=Object.assign({},goal||cam)):(wgoal=Object.assign({},wgoal||wcam))).dist=Math.min(S.mode==='ridge'?60:40,c.dist*1.4);};
@@ -1375,6 +1447,10 @@ $('bWood').onclick=openWood;
 $('tkGo').onclick=function(){if(TREK.i>=TREK.path.length-1){TREK.i=0;TREK.dist=0;TREK.gain=0;}TREK.on=!TREK.on;if(TREK.on){BEACONS[0].st='On the move, tracking';renderCrew();if(S.mode!=='ridge')setMode('ridge');var p=TREK.path[Math.floor(TREK.i)];goal={yaw:cam.yaw,pitch:.75,dist:9,tx:p[0]+1,ty:p[1]+.6,tz:zOf(hAt(p[0],p[1]))};}trekUI();};
 $('tkReset').onclick=function(){TREK.on=false;TREK.i=0;TREK.dist=0;TREK.gain=0;var l=TREKP[0];BEACONS[0].lat=l[0];BEACONS[0].lon=l[1];BEACONS[0].st='At the West Trapps lot';renderCrew();trekUI();};
 $('lakeBars').innerHTML=LAKES.slice().sort(function(a,b){return b[5]-a[5];}).map(function(l){return '<div class="bar"><span>'+esc(l[0].replace('Lake ',''))+'</span><div><i style="width:'+(l[5]/2289*100)+'%"></i></div><em>'+esc(l[7])+'</em></div><div class="ll" style="margin:-3px 0 2px">'+fmtLL(l[1],l[2])+'</div>';}).join('');
+$('bStyle').onclick=function(){var o=document.body.classList.toggle('styleOpen');this.setAttribute('aria-expanded',o);};
+cv.addEventListener('pointerdown',function(){document.body.classList.remove('styleOpen');});
+if(isPhone()){S.layers.grid=0;renderLayers();var tA=AMAP.trapps;HOME={yaw:-.35,pitch:.78,dist:15,tx:tA.x-1,ty:tA.y-.6,tz:zOf(tA.h)};for(var hk in HOME)cam[hk]=HOME[hk];}
+document.body.dataset.view='panel';
 renderAll();
 requestAnimationFrame(frame);
 })();
