@@ -10,6 +10,7 @@ One self-contained `index.html`. No build step, no server.
 - 123 climbs with fact sheets, original route sketches and a personal to-do list
 - Crowd estimates per area, a Mountain tab (geology, lakes, timeline) and an Access tab (fees, rules)
 - Quest tab: XP, levels, 19 badges, a ridge quiz and a send logbook (saved on the device)
+- Area sketches, Satellite / Topo map / Hillshade overlays (USGS), demo friend beacons and a demo trek tracker
 - Coach tab: the bones of "Analyze my climb" (local video, key frames, tag-based feedback)
 
 ## Honest limits

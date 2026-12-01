@@ -225,6 +225,12 @@ a{color:var(--holo)}
 .bdg.off{opacity:.55}
 .qz{display:flex;flex-direction:column;gap:7px}.qz .btn{text-align:left;width:100%}
 .log{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
+.art{width:100%;height:auto;display:block;border-radius:8px;background:#f7f8f5;border:1px solid var(--line)}
+.crew{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
+.cw{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 10px;width:100%;min-height:52px;font-family:inherit;color:inherit}
+.cw i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;color:#fff;background:#1f8a4c}
+.cw.me i{background:#d9480f}
+.cw b{display:block;font-size:15px}.cw small{display:block;font-size:12.5px;color:var(--mute)}
 .ll{font-family:var(--mono);font-size:11.5px;color:var(--mute)}
 .coach{border:1px solid;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
 .coach .step{display:flex;gap:10px;align-items:center;font-weight:700;font-size:15px}
@@ -292,9 +298,9 @@ a{color:var(--holo)}
             <button data-style="contour" aria-pressed="true">Contour</button>
             <button data-style="mesh" aria-pressed="false">Mesh</button>
             <button data-style="solid" aria-pressed="false">Solid</button>
-            <button data-style="real" aria-pressed="false">Real</button>
           </div>
           <button class="btn" id="bSpin" aria-pressed="true">Spin</button>
+          <div class="seg" role="group" aria-label="Map overlay" style="flex:none"><button data-ov="" aria-pressed="true">Holo</button><button data-ov="sat" aria-pressed="false">Satellite</button><button data-ov="topo" aria-pressed="false">Topo map</button><button data-ov="relief" aria-pressed="false">Hillshade</button></div>
           <button class="btn" id="bRelief">Relief 4×</button>
           <button class="btn" id="bTop">Top down</button>
                   </div>
@@ -311,6 +317,15 @@ a{color:var(--holo)}
         <button role="tab" data-tab="access" aria-selected="false">Access</button>
       </div>
       <div class="pane on" id="p-areas">
+        <h2>On the ridge now · demo</h2>
+        <div class="crew" id="crew"></div>
+        <p class="note" style="margin:0 0 4px">Pretend positions for now. Real GPS and friends come later.</p>
+        <h2>Trek tracker · demo</h2>
+        <div class="coach">
+          <div class="trio"><div><b id="tkD">0.0 mi</b>distance</div><div><b id="tkT">0 min</b>moving time</div><div><b id="tkG">0 ft</b>climbed</div></div>
+          <div style="display:flex;gap:8px"><button class="btn go" id="tkGo" style="flex:1">Start trek</button><button class="btn" id="tkReset">Reset</button></div>
+          <span style="font-size:12.5px;color:var(--mute)">Pretend walk, sped up: West Trapps lot, the bridge, then the Undercliff and Overcliff loop. Real GPS tracking comes later.</span>
+        </div>
         <h2>Roped climbing</h2>
         <div class="cards" id="cardsCrag"></div>
         <h2>Bouldering</h2>
@@ -633,6 +648,9 @@ var FEATS=[
  ['Awosting Falls',41.7335,-74.2330,'F','','On the Peters Kill. Listed as 2.5 miles and 1.5 hours from the Minnewaska visitor center.'],
  ['Stony Kill Falls',41.7280,-74.2970,'F','','Falls on the north side of the park, reached by the Stony Kill Trail.'],
  ['Rainbow Falls',41.7130,-74.2720,'F','','Thin falls off a ledge, reached by the Rainbow Falls footpath.']];
+var BEACONS=[{n:'You',me:1,lat:41.7386,lon:-74.1838,st:'At the Uberfall'},{n:'Sam',lat:41.7462,lon:-74.1742,st:'On High Exposure, pitch 2'},{n:'Priya',lat:41.7392,lon:-74.2205,st:'Top-roping at Peterskill'},
+ {n:'Marco',lat:41.7300,lon:-74.1940,st:'Racking up in the Nears'},{n:'Dee',lat:41.7335,lon:-74.1585,st:'Coffee at the campground'}];
+var TREKP=[[41.7377,-74.1972],[41.7374,-74.1853],[41.7430,-74.1750],[41.7462,-74.1742],[41.7510,-74.1650],[41.7560,-74.1690],[41.7505,-74.1790],[41.7435,-74.1885],[41.7374,-74.1853],[41.7377,-74.1972]];
 var TC={P:'#ffb454',C:'#5df2c3',S:'#d9f1ff',K:'#ffffff',F:'#7fb4ff',L:'#8fb8ff'},TN={P:'Parking',C:'Camping',S:'Sight',K:'Peak',F:'Waterfall',L:'Sky lake'};
 var LAKES=[['Mohonk Lake',41.7662,-74.1572,.34,.14,1245,30,'1,245 ft','Half a mile long and 60 ft deep. Boating is run by Mohonk Mountain House.'],
  ['Lake Minnewaska',41.7268,-74.2358,.42,.2,1650,25,'≈1,650 ft','Cliff-ringed sky lake with a summer swimming beach.'],
@@ -703,11 +721,12 @@ LK.forEach(function(l){FE.push({n:l.n,x:l.x,y:l.y,t:'L',e:l.et,f:l.f,le:l.e,lat:
 var ZN=ZONES.map(function(z){var q=toXY(z[1],z[2]);return {n:z[0],x:q[0],y:q[1],a:z[3],b:z[4],rot:z[5]*Math.PI/180,c:z[6]};});
 function densify(p,step){var out=[];for(var i=0;i<p.length-1;i++){var a=toXY(p[i][0],p[i][1]),b=toXY(p[i+1][0],p[i+1][1]),n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/step));
   for(var k=0;k<n;k++)out.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n]);if(i===p.length-2)out.push(b);}return out;}
+var TREK={path:densify(TREKP,.05),i:0,on:false,dist:0,gain:0,ui:0};
 [ROADS,TRAILS,STREAMS].forEach(function(g){g.forEach(function(r){r.xy=densify(r.p,.35);});});
 
 /* ---------- STATE ---------- */
-var S={mode:'ridge',style:'contour',spin:!matchMedia('(prefers-reduced-motion: reduce)').matches,relief:4,
-  layers:{crags:1,boulders:1,roads:1,trails:1,water:1,streams:1,peaks:1,poi:1,land:0,geo:0,grid:1,scan:1},feat:null,todo:{},coach:{},area:null,route:null,tab:'areas',fb:-1,q:'',fa:''};
+var S={mode:'ridge',style:'contour',ov:'',spin:!matchMedia('(prefers-reduced-motion: reduce)').matches,relief:4,
+  layers:{trek:1,friends:1,crags:1,boulders:1,roads:1,trails:1,water:1,streams:1,peaks:1,poi:1,land:0,geo:0,grid:1,scan:1},feat:null,todo:{},coach:{},area:null,route:null,tab:'areas',fb:-1,q:'',fa:''};
 var HOME={yaw:-.5,pitch:.62,dist:34,tx:0,ty:0,tz:.9};
 var cam={yaw:-.5,pitch:.62,dist:34,tx:0,ty:0,tz:.9},goal=null;
 var wcam={yaw:-.32,pitch:.16,dist:15,tx:0,ty:0,tz:2.2},wgoal=null,WALL=null;
@@ -743,25 +762,25 @@ function label(txt,x,y,col,strong,align){
 function elevColor(h,a){var t=Math.max(0,Math.min(1,(h-300)/1900));var r=(30+t*140)|0,g=(150+t*95)|0,b=(210+t*45)|0;return 'rgba('+r+','+g+','+b+','+a+')';}
 
 /* ---------- REAL VIEW: aerial photo colors when reachable, natural colors otherwise ---------- */
-var NQ=(NX-1)*(NY-1),NAT=new Uint8Array(NQ*3),PHOTO=null,photoState='idle';
+var NQ=(NX-1)*(NY-1),NAT=new Uint8Array(NQ*3),PH={},PS={},SVC={sat:'USGSImageryOnly',topo:'USGSTopo',relief:'USGSShadedReliefOnly'},OVN={sat:'satellite photo',topo:'topo map',relief:'hillshade'};
 (function(){for(var q=0;q<NQ;q++){var j=(q/(NX-1))|0,i=q-j*(NX-1),id=j*NX+i,h=GH[id],gx=Math.abs(GH[id+1]-h)+Math.abs(GH[id+NX]-h),n=noise(GX[id]*2.3,GY[id]*2.3),c;
   if(GU[id]){c=gx>170?[214,214,204]:h>1950?[118,128,84]:[52+n*26,88+n*22,50+n*14];}
   else{c=n>.55?[128,146,84]:n>.3?[96,124,70]:[70,104,60];}
   NAT[q*3]=c[0];NAT[q*3+1]=c[1];NAT[q*3+2]=c[2];}})();
-function loadPhoto(){if(photoState!=='idle')return;photoState='loading';
+function loadPhoto(kind){if(PS[kind])return;PS[kind]='loading';
   var z=12,n=Math.pow(2,z);function tx(lon){return (lon+180)/360*n;}function ty(lat){var r=lat*Math.PI/180;return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n;}
   var x0=Math.floor(tx(LON0)),x1=Math.floor(tx(LON0+.31)),y0=Math.floor(ty(LAT0+.18)),y1=Math.floor(ty(LAT0));
   var cvs=document.createElement('canvas');cvs.width=(x1-x0+1)*256;cvs.height=(y1-y0+1)*256;var c2=cvs.getContext('2d'),left=(x1-x0+1)*(y1-y0+1),dead=false;
-  function fail(){if(photoState==='loading'){photoState='failed';dead=true;}}
+  function fail(){if(PS[kind]==='loading'){PS[kind]='failed';dead=true;}}
   setTimeout(fail,9000);
   function done(){if(dead)return;try{var d=c2.getImageData(0,0,cvs.width,cvs.height).data,P=new Uint8Array(NQ*3);
       for(var q=0;q<NQ;q++){var j=(q/(NX-1))|0,i=q-j*(NX-1),id=j*NX+i,ll=xyLL(GX[id],GY[id]);
         var px=Math.max(0,Math.min(cvs.width-1,Math.round((tx(ll[1])-x0)*256))),py=Math.max(0,Math.min(cvs.height-1,Math.round((ty(ll[0])-y0)*256))),o=(py*cvs.width+px)*4;
         P[q*3]=d[o];P[q*3+1]=d[o+1];P[q*3+2]=d[o+2];}
-      PHOTO=P;photoState='ok';}catch(e){photoState='failed';}}
+      PH[kind]=P;PS[kind]='ok';}catch(e){PS[kind]='failed';}}
   for(var yy=y0;yy<=y1;yy++)for(var xx=x0;xx<=x1;xx++)(function(xx,yy){var im=new Image();im.crossOrigin='anonymous';
     im.onload=function(){if(dead)return;c2.drawImage(im,(xx-x0)*256,(yy-y0)*256);if(--left===0)done();};im.onerror=fail;
-    im.src='https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/'+z+'/'+yy+'/'+xx;})(xx,yy);}
+    im.src='https://basemap.nationalmap.gov/arcgis/rest/services/'+SVC[kind]+'/MapServer/tile/'+z+'/'+yy+'/'+xx;})(xx,yy);}
 
 /* ---------- RIDGE RENDER ---------- */
 var SX=new Float32Array(NX*NY),SY=new Float32Array(NX*NY),SD=new Float32Array(NX*NY);
@@ -794,7 +813,7 @@ function drawRidge(time){
   drawProjector(time);
   for(id=0;id<NX*NY;id++){proj(GX[id],GY[id],zOf(GH[id]));SX[id]=PX;SY[id]=PY;SD[id]=PD;}
   var scanLv=-1;if(S.layers.scan){var ph=(time*.00012)%1;scanLv=Math.round((400+ph*1900)/100)*100;}
-  var real=S.style==='real',solid=S.style==='solid'||real,RC=PHOTO||NAT;
+  var real=!!S.ov,solid=S.style==='solid'||real,PHOTO=PH[S.ov],RC=PHOTO||NAT;
   if(solid){
     ctx.globalCompositeOperation='source-over';
     for(k=0;k<quadOrder.length;k++){var q=quadOrder[k];j=(q/(NX-1))|0;i=q-j*(NX-1);id=j*NX+i;quadDepth[q]=SD[id]+SD[id+NX+1];}
@@ -802,7 +821,7 @@ function drawRidge(time){
     for(k=0;k<arr.length;k++){q=arr[k];j=(q/(NX-1))|0;i=q-j*(NX-1);id=j*NX+i;
       var h=(GH[id]+GH[id+NX+1])*.5,sl=(GH[id+1]-GH[id]+GH[id+NX+1]-GH[id+NX])*.5-(GH[id+NX]-GH[id])*.4;
       var sh=Math.max(.25,Math.min(1.25,.7+sl/260)),t=Math.max(0,Math.min(1,(h-300)/1900));
-      if(real){var sr=PHOTO?(1.25+sl/600):sh,bq=q*3;ctx.fillStyle='rgb('+Math.min(255,RC[bq]*sr|0)+','+Math.min(255,RC[bq+1]*sr|0)+','+Math.min(255,RC[bq+2]*sr|0)+')';}
+      if(real){var sr=PHOTO?(S.ov==='sat'?1.25+sl/600:1+sl/900):sh,bq=q*3;ctx.fillStyle='rgb('+Math.min(255,RC[bq]*sr|0)+','+Math.min(255,RC[bq+1]*sr|0)+','+Math.min(255,RC[bq+2]*sr|0)+')';}
       else ctx.fillStyle=S.layers.geo?(GU[id]?'rgb('+(150*sh|0)+','+(170*sh|0)+','+(190*sh|0)+')':'rgb('+(60*sh|0)+','+(40*sh|0)+','+(120*sh|0)+')'):'rgb('+((8+t*40)*sh|0)+','+((50+t*120)*sh|0)+','+((80+t*130)*sh|0)+')';
       ctx.beginPath();ctx.moveTo(SX[id],SY[id]);ctx.lineTo(SX[id+1],SY[id+1]);ctx.lineTo(SX[id+NX+1],SY[id+NX+1]);ctx.lineTo(SX[id+NX],SY[id+NX]);ctx.closePath();ctx.fill();}
   }
@@ -866,6 +885,15 @@ function drawRidge(time){
     ctx.fillStyle=rgba(col,p.sel?1:.85);ctx.fill();
     hits.push({x:hx,y:hy,r:24,area:a.id});hits.push({x:bx,y:by,r:16,area:a.id});
     label(a.name+(a.total?'  '+a.total:''),hx+2,hy,col,p.sel);});
+  if(S.layers.trek&&TREK.i>0){var tn=Math.min(TREK.path.length-1,Math.floor(TREK.i));ctx.globalCompositeOperation='lighter';
+    for(var pass=0;pass<2;pass++){ctx.beginPath();for(k=0;k<=tn;k++){var tp=TREK.path[k];proj(tp[0],tp[1],zOf(hAt(tp[0],tp[1]))+.08);if(k===0)ctx.moveTo(PX,PY);else ctx.lineTo(PX,PY);}
+      ctx.strokeStyle=pass?'rgba(255,240,210,.95)':'rgba(255,180,84,.35)';ctx.lineWidth=pass?2:7;ctx.lineJoin='round';ctx.stroke();}ctx.lineWidth=1;}
+  if(S.layers.friends)BEACONS.forEach(function(b,i){var q=toXY(b.lat,b.lon),wx=b.me?0:Math.sin(time*.0004+i*2)*.05,wy=b.me?0:Math.cos(time*.0005+i)*.05,bx=q[0]+wx,by=q[1]+wy,z=zOf(hAt(bx,by));
+    var col=b.me?'#ffb454':'#5df2c3',hgt=1.5*(cam.dist/34)+.5;proj(bx,by,z);var x0=PX,y0=PY;proj(bx,by,z+hgt);var x1=PX,y1=PY;
+    ctx.globalCompositeOperation='lighter';for(var rr=0;rr<2;rr++){var ph=((time*.0008+rr*.5+i*.2)%1),rad=4+ph*22;ctx.beginPath();ctx.ellipse(x0,y0,rad,rad*C.sp,0,0,6.2832);ctx.strokeStyle=rgba(col,1-ph);ctx.lineWidth=1.5;ctx.stroke();}
+    ctx.strokeStyle=rgba(col,.9);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();ctx.lineWidth=1;
+    ctx.globalCompositeOperation='source-over';ctx.beginPath();ctx.arc(x1,y1,10,0,6.2832);ctx.fillStyle=col;ctx.fill();ctx.fillStyle='#04141c';ctx.font='700 11px "Chakra Petch",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(b.n[0],x1,y1+.5);
+    hits.push({x:x1,y:y1,r:24,beacon:i});label(b.n,x1+8,y1,col,true);});
   FE.forEach(function(p,i){var lay=p.t==='K'?'peaks':p.t==='F'?'streams':p.t==='L'?'water':'poi';if(!S.layers[lay])return;
     proj(p.x,p.y,(p.t==='L'?zOf(p.le):zOf(hAt(p.x,p.y)))+.12);var x=PX,y=PY,sel=S.feat===i,col=sel?'#ffb454':TC[p.t];
     ctx.globalCompositeOperation='lighter';ctx.fillStyle=col;ctx.strokeStyle=col;ctx.lineWidth=sel?2:1.2;
@@ -879,7 +907,7 @@ function drawRidge(time){
   elab.forEach(function(e){label(e[0],e[1],e[2],'#7d9bb3',false,'c');});
   glab.forEach(function(e){label(e[0],e[1],e[2],'#c9963f',false,'c');});
   ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba(255,180,84,.8)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(W/2-7,H/2);ctx.lineTo(W/2+7,H/2);ctx.moveTo(W/2,H/2-7);ctx.lineTo(W/2,H/2+7);ctx.stroke();
-  if(S.layers.geo&&S.style!=='real'){label('White: conglomerate caprock',W/2,62,'#eaf4ff',true,'c');label('Violet: shale below',W/2,84,'#a98bff',true,'c');}
+  if(S.layers.geo&&!S.ov){label('White: conglomerate caprock',W/2,62,'#eaf4ff',true,'c');label('Violet: shale below',W/2,84,'#a98bff',true,'c');}
   ctx.globalCompositeOperation='source-over';
 }
 
@@ -935,6 +963,11 @@ function lerpCam(c,g){if(!g)return false;var d=0;['yaw','pitch','dist','tx','ty'
 var last=0;
 function frame(now){
   requestAnimationFrame(frame);if(!W)return;var time=now-t0,dt=Math.min(50,now-last);last=now;
+  if(TREK.on){var pi0=Math.floor(TREK.i);TREK.i=Math.min(TREK.path.length-1,TREK.i+dt*.004);var pi1=Math.floor(TREK.i);
+    for(var ti=pi0+1;ti<=pi1;ti++){var pa=TREK.path[ti-1],pb=TREK.path[ti];TREK.dist+=Math.hypot(pb[0]-pa[0],pb[1]-pa[1]);var dh=hAt(pb[0],pb[1])-hAt(pa[0],pb[1]);dh=hAt(pb[0],pb[1])-hAt(pa[0],pa[1]);if(dh>0)TREK.gain+=dh;}
+    var hp=TREK.path[pi1],hl=xyLL(hp[0],hp[1]);BEACONS[0].lat=hl[0];BEACONS[0].lon=hl[1];
+    if(now-TREK.ui>400){TREK.ui=now;trekUI();}
+    if(TREK.i>=TREK.path.length-1){TREK.on=false;BEACONS[0].st='Back at the car';trekUI();renderCrew();if(!G.trek)play(function(){G.trek=1;},'First trek logged');else toast('Trek saved · '+(TREK.dist*.6214).toFixed(1)+' mi');}}
   if(S.mode==='ridge'){if(goal&&!lerpCam(cam,goal))goal=null;if(S.spin&&!drag.on&&!goal)cam.yaw+=dt*.00012;}
   else{if(wgoal&&!lerpCam(wcam,wgoal))wgoal=null;if(S.spin&&!drag.on)wcam.yaw=-.32+.22*Math.sin(time*.0004);}
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
@@ -946,7 +979,7 @@ function hud(){
   var tr=$('hudTR'),bl=$('hint');
   if(S.mode==='ridge'){var brg=((-cam.yaw*180/Math.PI)%360+360)%360;
     var cl=xyLL(cam.tx,cam.ty);tr.innerHTML=cl[0].toFixed(4)+'°N<br>'+Math.abs(cl[1]).toFixed(4)+'°W<br>HDG '+('00'+Math.round(brg)).slice(-3)+'° · '+S.relief+'×';
-    bl.textContent=S.style==='real'?(photoState==='ok'?'USGS aerial photo, low-res drape':photoState==='loading'?'Loading aerial photo…':'Natural colors. Aerial photo loads on the hosted site.'):'Drag · pinch · tap a marker';}
+    bl.textContent=S.ov?(PS[S.ov]==='ok'?'USGS '+OVN[S.ov]+', coarse drape':PS[S.ov]==='loading'?'Loading '+OVN[S.ov]+'…':'Stand-in colors. USGS '+OVN[S.ov]+' loads on the hosted site.'):'Drag · pinch · tap a marker';}
   else{var a=AMAP[WALL.area];tr.innerHTML=a.name.toUpperCase()+'<br>≈'+a.ht+' FT<br>'+WALL.routes.length+' LINES';
     bl.textContent='Slide along cliff · tap a line';}
 }
@@ -973,12 +1006,20 @@ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',function
 cv.addEventListener('wheel',function(e){e.preventDefault();var c=S.mode==='ridge'?cam:wcam;c.dist*=Math.exp(e.deltaY*.0012);clampCam();},{passive:false});
 function tap(e){var r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,best=null,bd=1e9;
   hits.forEach(function(h){var d=Math.hypot(h.x-x,h.y-y);if(d<h.r&&d<bd){bd=d;best=h;}});
-  if(!best){showFeat(null);return;}if(best.feat!=null)showFeat(best.feat);else if(best.area){showFeat(null);selectArea(best.area,true);}else if(best.route!=null)selectRoute(best.route,false);}
+  if(!best){showFeat(null);return;}if(best.beacon!=null)showBeacon(best.beacon);else if(best.feat!=null)showFeat(best.feat);else if(best.area){showFeat(null);selectArea(best.area,true);}else if(best.route!=null)selectRoute(best.route,false);}
 function showFeat(i){S.feat=i;var el=$('info');if(i==null){el.hidden=true;return;}var p=FE[i];if(!G.feats[p.n])play(function(){G.feats[p.n]=1;},'Found '+p.n);
   el.innerHTML='<b>'+esc(p.n)+'</b><div class="facts"><span class="tag">'+TN[p.t]+'</span>'+(p.e?'<span class="tag ok">'+esc(p.e)+'</span>':'')+'<span class="tag">'+fmtLL(p.lat,p.lon)+'</span></div>'+esc(p.f)+'<button class="x" aria-label="Close">×</button>';
   el.hidden=false;el.querySelector('.x').onclick=function(){showFeat(null);};
   goal={yaw:cam.yaw,pitch:cam.pitch,dist:Math.min(cam.dist,16),tx:p.x,ty:p.y,tz:zOf(hAt(p.x,p.y))};}
-var LYR=[['crags','Crags','Roped cliffs','#ff5fa2'],['boulders','Boulders','Bouldering zones','#9db0ff'],['roads','Roads','US 44/55, NY 299','#ffb454'],['trails','Trails','Carriage roads, footpaths','#78ffaa'],
+function showBeacon(i){var b=BEACONS[i],q=toXY(b.lat,b.lon),el=$('info');S.feat=null;
+  el.innerHTML='<b>'+esc(b.n)+'</b><div class="facts"><span class="tag warn">Demo beacon</span><span class="tag">'+fmtLL(b.lat,b.lon)+'</span></div>'+esc(b.st)+'<button class="x" aria-label="Close">×</button>';
+  el.hidden=false;el.querySelector('.x').onclick=function(){showFeat(null);};if(S.mode!=='ridge')setMode('ridge');el.hidden=false;
+  goal={yaw:cam.yaw,pitch:cam.pitch,dist:Math.min(cam.dist,14),tx:q[0],ty:q[1],tz:zOf(hAt(q[0],q[1]))};}
+function trekUI(){var mi=TREK.dist*.6214;$('tkD').textContent=mi.toFixed(1)+' mi';$('tkT').textContent=Math.round(mi/2.5*60)+' min';$('tkG').textContent=Math.round(TREK.gain)+' ft';
+  $('tkGo').textContent=TREK.on?'Pause':(TREK.i>0&&TREK.i<TREK.path.length-1?'Resume':TREK.i>0?'Walk it again':'Start trek');}
+function renderCrew(){$('crew').innerHTML=BEACONS.map(function(b,i){return '<button class="cw'+(b.me?' me':'')+'" data-beacon="'+i+'"><i>'+b.n[0]+'</i><span><b>'+esc(b.n)+'</b><small>'+esc(b.st)+'</small></span><span class="tag">Find</span></button>';}).join('')+
+  '<button class="btn" data-mebeacon="1">Drop my beacon at the map crosshair</button>';}
+var LYR=[['trek','My trek · demo','Breadcrumb trail','#ffb454'],['friends','Friends · demo','You and your crew','#5df2c3'],['crags','Crags','Roped cliffs','#ff5fa2'],['boulders','Boulders','Bouldering zones','#9db0ff'],['roads','Roads','US 44/55, NY 299','#ffb454'],['trails','Trails','Carriage roads, footpaths','#78ffaa'],
  ['water','Sky lakes','Five ridgetop lakes','#4688ff'],['streams','Streams + falls','Kills and waterfalls','#7fb4ff'],['peaks','Peaks + elevation','Summits, contour labels','#ffffff'],['poi','Parking + sights','Lots, camp, landmarks','#d9f1ff'],
  ['land','Land managers','Who runs which ground','#5df2c3'],['geo','Geology','Caprock vs shale','#a98bff'],['grid','Lat / long grid','Every 0.05 degrees','#c9963f'],['scan','Scan beam','Sweeping contour','#dcfaff']];
 function renderLayers(){$('lyrs').innerHTML=LYR.map(function(l){return '<button class="lyr" data-layer="'+l[0]+'" aria-pressed="'+!!S.layers[l[0]]+'"><i style="background:'+l[3]+'"></i><span>'+l[1]+'<small>'+l[2]+'</small></span></button>';}).join('');
@@ -988,7 +1029,7 @@ function toggleSheet(on){var sh=$('sheet');sh.hidden=on==null?!sh.hidden:!on;$('
 /* ---------- UI ---------- */
 function setMode(m){if(m==='wall'&&!G.wall)play(function(){G.wall=1;},'First wall scan');showFeat(null);toggleSheet(false);$('bLayers').style.display=m==='wall'?'none':'';if(m==='wall'){var id=S.area&&AMAP[S.area].kind==='crag'?S.area:'trapps';if(S.area!==id)selectArea(id,false);if(!WALL||WALL.area!==id){WALL=buildWall(id);wcam.tx=0;wcam.dist=Math.min(26,Math.max(12,WALL.L*.55));wcam.tz=WALL.H*.45;wcam.pitch=.16;}}
   S.mode=m;$('mRidge').setAttribute('aria-pressed',m==='ridge');$('mWall').setAttribute('aria-pressed',m==='wall');
-  document.querySelectorAll('[data-style]').forEach(function(b){b.disabled=m==='wall';b.style.opacity=m==='wall'?.4:1;});
+  document.querySelectorAll('[data-style],[data-ov]').forEach(function(b){b.disabled=m==='wall';b.style.opacity=m==='wall'?.4:1;});
   if(m==='wall'&&S.route!=null)focusRoute();}
 function focusRoute(){if(!WALL)return;WALL.routes.forEach(function(o){if(o.r.i===S.route)wgoal={yaw:wcam.yaw,pitch:.16,dist:Math.min(wcam.dist,12),tx:o.u-WALL.L/2,ty:0,tz:WALL.H*.45};});}
 function selectArea(id,switchTab){if(!G.areas[id])play(function(){G.areas[id]=1;},'Scouted '+AMAP[id].name);S.area=id;S.fa=id;var a=AMAP[id];if(S.route!=null&&ROUTES[S.route].area!==id)S.route=null;
@@ -1005,14 +1046,14 @@ function histHTML(id){var c=[0,0,0,0,0,0,0];ROUTES.forEach(function(r){if(r.area
   return '<div class="hist" aria-hidden="true">'+c.map(function(n,i){return '<i style="height:'+(n?Math.max(12,n/mx*100):6)+'%;background:'+(n?BANDS[i].d:'#dfe5e1')+'"></i>';}).join('')+'</div>';}
 function renderCards(){['crag','boulder'].forEach(function(kind){var mx=557;
   $(kind==='crag'?'cardsCrag':'cardsBoulder').innerHTML=AREAS.filter(function(a){return a.kind===kind;}).map(function(a){
-    return '<button class="card" data-area="'+a.id+'" aria-pressed="'+(S.area===a.id)+'"><span class="nm">'+esc(a.name)+'</span><span class="ow">'+esc(a.land)+'</span>'+
+    return '<button class="card" data-area="'+a.id+'" aria-pressed="'+(S.area===a.id)+'">'+areaArt(a).replace('id="c'+a.id+'"','id="k'+a.id+'"').replace('url(#c'+a.id+')','url(#k'+a.id+')')+'<span class="nm">'+esc(a.name)+'</span><span class="ow">'+esc(a.land)+'</span>'+
      '<span class="num">'+(a.total==null?'n/a':a.total)+'<small>'+(kind==='crag'?'routes':'problems')+'</small></span><span class="meter"><i style="width:'+Math.max(2,(a.total||0)/mx*100)+'%"></i></span>'+
      histHTML(a.id)+pips(a.id)+(a.warn?'<span class="tag warn">'+esc(a.warn)+'</span>':'<span class="tag ok">'+esc(a.facts[0])+'</span>')+'</button>';}).join('');});}
 function renderRoutes(){
   var a=S.fa?AMAP[S.fa]:null,head=$('areaHead');
-  if(a){head.hidden=false;head.innerHTML='<div class="top"><div><div class="nm">'+esc(a.name)+'</div><span class="tag">'+esc(a.land)+'</span></div>'+
+  if(a){head.hidden=false;head.innerHTML=areaArt(a)+'<div class="top"><div><div class="nm">'+esc(a.name)+'</div><span class="tag">'+esc(a.land)+'</span></div>'+
     (a.kind==='crag'?'<button class="btn go" id="goWall">'+(S.mode==='wall'?'Back to ridge':'Wall scan')+'</button>':'')+'</div><p>'+esc(a.blurb)+'</p><div class="ll">'+fmtLL(a.lat,a.lon)+' · approx</div><div class="facts">'+
-    a.facts.map(function(f){return '<span class="tag">'+esc(f)+'</span>';}).join('')+(a.warn?'<span class="tag warn">'+esc(a.warn)+'</span>':'')+'</div>'+crowdHTML(a.id);
+    a.facts.map(function(f){return '<span class="tag">'+esc(f)+'</span>';}).join('')+(a.warn?'<span class="tag warn">'+esc(a.warn)+'</span>':'')+'</div>'+crowdHTML(a.id)+'<span class="cap" style="font-size:12px;color:var(--mute)">Sketch is an original drawing of the cliff\'s character. Not a topo.</span>';
     var gw=$('goWall');if(gw)gw.onclick=function(){setMode(S.mode==='wall'?'ridge':'wall');renderRoutes();};}
   else head.hidden=true;
   var nt=Object.keys(S.todo).length;
@@ -1030,6 +1071,38 @@ function renderRoutes(){
    :'<div class="empty">'+(a&&!ROUTES.some(function(r){return r.area===a.id;})?esc(a.blurb)+' Nothing is plotted here.':'No routes match. Clear a filter.')+'</div>';
 }
 var RX={"High Exposure":"Established in 1941, in the Wiessner and Kraus era."};
+function areaArt(a){
+  var sd=a.id.length*5.1+a.id.charCodeAt(1)*.37,B=124,ink='#2b3640',rock='#e3e8e4',o='',k,x,
+      hp=a.kind==='boulder'?0:Math.max(26,Math.min(100,(a.ht||100)/300*100));
+  function n(u,q){return noise(u*.045+sd,q+sd);}
+  function tree(tx,ty,h){return '<path d="M'+tx+','+ty+' l'+(h*.36)+',-'+h+' l'+(h*.36)+','+h+' z" fill="#7fa38a"/>';}
+  function topY(u){return B-hp*(.76+.24*n(u,1));}
+  var poly='',cid='c'+a.id;
+  if(a.kind==='boulder'){[[40,46,30],[112,62,40],[196,50,28],[262,58,36]].forEach(function(b,i){var y=B+12;
+      poly+='<path d="M'+b[0]+','+y+' q-8,-'+b[2]+' '+(b[1]*.35)+',-'+(b[2]*1.1)+' q'+(b[1]*.4)+',-10 '+(b[1]*.6)+','+(b[2]*.25)+' q10,'+(b[2]*.5)+' 0,'+(b[2]*.85)+' z" fill="'+rock+'" stroke="'+ink+'" stroke-width="1.8"/>';
+      o+='<rect x="'+(b[0]+6)+'" y="'+(y-3)+'" width="26" height="6" rx="2" fill="#d9480f"/>'+(i%2?'':'<path d="M'+(b[0]+19)+','+(y-6)+' q4,-'+(b[2]*.5)+' '+(b[1]*.3)+',-'+(b[2]*.9)+'" stroke="#4c5fd5" stroke-width="2.5" stroke-dasharray="5 4" fill="none"/>');});
+    o+=tree(8,B+12,30)+tree(92,B+12,24)+tree(300,B+12,34)+'<text x="12" y="20" font-size="11" fill="#566673">Boulder field · orange = crash pads</text>';}
+  else if(a.id==='lostcity'){x=34;for(k=0;k<5;k++){var w=34+n(k*40,3)*22,h=hp*(.7+.5*n(k*30,5))+18;poly+='<rect x="'+x.toFixed(0)+'" y="'+(B-h).toFixed(0)+'" width="'+w.toFixed(0)+'" height="'+h.toFixed(0)+'" fill="'+rock+'" stroke="'+ink+'" stroke-width="1.8"/>';x+=w+9;}
+    o+='<text x="12" y="20" font-size="11" fill="#566673">Split towers and narrow corridors</text>';}
+  else if(a.id==='giants'){[[40,0,54,44],[92,-12,48,58],[150,8,62,40],[205,-6,46,56],[110,14,40,30]].forEach(function(b,i){poly+='<rect x="'+b[0]+'" y="'+(B-b[3]-(i===4?46:0))+'" width="'+b[2]+'" height="'+b[3]+'" transform="rotate('+b[1]+' '+(b[0]+b[2]/2)+' '+(B-b[3]/2)+')" fill="'+rock+'" stroke="'+ink+'" stroke-width="1.8"/>';});
+    o+='<text x="12" y="20" font-size="11" fill="#566673">House-size blocks, jumbled</text>';}
+  else if(a.id==='bonticou'){poly='<polygon points="46,'+B+' 150,'+(B-hp-22)+' 176,'+(B-hp-14)+' 286,'+B+'" fill="'+rock+'" stroke="'+ink+'" stroke-width="1.8"/>';
+    for(k=0;k<9;k++)o+='<rect x="'+(60+k*24+n(k*20,2)*10).toFixed(0)+'" y="'+(B-9-n(k*9,4)*8).toFixed(0)+'" width="13" height="10" fill="#fff" stroke="'+ink+'"/>';
+    o+='<text x="12" y="20" font-size="11" fill="#566673">White fin above a block scramble</text>';}
+  else{var pts='20,'+B;for(x=20;x<=300;x+=10)pts+=' '+x+','+topY(x).toFixed(1);pts+=' 300,'+B;poly='<polygon points="'+pts+'" fill="'+rock+'" stroke="'+ink+'" stroke-width="1.8" stroke-linejoin="round"/>';
+    if(hp>48)for(k=0;k<5;k++){x=44+k*52+n(k*60,7)*22;var ry=B-hp*(.3+.36*n(k*33,9));o+='<rect x="'+x.toFixed(0)+'" y="'+ry.toFixed(0)+'" width="32" height="4.5" fill="'+ink+'"/>';}
+    if(a.id==='millbrook'){o+='<path d="M24,'+(B-hp*.42)+' H296" stroke="'+ink+'" stroke-width="2.4"/><text x="30" y="'+(B-hp*.42-4)+'" font-size="10.5" font-weight="600" fill="#16212b">ledge</text><polygon points="0,'+(B+22)+' 20,'+B+' 300,'+B+' 320,'+(B+22)+'" fill="#cfd7d2"/><text x="12" y="20" font-size="11" fill="#566673">Tall white wall over a long talus slope</text>';}
+    if(a.id==='skytop'){var ty=topY(170);o+='<rect x="165" y="'+(ty-24).toFixed(0)+'" width="11" height="24" fill="#fff" stroke="'+ink+'" stroke-width="1.6"/><path d="M163,'+(ty-24).toFixed(0)+' h15" stroke="'+ink+'" stroke-width="3"/><ellipse cx="70" cy="'+(B+13)+'" rx="46" ry="5" fill="#8fb8ff"/><text x="12" y="20" font-size="11" fill="#566673">Stone tower on top, Mohonk Lake below</text>';}
+    if(a.id==='peterskill'){for(x=40;x<300;x+=38)o+=tree(x,topY(x+6)+1,13);o+='<text x="12" y="20" font-size="11" fill="#566673">Short walls under dwarf pitch pines</text>';}
+    if(a.id==='trapps'||a.id==='nears'){o+='<path d="M0,'+(B+11)+' H320 M0,'+(B+16)+' H320" stroke="'+ink+'" stroke-width="1.2"/>';
+      if(a.id==='trapps'){'abcdefghijkl'.split('').forEach(function(c,i){o+='<text x="'+(30+i*23.5)+'" y="'+(B+30)+'" font-size="10" font-weight="700" fill="#d9480f">'+c+'</text>';});o+='<text x="12" y="20" font-size="11" fill="#566673">Undercliff Road runs the base · sectors a to l</text>';}
+      else o+='<path d="M262,'+(B+11)+' q24,-22 48,0" fill="none" stroke="'+ink+'" stroke-width="2"/><text x="250" y="'+(B+30)+'" font-size="10" font-weight="600" fill="#16212b">bridge</text><text x="12" y="20" font-size="11" fill="#566673">Starts at the road and runs southwest</text>';}
+    o+=tree(4,B,22)+tree(302,B,26);}
+  var strata='';if(a.kind!=='boulder')for(var y=B-hp-30;y<B;y+=7)strata+='<path d="M10,'+(y+n(y,2)*3).toFixed(1)+' Q160,'+(y+n(y,6)*6-3).toFixed(1)+' 310,'+(y+n(y,8)*3).toFixed(1)+'" stroke="#b9c3bd" fill="none"/>';
+  var dim=a.ht?'<path d="M311,'+B+' V'+(B-hp).toFixed(0)+' M307,'+B+' h8 M307,'+(B-hp).toFixed(0)+' h8" stroke="#d9480f" stroke-width="1.5" fill="none"/><text x="304" y="'+(B-hp-8).toFixed(0)+'" text-anchor="end" font-size="11" font-weight="700" fill="#d9480f">≈'+a.ht+' ft</text>':'';
+  return '<svg class="art" viewBox="0 0 320 160" role="img" aria-label="Sketch of '+esc(a.name)+'" font-family="Barlow,sans-serif"><defs><clipPath id="'+cid+'">'+poly.replace(/ (fill|stroke|stroke-width|stroke-linejoin)="[^"]*"/g,'')+'</clipPath></defs>'+
+    poly+'<g clip-path="url(#'+cid+')">'+strata+'</g>'+o+dim+'<path d="M0,'+(B+(a.kind==='boulder'?12:a.id==='millbrook'?22:0))+' H320" stroke="'+ink+'" stroke-width="1.6"/></svg>';
+}
 function factSheet(r){var a=AMAP[r.area],b=r.grade[0]==='V',rows=[['Grade',r.grade],[b?'Style':'Pitches',b?'Boulder':String(r.pitches)],
    ['Protection',b?'Pads and spotters':(r.safe?r.safe+' rated':'No PG13, R or X flag')],['Style',b?'Bouldering':(r.area==='peterskill'?'Trad or top-rope':'Trad')],
    [b?'Boulder':'Sector',r.secName||'Main cliff'],['Cliff',a.name],['Land',a.land],['Pass',a.facts[0]],['Typical crowd',CNAME[CROWD[r.area][0]]]];
@@ -1059,14 +1132,14 @@ var BADGES=[
  ['carto','MAP','Cartographer','Tap every marker on the map',function(){return [FE.filter(function(p){return G.feats[p.n];}).length,FE.length];}],
  ['lakes','SKY','Sky lake five','Find all five sky lakes',function(){return [FE.filter(function(p){return p.t==='L'&&G.feats[p.n];}).length,5];}],
  ['tour','ALL','Area tour','Open every area',function(){return [cnt(G.areas),AREAS.length];}],
- ['holo','3D','Projectionist','Try all four views and a wall scan',function(){return [cnt(G.views)+(G.wall?1:0),5];}],
+ ['holo','3D','Projectionist','Try mesh, solid, an overlay and a wall scan',function(){return [(G.views.mesh?1:0)+(G.views.solid?1:0)+(G.views.ov?1:0)+(G.wall?1:0),4];}],
  ['nerd','Q','Rock nerd','Ace the ridge quiz',function(){return [Object.keys(G.quiz).filter(function(k){return G.quiz[k];}).length,QUIZ.length];}],
  ['list','★','Ticklist builder','Put 5 routes on your list',function(){return [cnt(S.todo),5];}],
  ['student','C','Student of the game','Get coach feedback',function(){return [G.coach?1:0,1];}]];
 var LV=[[0,'Gumby'],[150,'Top-roper'],[400,'Second'],[800,'Leader'],[1500,'Gunkie'],[2500,'Ridge rat'],[4000,'Hardperson'],[6000,'Gunks legend']];
 function earned(){return BADGES.filter(function(b){var p=b[4]();return p[0]>=p[1];});}
 function calcXP(){var x=0;sent().forEach(function(r){x+=sendXP(r);});
-  return x+15*FE.filter(function(p){return G.feats[p.n];}).length+20*cnt(G.areas)+10*cnt(G.views)+(G.wall?25:0)+(G.coach?25:0)+(G.geo?10:0)+30*Object.keys(G.quiz).filter(function(k){return G.quiz[k];}).length+50*earned().length;}
+  return x+15*FE.filter(function(p){return G.feats[p.n];}).length+20*cnt(G.areas)+10*cnt(G.views)+(G.wall?25:0)+(G.trek?40:0)+(G.coach?25:0)+(G.geo?10:0)+30*Object.keys(G.quiz).filter(function(k){return G.quiz[k];}).length+50*earned().length;}
 var toastT=0;function toast(m){var t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true;},2600);}
 function play(mut,msg){var bx=calcXP(),bb=earned().map(function(b){return b[0];});mut();try{localStorage.setItem('cragbeam-game',JSON.stringify(G));}catch(_){}
   var nb=earned().filter(function(b){return bb.indexOf(b[0])<0;}),d=calcXP()-bx;
@@ -1095,7 +1168,9 @@ $('legend').innerHTML=BANDS.map(function(b){return '<span><i style="background:'
 $('areaSel').onchange=function(){if(this.value)selectArea(this.value,false);else{S.fa='';S.area=null;goal={yaw:cam.yaw,pitch:HOME.pitch,dist:HOME.dist,tx:0,ty:0,tz:HOME.tz};if(S.mode==='wall')setMode('ridge');renderAll();}};
 $('q').oninput=function(){S.q=this.value;renderRoutes();};
 document.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;
-  if(t.dataset.todo){var tr=ROUTES[+t.dataset.todo];if(S.todo[tr.name])delete S.todo[tr.name];else S.todo[tr.name]=1;saveTodo();play(function(){},'');renderRoutes();}
+  if(t.dataset.beacon){showBeacon(+t.dataset.beacon);}
+  else if(t.dataset.mebeacon){var ml=xyLL(cam.tx,cam.ty);BEACONS[0].lat=ml[0];BEACONS[0].lon=ml[1];BEACONS[0].st='Beacon dropped here';renderCrew();toast('Beacon moved');}
+  else if(t.dataset.todo){var tr=ROUTES[+t.dataset.todo];if(S.todo[tr.name])delete S.todo[tr.name];else S.todo[tr.name]=1;saveTodo();play(function(){},'');renderRoutes();}
   else if(t.dataset.send){var sr=ROUTES[+t.dataset.send];play(function(){if(G.sends[sr.name])delete G.sends[sr.name];else G.sends[sr.name]=Date.now();},'Sent '+sr.name);renderRoutes();}
   else if(t.dataset.quiz){var qa=t.dataset.quiz.split(':'),ok=QUIZ[+qa[0]][2]===+qa[1];play(function(){G.quiz[qa[0]]=ok;},'Right answer');if(!ok)toast('Not quite. '+QUIZ[+qa[0]][1][QUIZ[+qa[0]][2]]);}
   else if(t.dataset.qretry){play(function(){Object.keys(G.quiz).forEach(function(k){if(!G.quiz[k])delete G.quiz[k];});},'');}
@@ -1106,7 +1181,8 @@ document.addEventListener('click',function(e){var t=e.target.closest('button');i
   else if(t.dataset.route)selectRoute(+t.dataset.route,true);
   else if(t.dataset.fb!=null){S.fb=+t.dataset.fb;renderRoutes();}
   else if(t.dataset.tab)setTab(t.dataset.tab);
-  else if(t.dataset.style){S.style=t.dataset.style;if(S.style==='real')loadPhoto();if(!G.views[S.style])play(function(){G.views[S.style]=1;},'New view');document.querySelectorAll('[data-style]').forEach(function(b){b.setAttribute('aria-pressed',b===t);});}
+  else if(t.hasAttribute('data-ov')){S.ov=t.dataset.ov;if(S.ov){loadPhoto(S.ov);if(!G.views.ov)play(function(){G.views.ov=1;},'First overlay');}document.querySelectorAll('[data-ov]').forEach(function(b){b.setAttribute('aria-pressed',b===t);});}
+  else if(t.dataset.style){S.style=t.dataset.style;if(!G.views[S.style])play(function(){G.views[S.style]=1;},'New view');document.querySelectorAll('[data-style]').forEach(function(b){b.setAttribute('aria-pressed',b===t);});}
   else if(t.dataset.layer){var k=t.dataset.layer;S.layers[k]=S.layers[k]?0:1;renderLayers();if(k==='geo'&&!G.geo)play(function(){G.geo=1;},'Geology layer');}});
 $('bLayers').onclick=function(){toggleSheet();};$('sheetX').onclick=function(){toggleSheet(false);};
 $('mRidge').onclick=function(){setMode('ridge');renderRoutes();};
@@ -1140,7 +1216,9 @@ $('vidIn').onchange=function(){var f=this.files&&this.files[0];if(!f)return;var 
         fr.insertAdjacentHTML('beforeend','<button data-seek="'+times[i].toFixed(2)+'" aria-label="Jump to '+Math.round(times[i])+' seconds"><img alt="" src="'+cv2.toDataURL('image/jpeg',.6)+'"></button>');}catch(e){}
       i++;if(i<times.length)v.currentTime=times[i];else{v.onseeked=null;v.currentTime=0;}}
     v.onseeked=grab;v.currentTime=times[0];};};
-renderLayers();renderGame();
+renderLayers();renderGame();renderCrew();
+$('tkGo').onclick=function(){if(TREK.i>=TREK.path.length-1){TREK.i=0;TREK.dist=0;TREK.gain=0;}TREK.on=!TREK.on;if(TREK.on){BEACONS[0].st='On the move, tracking';renderCrew();if(S.mode!=='ridge')setMode('ridge');var p=TREK.path[Math.floor(TREK.i)];goal={yaw:cam.yaw,pitch:.75,dist:9,tx:p[0]+1,ty:p[1]+.6,tz:zOf(hAt(p[0],p[1]))};}trekUI();};
+$('tkReset').onclick=function(){TREK.on=false;TREK.i=0;TREK.dist=0;TREK.gain=0;var l=TREKP[0];BEACONS[0].lat=l[0];BEACONS[0].lon=l[1];BEACONS[0].st='At the West Trapps lot';renderCrew();trekUI();};
 $('lakeBars').innerHTML=LAKES.slice().sort(function(a,b){return b[5]-a[5];}).map(function(l){return '<div class="bar"><span>'+esc(l[0].replace('Lake ',''))+'</span><div><i style="width:'+(l[5]/2289*100)+'%"></i></div><em>'+esc(l[7])+'</em></div><div class="ll" style="margin:-3px 0 2px">'+fmtLL(l[1],l[2])+'</div>';}).join('');
 renderAll();
 requestAnimationFrame(frame);
