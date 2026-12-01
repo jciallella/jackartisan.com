@@ -259,9 +259,12 @@ a{color:var(--holo)}
 .edit .chk input{width:22px;height:22px}
 #woodCv{width:100%;height:auto;display:block;border-radius:10px;box-shadow:0 6px 18px rgba(22,33,43,.25)}
 .strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin-bottom:10px}
-.strip button{flex:0 0 78%;max-width:300px;scroll-snap-align:start;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px;font-family:inherit;color:inherit;min-width:0}
+.strip button{flex:0 0 58%;max-width:230px;scroll-snap-align:start;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px;font-family:inherit;color:inherit;min-width:0}
 .strip svg{width:100%;height:auto;display:block;border-radius:8px;background:#f7f8f5;border:1px solid var(--line)}
 .strip b{font-size:15px}.strip span{font-size:12.5px;color:var(--mute)}
+.mor{display:flex;flex-direction:column;gap:8px}.mor[open]{gap:8px}.mor>*+*{margin-top:8px}
+.mor summary{font-size:14px;font-weight:600;color:var(--holo);cursor:pointer;padding:6px 0;min-height:32px}
+.crowd{border-top:0}
 .ll{font-family:var(--mono);font-size:11.5px;color:var(--mute)}
 .coach{border:1px solid;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
 .coach .step{display:flex;gap:10px;align-items:center;font-weight:700;font-size:15px}
@@ -1272,8 +1275,9 @@ function renderCards(){['crag','boulder'].forEach(function(kind){var mx=557;
 function renderRoutes(){
   var a=S.fa?AMAP[S.fa]:null,head=$('areaHead');
   if(a){head.hidden=false;head.innerHTML=areaArt(a)+'<div class="top"><div><div class="nm">'+esc(a.name)+'</div><span class="tag">'+esc(a.land)+'</span></div>'+
-    (a.kind==='crag'?'<button class="btn go" id="goWall">'+(S.mode==='wall'?'Back to ridge':'Wall scan')+'</button>':'')+'</div><p>'+esc(a.blurb)+'</p><div class="ll">'+fmtLL(a.lat,a.lon)+' · approx</div><div class="facts">'+
-    a.facts.map(function(f){return '<span class="tag">'+esc(f)+'</span>';}).join('')+(a.warn?'<span class="tag warn">'+esc(a.warn)+'</span>':'')+'</div>'+crowdHTML(a.id)+'<span class="cap" style="font-size:12px;color:var(--mute)">Sketch is an original drawing of the cliff\'s character. Not a topo.</span>';
+    (a.kind==='crag'?'<button class="btn go" id="goWall">'+(S.mode==='wall'?'Back to ridge':'Wall scan')+'</button>':'')+'</div><p>'+esc(a.blurb)+'</p><div class="facts">'+
+    a.facts.slice(0,2).map(function(f){return '<span class="tag">'+esc(f)+'</span>';}).join('')+(a.warn?'<span class="tag warn">'+esc(a.warn)+'</span>':'')+pips(a.id)+'</div>'+
+    '<details class="mor"><summary>Crowds, access and more</summary>'+crowdHTML(a.id)+'<div class="facts">'+a.facts.slice(2).map(function(f){return '<span class="tag">'+esc(f)+'</span>';}).join('')+'</div><div class="ll">'+fmtLL(a.lat,a.lon)+' · approx</div><span class="cap" style="font-size:12px;color:var(--mute)">Sketch is an original drawing of the cliff\'s character. Not a topo.</span></details>';
     var gw=$('goWall');if(gw)gw.onclick=function(){setMode(S.mode==='wall'?'ridge':'wall');renderRoutes();};}
   else head.hidden=true;
   var nt=Object.keys(S.todo).length;
@@ -1282,14 +1286,15 @@ function renderRoutes(){
   var rs=ROUTES.filter(function(r){return (!S.fa||r.area===S.fa)&&(S.fb===-1||(S.fb===-2?!!S.todo[r.name]:r.band===S.fb))&&(!q||r.name.toLowerCase().indexOf(q)>=0);}).sort(function(p,q){return p.gn-q.gn||(p.name<q.name?-1:1);});
   $('tabN').textContent=rs.length;
   var feat=rs.filter(function(r){return FT[r.name];}).slice(0,10);
-  $('featWrap').innerHTML=feat.length&&!q?'<h2>Illustrated climbs · swipe</h2><div class="strip">'+feat.map(function(r){return '<button data-route="'+r.i+'">'+sketch(r)+'<b><span style="color:'+BANDS[r.band].d+';font-weight:700;font-size:15px">'+esc(r.grade)+'</span> '+esc(r.name)+'</b><span>'+esc(FT[r.name][1])+'</span></button>';}).join('')+'</div><h2>All routes</h2>':'';
+  $('featWrap').innerHTML=feat.length&&!q?'<h2>Illustrated · swipe</h2><div class="strip">'+feat.map(function(r){return '<button data-route="'+r.i+'">'+sketch(r)+'<b><span style="color:'+BANDS[r.band].d+';font-weight:700;font-size:15px">'+esc(r.grade)+'</span> '+esc(r.name)+'</b></button>';}).join('')+'</div><h2>All routes</h2>':'';
   $('list').innerHTML=rs.length?rs.map(function(r){var c=BANDS[r.band].d,sel=S.route===r.i,ft=FT[r.name],a2=AMAP[r.area];
     return '<button class="rt" data-route="'+r.i+'" aria-pressed="'+sel+'" aria-expanded="'+sel+'"><span class="g" style="background:'+c+'">'+esc(r.grade)+'</span>'+
      '<span><span class="n">'+(G.sends[r.name]?'✓ ':'')+(S.todo[r.name]?'★ ':'')+esc(r.name)+'</span><span class="s">'+esc((S.fa?'':a2.name+' · ')+(r.secName||a2.name))+'</span></span>'+
      '<span class="m">'+(r.pitches?'<span class="tag">'+r.pitches+(r.pitches>1?' pitches':' pitch')+'</span>':'<span class="tag">Boulder</span>')+(r.safe?'<span class="tag warn">'+esc(r.safe)+'</span>':'')+'</span></button>'+
-     (sel?'<div class="sk">'+sketch(r)+factSheet(r)+'<p>'+esc(ft?ft[1]:(r.grade[0]==='V'?'Boulder problem. Bring a pad and a spotter.':'Line and pitch count only. I have no feature beta on file for this one.'))+'</p>'+
-       '<div class="ll">'+fmtLL(a2.lat,a2.lon)+' · area marker, approx</div><button class="btn'+(G.sends[r.name]?'':' go')+'" data-send="'+r.i+'">'+(G.sends[r.name]?'✓ Sent. Undo':'Log a send  +'+sendXP(r)+' XP')+'</button><button class="btn" data-todo="'+r.i+'">'+(S.todo[r.name]?'★ On my list. Remove':'Add to my list')+'</button>'+
-       '<span class="cap">'+(ft?'Original sketch drawn from the route\'s known character.':'Generic sketch.')+' Not a topo. Not traced from any photo or guidebook.</span></div>':'');}).join('')
+     (sel?'<div class="sk">'+sketch(r)+'<p>'+esc(ft?ft[1]:(r.grade[0]==='V'?'Bring a pad and a spotter.':'No feature notes yet for this one.'))+'</p>'+
+       '<div class="facts"><span class="tag">'+(r.grade[0]==='V'?'Boulder':(r.area==='peterskill'?'Trad or top-rope':'Trad'))+'</span>'+(r.safe?'<span class="tag warn">'+esc(r.safe)+'</span>':'')+'<span class="tag">Crowd: '+CNAME[CROWD[r.area][0]]+'</span><span class="tag">'+esc(a2.facts[0])+'</span></div>'+
+       '<div style="display:flex;gap:8px"><button class="btn'+(G.sends[r.name]?'':' go')+'" style="flex:1" data-send="'+r.i+'">'+(G.sends[r.name]?'✓ Sent':'Log send +'+sendXP(r)+' XP')+'</button><button class="btn" style="flex:1" data-todo="'+r.i+'">'+(S.todo[r.name]?'★ On my list':'☆ Add to list')+'</button></div>'+
+       '<details class="mor"><summary>More details</summary>'+factSheet(r)+'<div class="ll">'+fmtLL(a2.lat,a2.lon)+' · area marker, approx</div><span class="cap">'+(ft?'Sketch drawn from the route\'s known character.':'Generic sketch.')+' Not a topo.</span></details></div>':'');}).join('')
    :'<div class="empty">'+(a&&!ROUTES.some(function(r){return r.area===a.id;})?esc(a.blurb)+' Nothing is plotted here.':'No routes match. Clear a filter.')+'</div>';
 }
 var RX={"High Exposure":"Established in 1941, in the Wiessner and Kraus era."};
