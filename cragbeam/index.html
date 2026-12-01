@@ -258,6 +258,10 @@ a{color:var(--holo)}
 .edit .chk{flex-direction:row;align-items:center;gap:8px;font-size:15px;color:var(--ink)}
 .edit .chk input{width:22px;height:22px}
 #woodCv{width:100%;height:auto;display:block;border-radius:10px;box-shadow:0 6px 18px rgba(22,33,43,.25)}
+.strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin-bottom:10px}
+.strip button{flex:0 0 78%;max-width:300px;scroll-snap-align:start;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px;font-family:inherit;color:inherit;min-width:0}
+.strip svg{width:100%;height:auto;display:block;border-radius:8px;background:#f7f8f5;border:1px solid var(--line)}
+.strip b{font-size:15px}.strip span{font-size:12.5px;color:var(--mute)}
 .ll{font-family:var(--mono);font-size:11.5px;color:var(--mute)}
 .coach{border:1px solid;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
 .coach .step{display:flex;gap:10px;align-items:center;font-weight:700;font-size:15px}
@@ -369,6 +373,7 @@ a{color:var(--holo)}
           <select id="areaSel" aria-label="Area"></select>
           <input id="q" type="search" placeholder="Find a route" aria-label="Find a route" autocomplete="off">
         </div>
+        <div id="featWrap"></div>
         <div class="list" id="list"></div>
       </div>
       <div class="pane" id="p-game"><div id="game"></div></div>
@@ -1197,6 +1202,8 @@ function renderRoutes(){
   var q=S.q.trim().toLowerCase();
   var rs=ROUTES.filter(function(r){return (!S.fa||r.area===S.fa)&&(S.fb===-1||(S.fb===-2?!!S.todo[r.name]:r.band===S.fb))&&(!q||r.name.toLowerCase().indexOf(q)>=0);}).sort(function(p,q){return p.gn-q.gn||(p.name<q.name?-1:1);});
   $('tabN').textContent=rs.length;
+  var feat=rs.filter(function(r){return FT[r.name];}).slice(0,10);
+  $('featWrap').innerHTML=feat.length&&!q?'<h2>Illustrated climbs · swipe</h2><div class="strip">'+feat.map(function(r){return '<button data-route="'+r.i+'">'+sketch(r)+'<b><span style="color:'+BANDS[r.band].d+';font-weight:700;font-size:15px">'+esc(r.grade)+'</span> '+esc(r.name)+'</b><span>'+esc(FT[r.name][1])+'</span></button>';}).join('')+'</div><h2>All routes</h2>':'';
   $('list').innerHTML=rs.length?rs.map(function(r){var c=BANDS[r.band].d,sel=S.route===r.i,ft=FT[r.name],a2=AMAP[r.area];
     return '<button class="rt" data-route="'+r.i+'" aria-pressed="'+sel+'" aria-expanded="'+sel+'"><span class="g" style="background:'+c+'">'+esc(r.grade)+'</span>'+
      '<span><span class="n">'+(G.sends[r.name]?'✓ ':'')+(S.todo[r.name]?'★ ':'')+esc(r.name)+'</span><span class="s">'+esc((S.fa?'':a2.name+' · ')+(r.secName||a2.name))+'</span></span>'+
