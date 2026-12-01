@@ -230,3 +230,35 @@
   }), { threshold: .6 });
   els.forEach(el => io.observe(el));
 })();
+
+/* Quote form: check the fields, then open the visitor's email app with a tidy, filled-in request */
+(() => {
+  const form = document.getElementById("quote-form");
+  if (!form) return;
+  const to = form.getAttribute("action").replace(/^mailto:/, "");
+  const $ = id => document.getElementById(id);
+  const show = (id, on, field) => { $(id).hidden = !on; if (field) field.closest(".field").classList.toggle("bad", on); };
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const services = [...form.querySelectorAll('input[name="service"]:checked')].map(i => i.value);
+    const f = n => form.elements[n].value.trim();
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f("email"));
+    show("err-service", !services.length);
+    show("err-details", !f("details"), form.elements.details);
+    show("err-name", !f("name"), form.elements.name);
+    show("err-email", !emailOk, form.elements.email);
+    const first = form.querySelector(".error:not([hidden])");
+    if (first) { const t = first.closest(".field, fieldset").querySelector("input, textarea"); t && t.focus(); return; }
+    const opt = (label, v) => v ? `${label}: ${v}` : null;
+    const lines = [
+      `Name: ${f("name")}`, `Email: ${f("email")}`, opt("Phone", f("phone")), opt("Location", f("location")),
+      `Services: ${services.join(", ")}`, opt("Budget", f("budget")), opt("Timeline", f("timeline")),
+      "", "Project details:", f("details")
+    ].filter(l => l !== null);
+    const subject = `Quote request: ${services.join(", ")} (${f("name")})`;
+    location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join("\n"))}`;
+    $("quote-done").hidden = false;
+  });
+  form.addEventListener("input", e => { const fl = e.target.closest(".field"); if (fl) { fl.classList.remove("bad"); const er = fl.querySelector(".error"); if (er) er.hidden = true; } });
+  form.addEventListener("change", e => { if (e.target.name === "service") $("err-service").hidden = true; });
+})();
