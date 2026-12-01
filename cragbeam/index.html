@@ -207,6 +207,24 @@ a{color:var(--holo)}
 .cbars{display:flex;align-items:flex-end;gap:3px;height:54px}
 .cbars span{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:10px;color:var(--mute);gap:2px}
 .cbars i{width:100%;border-radius:3px 3px 0 0;min-height:2px}
+#toast{position:absolute;left:50%;top:54px;transform:translateX(-50%);background:rgba(4,12,22,.94);border:1px solid var(--amber);color:var(--amber);border-radius:999px;padding:8px 16px;font-weight:700;font-size:13.5px;white-space:nowrap;box-shadow:0 0 18px rgba(255,180,84,.4);pointer-events:none;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+#panel .tabs{overflow-x:auto;scrollbar-width:none}#panel .tabs::-webkit-scrollbar{display:none}
+#panel .tabs button{flex:1 0 auto;padding-left:11px;padding-right:11px}
+.lvl{display:flex;flex-direction:column;gap:8px}
+.lvl .t{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.lvl .t b{font-size:24px;line-height:1.1}.lvl .t span{font-size:13px;color:var(--mute)}
+.xpbar{height:12px;border-radius:6px;background:#e6ebe8;overflow:hidden}.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#d9480f,#ffb454)}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.trio div{background:var(--paper);border-radius:8px;padding:7px 4px;font-size:12px;color:var(--mute)}.trio b{display:block;font-size:20px;color:var(--ink)}
+.msn{display:flex;flex-direction:column;gap:8px}
+.msn .m{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center}
+.msn .m b{font-size:14.5px}.msn .m small{display:block;font-size:12.5px;color:var(--mute)}
+.badges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bdg{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12.5px;line-height:1.2}
+.bdg b{font-size:13px}.bdg small{color:var(--mute);font-size:11.5px}
+.bdg.off{opacity:.55}
+.qz{display:flex;flex-direction:column;gap:7px}.qz .btn{text-align:left;width:100%}
+.log{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
 .ll{font-family:var(--mono);font-size:11.5px;color:var(--mute)}
 .coach{border:1px solid;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
 .coach .step{display:flex;gap:10px;align-items:center;font-weight:700;font-size:15px}
@@ -240,7 +258,7 @@ a{color:var(--holo)}
         <div class="sub">Gunks holo atlas · Shawangunk Ridge, NY</div>
       </div>
     </div>
-    <div class="stat"><b id="statN">0</b> climbs listed<br>of 1,383 documented</div>
+    <div class="stat"><b id="lvN">LV 1</b><br><span id="xpN">0 XP</span></div>
   </header>
 
   <div id="main">
@@ -257,6 +275,7 @@ a{color:var(--holo)}
         <div class="hud" id="hudTR"></div>
         <div class="hud" id="hudBL"><div id="hint"></div><div style="display:flex;gap:6px;margin-top:6px;pointer-events:auto"><button class="btn" id="bReset">Reset</button><button class="btn go" id="bFull" aria-pressed="false">Full map</button></div></div>
         <div id="info" hidden></div>
+        <div id="toast" role="status" hidden></div>
         <div id="sheet" hidden>
           <h3>Map layers</h3><button class="x" id="sheetX" aria-label="Close layers">×</button>
           <div class="lyrs" id="lyrs"></div>
@@ -286,6 +305,7 @@ a{color:var(--holo)}
       <div class="tabs" role="tablist">
         <button role="tab" data-tab="areas" aria-selected="true">Areas</button>
         <button role="tab" data-tab="routes" aria-selected="false">Routes<span id="tabN"></span></button>
+        <button role="tab" data-tab="game" aria-selected="false">Quest</button>
         <button role="tab" data-tab="coach" aria-selected="false">Coach</button>
         <button role="tab" data-tab="mountain" aria-selected="false">Mountain</button>
         <button role="tab" data-tab="access" aria-selected="false">Access</button>
@@ -307,6 +327,7 @@ a{color:var(--holo)}
         </div>
         <div class="list" id="list"></div>
       </div>
+      <div class="pane" id="p-game"><div id="game"></div></div>
       <div class="pane" id="p-coach">
         <h2>Analyze my climb</h2>
         <div class="coach">
@@ -693,6 +714,8 @@ var wcam={yaw:-.32,pitch:.16,dist:15,tx:0,ty:0,tz:2.2},wgoal=null,WALL=null;
 var cv=document.getElementById('holo'),ctx=cv.getContext('2d'),W=0,H=0,DPR=1,hits=[],t0=performance.now();
 function $(id){return document.getElementById(id);}
 try{S.todo=JSON.parse(localStorage.getItem('cragbeam-todo')||'{}')||{};}catch(_){S.todo={};}
+var G={sends:{},feats:{},areas:{},views:{},quiz:{}};
+try{var g0=JSON.parse(localStorage.getItem('cragbeam-game')||'null');if(g0&&g0.sends){G=g0;['sends','feats','areas','views','quiz'].forEach(function(k){G[k]=G[k]||{};});}}catch(_){}
 function saveTodo(){try{localStorage.setItem('cragbeam-todo',JSON.stringify(S.todo));}catch(_){}}
 function xyLL(x,y){return [LAT0+(y+HKM/2)/KY,LON0+(x+WKM/2)/KX];}
 function zOf(h){return (h-280)*0.0003048*S.relief;}
@@ -899,6 +922,7 @@ function drawWall(time){
     ctx.beginPath();o.pts.forEach(function(p,i){proj(p[0],p[1],p[2]);if(i===0)ctx.moveTo(PX,PY);else ctx.lineTo(PX,PY);if(i%3===0)hits.push({x:PX,y:PY,r:16,route:o.r.i});});
     o.tx=PX;o.ty=PY;ctx.strokeStyle=rgba(col,sel?1:.85);ctx.lineWidth=sel?3.5:1.8;ctx.stroke();
     var np=Math.max(1,o.r.pitches);for(var b=0;b<=np;b++){var p=o.pts[Math.round(b/np*12)];proj(p[0],p[1],p[2]);ctx.fillStyle=b===0||b===np?col:'#fff';ctx.beginPath();ctx.arc(PX,PY,sel?3.5:2.3,0,6.2832);ctx.fill();}
+    if(G.sends[o.r.name]){ctx.strokeStyle='#ffb454';ctx.lineWidth=2;ctx.beginPath();ctx.arc(o.tx,o.ty,7,0,6.2832);ctx.stroke();}
     ctx.lineWidth=1;if(sel)selR=o;});
   if(selR)label(selR.r.name+'  '+selR.r.grade,selR.tx,selR.ty-14,'#ffb454',true,'c');
   if(wcam.dist<11)w.routes.forEach(function(o){if(o!==selR)label(o.r.name+' '+o.r.grade,o.tx,o.ty-11,BANDS[o.r.band].c,false,'c');});
@@ -950,7 +974,7 @@ cv.addEventListener('wheel',function(e){e.preventDefault();var c=S.mode==='ridge
 function tap(e){var r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,best=null,bd=1e9;
   hits.forEach(function(h){var d=Math.hypot(h.x-x,h.y-y);if(d<h.r&&d<bd){bd=d;best=h;}});
   if(!best){showFeat(null);return;}if(best.feat!=null)showFeat(best.feat);else if(best.area){showFeat(null);selectArea(best.area,true);}else if(best.route!=null)selectRoute(best.route,false);}
-function showFeat(i){S.feat=i;var el=$('info');if(i==null){el.hidden=true;return;}var p=FE[i];
+function showFeat(i){S.feat=i;var el=$('info');if(i==null){el.hidden=true;return;}var p=FE[i];if(!G.feats[p.n])play(function(){G.feats[p.n]=1;},'Found '+p.n);
   el.innerHTML='<b>'+esc(p.n)+'</b><div class="facts"><span class="tag">'+TN[p.t]+'</span>'+(p.e?'<span class="tag ok">'+esc(p.e)+'</span>':'')+'<span class="tag">'+fmtLL(p.lat,p.lon)+'</span></div>'+esc(p.f)+'<button class="x" aria-label="Close">×</button>';
   el.hidden=false;el.querySelector('.x').onclick=function(){showFeat(null);};
   goal={yaw:cam.yaw,pitch:cam.pitch,dist:Math.min(cam.dist,16),tx:p.x,ty:p.y,tz:zOf(hAt(p.x,p.y))};}
@@ -962,12 +986,12 @@ function renderLayers(){$('lyrs').innerHTML=LYR.map(function(l){return '<button 
 function toggleSheet(on){var sh=$('sheet');sh.hidden=on==null?!sh.hidden:!on;$('bLayers').setAttribute('aria-expanded',!sh.hidden);if(!sh.hidden)showFeat(null);}
 
 /* ---------- UI ---------- */
-function setMode(m){showFeat(null);toggleSheet(false);$('bLayers').style.display=m==='wall'?'none':'';if(m==='wall'){var id=S.area&&AMAP[S.area].kind==='crag'?S.area:'trapps';if(S.area!==id)selectArea(id,false);if(!WALL||WALL.area!==id){WALL=buildWall(id);wcam.tx=0;wcam.dist=Math.min(26,Math.max(12,WALL.L*.55));wcam.tz=WALL.H*.45;wcam.pitch=.16;}}
+function setMode(m){if(m==='wall'&&!G.wall)play(function(){G.wall=1;},'First wall scan');showFeat(null);toggleSheet(false);$('bLayers').style.display=m==='wall'?'none':'';if(m==='wall'){var id=S.area&&AMAP[S.area].kind==='crag'?S.area:'trapps';if(S.area!==id)selectArea(id,false);if(!WALL||WALL.area!==id){WALL=buildWall(id);wcam.tx=0;wcam.dist=Math.min(26,Math.max(12,WALL.L*.55));wcam.tz=WALL.H*.45;wcam.pitch=.16;}}
   S.mode=m;$('mRidge').setAttribute('aria-pressed',m==='ridge');$('mWall').setAttribute('aria-pressed',m==='wall');
   document.querySelectorAll('[data-style]').forEach(function(b){b.disabled=m==='wall';b.style.opacity=m==='wall'?.4:1;});
   if(m==='wall'&&S.route!=null)focusRoute();}
 function focusRoute(){if(!WALL)return;WALL.routes.forEach(function(o){if(o.r.i===S.route)wgoal={yaw:wcam.yaw,pitch:.16,dist:Math.min(wcam.dist,12),tx:o.u-WALL.L/2,ty:0,tz:WALL.H*.45};});}
-function selectArea(id,switchTab){S.area=id;S.fa=id;var a=AMAP[id];if(S.route!=null&&ROUTES[S.route].area!==id)S.route=null;
+function selectArea(id,switchTab){if(!G.areas[id])play(function(){G.areas[id]=1;},'Scouted '+AMAP[id].name);S.area=id;S.fa=id;var a=AMAP[id];if(S.route!=null&&ROUTES[S.route].area!==id)S.route=null;
   goal={yaw:cam.yaw,pitch:.7,dist:11,tx:a.x,ty:a.y,tz:zOf(a.h)};
   if(S.mode==='wall'){if(a.kind==='crag'){WALL=null;setMode('wall');}else setMode('ridge');}
   if(switchTab)setTab('routes');renderAll();}
@@ -998,10 +1022,10 @@ function renderRoutes(){
   $('tabN').textContent=rs.length;
   $('list').innerHTML=rs.length?rs.map(function(r){var c=BANDS[r.band].d,sel=S.route===r.i,ft=FT[r.name],a2=AMAP[r.area];
     return '<button class="rt" data-route="'+r.i+'" aria-pressed="'+sel+'" aria-expanded="'+sel+'"><span class="g" style="background:'+c+'">'+esc(r.grade)+'</span>'+
-     '<span><span class="n">'+(S.todo[r.name]?'★ ':'')+esc(r.name)+'</span><span class="s">'+esc((S.fa?'':a2.name+' · ')+(r.secName||a2.name))+'</span></span>'+
+     '<span><span class="n">'+(G.sends[r.name]?'✓ ':'')+(S.todo[r.name]?'★ ':'')+esc(r.name)+'</span><span class="s">'+esc((S.fa?'':a2.name+' · ')+(r.secName||a2.name))+'</span></span>'+
      '<span class="m">'+(r.pitches?'<span class="tag">'+r.pitches+(r.pitches>1?' pitches':' pitch')+'</span>':'<span class="tag">Boulder</span>')+(r.safe?'<span class="tag warn">'+esc(r.safe)+'</span>':'')+'</span></button>'+
      (sel?'<div class="sk">'+sketch(r)+factSheet(r)+'<p>'+esc(ft?ft[1]:(r.grade[0]==='V'?'Boulder problem. Bring a pad and a spotter.':'Line and pitch count only. I have no feature beta on file for this one.'))+'</p>'+
-       '<div class="ll">'+fmtLL(a2.lat,a2.lon)+' · area marker, approx</div><button class="btn'+(S.todo[r.name]?'':' go')+'" data-todo="'+r.i+'">'+(S.todo[r.name]?'★ On my list. Remove':'Add to my list')+'</button>'+
+       '<div class="ll">'+fmtLL(a2.lat,a2.lon)+' · area marker, approx</div><button class="btn'+(G.sends[r.name]?'':' go')+'" data-send="'+r.i+'">'+(G.sends[r.name]?'✓ Sent. Undo':'Log a send  +'+sendXP(r)+' XP')+'</button><button class="btn" data-todo="'+r.i+'">'+(S.todo[r.name]?'★ On my list. Remove':'Add to my list')+'</button>'+
        '<span class="cap">'+(ft?'Original sketch drawn from the route\'s known character.':'Generic sketch.')+' Not a topo. Not traced from any photo or guidebook.</span></div>':'');}).join('')
    :'<div class="empty">'+(a&&!ROUTES.some(function(r){return r.area===a.id;})?esc(a.blurb)+' Nothing is plotted here.':'No routes match. Clear a filter.')+'</div>';
 }
@@ -1012,22 +1036,78 @@ function factSheet(r){var a=AMAP[r.area],b=r.grade[0]==='V',rows=[['Grade',r.gra
   if(a.ht)rows.push(['Cliff height','≈'+a.ht+' ft']);if(b)rows.splice(1,1);
   return '<div class="fx">'+rows.map(function(x){return '<div><small>'+x[0]+'</small>'+esc(x[1])+'</div>';}).join('')+'</div>'+(RX[r.name]?'<p>'+esc(RX[r.name])+'</p>':'')+
    '<a href="https://www.mountainproject.com/search?q='+encodeURIComponent(r.name)+'">Full beta on Mountain Project</a>';}
+function sendXP(r){return r.grade[0]==='V'?40+20*Math.floor(parseFloat(r.grade.slice(1))):[50,80,120,170,240,350][r.band]+20*Math.max(0,r.pitches-1);}
+function sent(f){return ROUTES.filter(function(r){return G.sends[r.name]&&(!f||f(r));});}
+function hasTag(r,t){return FT[r.name]&&FT[r.name][0].indexOf(t)>=0;}
+function cnt(o){return Object.keys(o).length;}
+var QUIZ=[['How high is the top of the ridge?',['1,542 ft','2,289 ft','3,140 ft'],1],['What is the cliff rock?',['Granite','Limestone','Quartz conglomerate'],2],['Which way do the rock beds tilt?',['Northwest','Southeast','They are flat'],0],
+ ['How many sky lakes sit on the ridge?',['Three','Five','Nine'],1],['Which cliff can you only climb with a guide?',['Millbrook','Near Trapps','Sky Top'],2],['What does a Peterskill day permit cost?',['$10','$20','Free'],0],
+ ['When was High Exposure established?',['1935','1941','1963'],1],['Which sky lake is highest?',['Mohonk','Awosting','Maratanza'],2]];
+var BADGES=[
+ ['first','1','First send','Log any climb',function(){return [sent().length,1];}],
+ ['trapps5','UF','Uberfall regular','5 sends in the Trapps',function(){return [sent(function(r){return r.area==='trapps';}).length,5];}],
+ ['highe','HE','High E','Send High Exposure',function(){return [G.sends['High Exposure']?1:0,1];}],
+ ['roof','RF','Roof rat','3 routes with a roof',function(){return [sent(function(r){return hasTag(r,'roof');}).length,3];}],
+ ['crack','CR','Crack addict','3 crack routes',function(){return [sent(function(r){return hasTag(r,'crack');}).length,3];}],
+ ['mod10','10','Moderate master','10 sends at 5.8 or under',function(){return [sent(function(r){return r.band<=1;}).length,10];}],
+ ['ten','5.10','Double digits','Send a 5.10 or harder',function(){return [sent(function(r){return r.band>=3&&r.band<6;}).length,1];}],
+ ['long','3P','Long day','3 routes of three pitches or more',function(){return [sent(function(r){return r.pitches>=3;}).length,3];}],
+ ['nears','NT','Across the road','Send in the Near Trapps',function(){return [sent(function(r){return r.area==='nears';}).length,1];}],
+ ['mill','MB','The long walk','Send at Millbrook',function(){return [sent(function(r){return r.area==='millbrook';}).length,1];}],
+ ['pad','V','Pad person','3 boulder problems',function(){return [sent(function(r){return r.band===6;}).length,3];}],
+ ['cliffs','x3','Ridge runner','Send at 3 different areas',function(){var o={};sent().forEach(function(r){o[r.area]=1;});return [cnt(o),3];}],
+ ['carto','MAP','Cartographer','Tap every marker on the map',function(){return [FE.filter(function(p){return G.feats[p.n];}).length,FE.length];}],
+ ['lakes','SKY','Sky lake five','Find all five sky lakes',function(){return [FE.filter(function(p){return p.t==='L'&&G.feats[p.n];}).length,5];}],
+ ['tour','ALL','Area tour','Open every area',function(){return [cnt(G.areas),AREAS.length];}],
+ ['holo','3D','Projectionist','Try all four views and a wall scan',function(){return [cnt(G.views)+(G.wall?1:0),5];}],
+ ['nerd','Q','Rock nerd','Ace the ridge quiz',function(){return [Object.keys(G.quiz).filter(function(k){return G.quiz[k];}).length,QUIZ.length];}],
+ ['list','★','Ticklist builder','Put 5 routes on your list',function(){return [cnt(S.todo),5];}],
+ ['student','C','Student of the game','Get coach feedback',function(){return [G.coach?1:0,1];}]];
+var LV=[[0,'Gumby'],[150,'Top-roper'],[400,'Second'],[800,'Leader'],[1500,'Gunkie'],[2500,'Ridge rat'],[4000,'Hardperson'],[6000,'Gunks legend']];
+function earned(){return BADGES.filter(function(b){var p=b[4]();return p[0]>=p[1];});}
+function calcXP(){var x=0;sent().forEach(function(r){x+=sendXP(r);});
+  return x+15*FE.filter(function(p){return G.feats[p.n];}).length+20*cnt(G.areas)+10*cnt(G.views)+(G.wall?25:0)+(G.coach?25:0)+(G.geo?10:0)+30*Object.keys(G.quiz).filter(function(k){return G.quiz[k];}).length+50*earned().length;}
+var toastT=0;function toast(m){var t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true;},2600);}
+function play(mut,msg){var bx=calcXP(),bb=earned().map(function(b){return b[0];});mut();try{localStorage.setItem('cragbeam-game',JSON.stringify(G));}catch(_){}
+  var nb=earned().filter(function(b){return bb.indexOf(b[0])<0;}),d=calcXP()-bx;
+  if(nb.length)toast('Badge earned: '+nb[0][2]+'  +'+d+' XP');else if(d>0&&msg)toast('+'+d+' XP · '+msg);renderGame();}
+function hex(g,on){return '<svg width="40" height="44" viewBox="0 0 40 44" aria-hidden="true"><path d="M20 2 L37 12 V32 L20 42 L3 32 V12 Z" fill="'+(on?'#16212b':'#e6ebe8')+'" stroke="'+(on?'#ffb454':'#b9c3bd')+'" stroke-width="2.5"/><text x="20" y="27" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="700" font-size="'+(g.length>2?10:13)+'" fill="'+(on?'#ffb454':'#8a979f')+'">'+g+'</text></svg>';}
+function renderGame(){var xp=calcXP(),li=0;LV.forEach(function(l,i){if(xp>=l[0])li=i;});var nx=LV[li+1],e=earned(),eid=e.map(function(b){return b[0];});
+  $('lvN').textContent='LV '+(li+1);$('xpN').textContent=xp.toLocaleString('en-US')+' XP';
+  var next=BADGES.filter(function(b){return eid.indexOf(b[0])<0;}).map(function(b){var p=b[4]();return [b,p,p[0]/p[1]];}).sort(function(a,b){return b[2]-a[2];}).slice(0,3);
+  var qi=-1;for(var i=0;i<QUIZ.length;i++)if(G.quiz[i]==null){qi=i;break;}
+  var right=Object.keys(G.quiz).filter(function(k){return G.quiz[k];}).length,log=sent().sort(function(a,b){return G.sends[b.name]-G.sends[a.name];});
+  $('game').innerHTML='<div class="coach lvl"><div class="t"><b>Level '+(li+1)+' · '+LV[li][1]+'</b><span>'+xp.toLocaleString('en-US')+' XP</span></div>'+
+    '<div class="xpbar"><i style="width:'+(nx?Math.min(100,(xp-LV[li][0])/(nx[0]-LV[li][0])*100):100)+'%"></i></div><span style="font-size:13px;color:var(--mute)">'+(nx?(nx[0]-xp)+' XP to '+nx[1]:'Top rank')+'</span>'+
+    '<div class="trio"><div><b>'+log.length+'</b>sends</div><div><b>'+FE.filter(function(p){return G.feats[p.n];}).length+'/'+FE.length+'</b>markers found</div><div><b>'+e.length+'/'+BADGES.length+'</b>badges</div></div></div>'+
+   '<h2>Next up</h2><div class="coach msn">'+(next.length?next.map(function(n){return '<div class="m">'+hex(n[0][1],false)+'<div><b>'+n[0][2]+'</b><small>'+n[0][3]+' · '+n[1][0]+'/'+n[1][1]+'</small><div class="xpbar" style="height:7px;margin-top:4px"><i style="width:'+n[2]*100+'%"></i></div></div></div>';}).join(''):'Every badge earned.')+'</div>'+
+   '<h2>How to earn XP</h2><div class="fx"><div><small>Log a send</small>50 to 350 XP by grade</div><div><small>Extra pitches</small>+20 XP each</div><div><small>Tap a map marker</small>+15 XP</div><div><small>Scout an area</small>+20 XP</div><div><small>Quiz answer</small>+30 XP</div><div><small>Each badge</small>+50 XP</div></div>'+
+   '<p class="note">Honor system. Same XP whether you lead, follow or top-rope. No bonus for R or X routes. Saved on this device only.</p>'+
+   '<h2>Ridge quiz '+right+'/'+QUIZ.length+'</h2><div class="coach qz">'+(qi>=0?'<b>'+QUIZ[qi][0]+'</b>'+QUIZ[qi][1].map(function(o,k){return '<button class="btn" data-quiz="'+qi+':'+k+'">'+o+'</button>';}).join(''):
+     '<b>Quiz done: '+right+' of '+QUIZ.length+'</b>'+(right<QUIZ.length?'<button class="btn go" data-qretry="1">Retry the ones I missed</button>':''))+'</div>'+
+   '<h2>Badges</h2><div class="badges">'+BADGES.map(function(b){var on=eid.indexOf(b[0])>=0,p=b[4]();return '<div class="bdg'+(on?'':' off')+'">'+hex(b[1],on)+'<b>'+b[2]+'</b><small>'+b[3]+(on?'':' · '+p[0]+'/'+p[1])+'</small></div>';}).join('')+'</div>'+
+   '<h2>Logbook</h2>'+(log.length?log.map(function(r){return '<div class="log"><span><b style="color:'+BANDS[r.band].d+'">'+esc(r.grade)+'</b> '+esc(r.name)+'</span><span>+'+sendXP(r)+' XP</span></div>';}).join(''):'<div class="empty">No sends yet. Open a route and tap Log a send.</div>')+
+   '<p class="note"><button class="btn" data-greset="1">Reset my progress</button></p>';}
 function renderAll(){renderCards();$('areaSel').value=S.fa;renderRoutes();}
 $('areaSel').innerHTML='<option value="">All areas</option>'+AREAS.map(function(a){return '<option value="'+a.id+'">'+esc(a.name)+'</option>';}).join('');
 $('legend').innerHTML=BANDS.map(function(b){return '<span><i style="background:'+b.d+'"></i>'+b.label+'</span>';}).join('');
-$('statN').textContent=ROUTES.length;
+
 $('areaSel').onchange=function(){if(this.value)selectArea(this.value,false);else{S.fa='';S.area=null;goal={yaw:cam.yaw,pitch:HOME.pitch,dist:HOME.dist,tx:0,ty:0,tz:HOME.tz};if(S.mode==='wall')setMode('ridge');renderAll();}};
 $('q').oninput=function(){S.q=this.value;renderRoutes();};
 document.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;
-  if(t.dataset.todo){var tr=ROUTES[+t.dataset.todo];if(S.todo[tr.name])delete S.todo[tr.name];else S.todo[tr.name]=1;saveTodo();renderRoutes();}
+  if(t.dataset.todo){var tr=ROUTES[+t.dataset.todo];if(S.todo[tr.name])delete S.todo[tr.name];else S.todo[tr.name]=1;saveTodo();play(function(){},'');renderRoutes();}
+  else if(t.dataset.send){var sr=ROUTES[+t.dataset.send];play(function(){if(G.sends[sr.name])delete G.sends[sr.name];else G.sends[sr.name]=Date.now();},'Sent '+sr.name);renderRoutes();}
+  else if(t.dataset.quiz){var qa=t.dataset.quiz.split(':'),ok=QUIZ[+qa[0]][2]===+qa[1];play(function(){G.quiz[qa[0]]=ok;},'Right answer');if(!ok)toast('Not quite. '+QUIZ[+qa[0]][1][QUIZ[+qa[0]][2]]);}
+  else if(t.dataset.qretry){play(function(){Object.keys(G.quiz).forEach(function(k){if(!G.quiz[k])delete G.quiz[k];});},'');}
+  else if(t.dataset.greset){if(t.dataset.greset==='2'){G={sends:{},feats:{},areas:{},views:{},quiz:{}};play(function(){},'');}else{t.dataset.greset='2';t.textContent='Tap again to erase everything';}}
   else if(t.dataset.ctag){S.coach[t.dataset.ctag]=!S.coach[t.dataset.ctag];t.setAttribute('aria-pressed',!!S.coach[t.dataset.ctag]);}
   else if(t.dataset.seek){$('vid').currentTime=+t.dataset.seek;}
   else if(t.dataset.area)selectArea(t.dataset.area,true);
   else if(t.dataset.route)selectRoute(+t.dataset.route,true);
   else if(t.dataset.fb!=null){S.fb=+t.dataset.fb;renderRoutes();}
   else if(t.dataset.tab)setTab(t.dataset.tab);
-  else if(t.dataset.style){S.style=t.dataset.style;if(S.style==='real')loadPhoto();document.querySelectorAll('[data-style]').forEach(function(b){b.setAttribute('aria-pressed',b===t);});}
-  else if(t.dataset.layer){var k=t.dataset.layer;S.layers[k]=S.layers[k]?0:1;renderLayers();}});
+  else if(t.dataset.style){S.style=t.dataset.style;if(S.style==='real')loadPhoto();if(!G.views[S.style])play(function(){G.views[S.style]=1;},'New view');document.querySelectorAll('[data-style]').forEach(function(b){b.setAttribute('aria-pressed',b===t);});}
+  else if(t.dataset.layer){var k=t.dataset.layer;S.layers[k]=S.layers[k]?0:1;renderLayers();if(k==='geo'&&!G.geo)play(function(){G.geo=1;},'Geology layer');}});
 $('bLayers').onclick=function(){toggleSheet();};$('sheetX').onclick=function(){toggleSheet(false);};
 $('mRidge').onclick=function(){setMode('ridge');renderRoutes();};
 $('mWall').onclick=function(){setMode('wall');setTab('routes');renderAll();};
@@ -1052,6 +1132,7 @@ var COACH=[
 $('coachTags').innerHTML=COACH.map(function(c){return '<button class="chip" data-ctag="'+c[0]+'" aria-pressed="false">'+c[1]+'</button>';}).join('');
 $('coachRoute').innerHTML='<option value="">Which route? (optional)</option>'+ROUTES.slice().sort(function(a,b){return a.name<b.name?-1:1;}).map(function(r){return '<option>'+esc(r.name)+' · '+esc(r.grade)+'</option>';}).join('');
 $('coachGo').onclick=function(){var on=COACH.filter(function(c){return S.coach[c[0]];});
+  if(on.length&&!G.coach)play(function(){G.coach=1;},'First coaching session');
   $('coachOut').innerHTML=on.length?on.map(function(c){return '<div class="fb"><b>'+c[2]+'</b>'+c[3]+'<em>'+c[4]+'</em></div>';}).join(''):'<div class="empty">Tag at least one thing in step 2.</div>';};
 $('vidIn').onchange=function(){var f=this.files&&this.files[0];if(!f)return;var v=$('vid'),fr=$('frames');fr.innerHTML='';v.hidden=false;v.src=URL.createObjectURL(f);
   v.onloadedmetadata=function(){var d=v.duration;if(!isFinite(d)||d<=0)return;var times=[],i=0,cv2=document.createElement('canvas');for(var k=0;k<6;k++)times.push(d*(k+.5)/6);
@@ -1059,7 +1140,7 @@ $('vidIn').onchange=function(){var f=this.files&&this.files[0];if(!f)return;var 
         fr.insertAdjacentHTML('beforeend','<button data-seek="'+times[i].toFixed(2)+'" aria-label="Jump to '+Math.round(times[i])+' seconds"><img alt="" src="'+cv2.toDataURL('image/jpeg',.6)+'"></button>');}catch(e){}
       i++;if(i<times.length)v.currentTime=times[i];else{v.onseeked=null;v.currentTime=0;}}
     v.onseeked=grab;v.currentTime=times[0];};};
-renderLayers();
+renderLayers();renderGame();
 $('lakeBars').innerHTML=LAKES.slice().sort(function(a,b){return b[5]-a[5];}).map(function(l){return '<div class="bar"><span>'+esc(l[0].replace('Lake ',''))+'</span><div><i style="width:'+(l[5]/2289*100)+'%"></i></div><em>'+esc(l[7])+'</em></div><div class="ll" style="margin:-3px 0 2px">'+fmtLL(l[1],l[2])+'</div>';}).join('');
 renderAll();
 requestAnimationFrame(frame);

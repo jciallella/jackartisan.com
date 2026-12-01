@@ -9,6 +9,7 @@ One self-contained `index.html`. No build step, no server.
 - Wall scan: cliff hologram with route lines by grade
 - 123 climbs with fact sheets, original route sketches and a personal to-do list
 - Crowd estimates per area, a Mountain tab (geology, lakes, timeline) and an Access tab (fees, rules)
+- Quest tab: XP, levels, 19 badges, a ridge quiz and a send logbook (saved on the device)
 - Coach tab: the bones of "Analyze my climb" (local video, key frames, tag-based feedback)
 
 ## Honest limits
