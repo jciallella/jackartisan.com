@@ -135,13 +135,13 @@ a{color:var(--holo)}
 
 #info{position:absolute;left:10px;right:58px;top:50px;border:1px solid var(--amber);border-radius:10px;background:rgba(4,12,22,.92);padding:9px 34px 9px 11px;font-size:12.5px;line-height:1.35;box-shadow:0 0 18px rgba(255,180,84,.25);max-width:420px}
 #info{max-height:calc(100% - 58px);overflow-y:auto}
-#sights{position:absolute;left:10px;right:58px;bottom:62px;display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px}
+#sights{position:absolute;left:10px;right:58px;bottom:74px;display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px}
 #sights[hidden]{display:none}
 #sights button{flex:0 0 132px;border:1px solid var(--line);border-radius:10px;background:rgba(4,12,22,.92);padding:4px;text-align:left;color:inherit;cursor:pointer}
 #sights button:hover{border-color:var(--amber)}
 #sights img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:7px;display:block}
 #sights span{display:block;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-top:3px}
-body.sights-on #info{bottom:150px}
+@media(max-width:899px){body.sights-on #info{bottom:156px}}
 #info .art{margin:6px 0}
 #info small{display:block;color:var(--mute);font-size:11px;margin-top:4px}
 #info b{display:block;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--amber)}
