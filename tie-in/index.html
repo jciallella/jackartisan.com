@@ -135,6 +135,13 @@ a{color:var(--holo)}
 
 #info{position:absolute;left:10px;right:58px;top:50px;border:1px solid var(--amber);border-radius:10px;background:rgba(4,12,22,.92);padding:9px 34px 9px 11px;font-size:12.5px;line-height:1.35;box-shadow:0 0 18px rgba(255,180,84,.25);max-width:420px}
 #info{max-height:calc(100% - 58px);overflow-y:auto}
+#sights{position:absolute;left:10px;right:58px;bottom:62px;display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px}
+#sights[hidden]{display:none}
+#sights button{flex:0 0 132px;border:1px solid var(--line);border-radius:10px;background:rgba(4,12,22,.92);padding:4px;text-align:left;color:inherit;cursor:pointer}
+#sights button:hover{border-color:var(--amber)}
+#sights img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:7px;display:block}
+#sights span{display:block;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-top:3px}
+body.sights-on #info{bottom:150px}
 #info .art{margin:6px 0}
 #info small{display:block;color:var(--mute);font-size:11px;margin-top:4px}
 #info b{display:block;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--amber)}
@@ -344,7 +351,8 @@ a{color:var(--holo)}
         </div>
         <div class="hud" id="hudTR"></div>
         <div class="hud" id="hudBL"><div id="hint"></div><div style="display:flex;gap:6px;margin-top:6px;pointer-events:auto"><button class="btn go" id="bStyle" aria-expanded="false">Map style</button><button class="btn" id="bReset">Reset</button><button class="btn go" id="bFull" aria-pressed="false">Full map</button><button class="btn" id="bWood" style="border-color:#c9a36b;color:#f0d9b0">Buy in wood</button></div></div>
-        <div id="mfocus" role="group" aria-label="What to show"><button data-focus="" aria-pressed="true">All</button><button data-focus="climbs" aria-pressed="false">Climbs</button><button data-focus="friends" aria-pressed="false">People</button><button data-focus="hike" aria-pressed="false">Hike</button><button data-focus="park" aria-pressed="false">Parking</button></div>
+        <div id="mfocus" role="group" aria-label="What to show"><button data-focus="" aria-pressed="true">All</button><button data-focus="climbs" aria-pressed="false">Climbs</button><button data-focus="friends" aria-pressed="false">People</button><button data-focus="hike" aria-pressed="false">Hike</button><button data-focus="park" aria-pressed="false">Parking</button><button data-focus="sights" aria-pressed="false">Sights</button></div>
+        <div id="sights" hidden></div>
         <div id="info" hidden></div>
         <div id="toast" role="status" hidden></div>
         <div id="sheet" hidden>
@@ -360,7 +368,7 @@ a{color:var(--holo)}
       <div id="deck">
         <div class="row">
           <span class="lab">View</span>
-          <div class="seg" role="group" aria-label="What to show" style="flex:none"><button data-focus="" aria-pressed="true">All</button><button data-focus="climbs" aria-pressed="false">Climbs</button><button data-focus="friends" aria-pressed="false">Friends</button><button data-focus="hike" aria-pressed="false">Hike</button><button data-focus="park" aria-pressed="false">Parking</button></div>
+          <div class="seg" role="group" aria-label="What to show" style="flex:none"><button data-focus="" aria-pressed="true">All</button><button data-focus="climbs" aria-pressed="false">Climbs</button><button data-focus="friends" aria-pressed="false">Friends</button><button data-focus="hike" aria-pressed="false">Hike</button><button data-focus="park" aria-pressed="false">Parking</button><button data-focus="sights" aria-pressed="false">Sights</button></div>
           <div class="seg" role="group" aria-label="Terrain style" style="flex:none">
             <button data-style="contour" aria-pressed="true">Contour</button>
             <button data-style="mesh" aria-pressed="false">Mesh</button>
@@ -873,7 +881,7 @@ function loadPhoto(kind){if(PS[kind])return;PS[kind]='loading';
     im.onload=function(){if(dead)return;c2.drawImage(im,(xx-x0)*256,(yy-y0)*256);if(--left===0)done();};im.onerror=fail;
     im.src='https://basemap.nationalmap.gov/arcgis/rest/services/'+SVC[kind]+'/MapServer/tile/'+z+'/'+yy+'/'+xx;})(xx,yy);}
 
-var PRESET={climbs:{me:1,crags:1,boulders:1,roads:1,water:1},friends:{me:1,friends:1,trek:1,crags:1,roads:1,water:1},hike:{me:1,trails:1,streams:1,peaks:1,poi:1,water:1,roads:1,trek:1},park:{me:1,roads:1,poi:1,crags:1}};
+var PRESET={climbs:{me:1,crags:1,boulders:1,roads:1,water:1},friends:{me:1,friends:1,trek:1,crags:1,roads:1,water:1},hike:{me:1,trails:1,streams:1,peaks:1,poi:1,water:1,roads:1,trek:1},park:{me:1,roads:1,poi:1,crags:1},sights:{me:1,water:1,crags:1}};
 var AVIMG={};function avImg(b){var key=b.me?(ME.photo?'p'+ME.photo.length+ME.photo.slice(-24):'a'+ME.av):'a'+AVOF[b.n],im=AVIMG[key];
   if(!im){im=AVIMG[key]=new Image();im.src=b.me&&ME.photo?ME.photo:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(avSVG(b.me?ME.av:AVOF[b.n]).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" '));}
   return im.complete&&im.naturalWidth?im:null;}
@@ -961,7 +969,7 @@ function drawRidge(time){
   if(Ly.trails)lines(TRAILS,'rgba(240,225,190,.85)',[1.5,3.5],1.6);
   if(Ly.roads)lines(ROADS,'rgba(255,180,84,.85)',[],1.6);
   // cliff bands
-  if(Ly.crags){AREAS.forEach(function(a){if(!a.lineXY)return;var sel=S.area===a.id,pts=[];
+  if(Ly.crags){AREAS.forEach(function(a){if(!a.lineXY||(S.focus==='sights'&&!SIGHT_A[a.id]))return;var sel=S.area===a.id,pts=[];
     for(var s=0;s<a.lineXY.length-1;s++)for(var u=0;u<=6;u++){var p=a.lineXY[s],q=a.lineXY[s+1];pts.push([p[0]+(q[0]-p[0])*u/6,p[1]+(q[1]-p[1])*u/6]);}
     var col=sel?'#ffb454':'#ff5fa2',top=[],bot=[];
     pts.forEach(function(p){var z=zOf(hAt(p[0],p[1]));proj(p[0],p[1],z);bot.push([PX,PY]);proj(p[0],p[1],z+.35+(sel?.25:0));top.push([PX,PY]);});
@@ -970,7 +978,7 @@ function drawRidge(time){
     ctx.beginPath();top.forEach(function(p,i){if(i===0)ctx.moveTo(p[0],p[1]);else ctx.lineTo(p[0],p[1]);});ctx.strokeStyle=rgba(col,1);ctx.lineWidth=sel?2.5:1.6;ctx.stroke();ctx.lineWidth=1;});}
   // pins
   placed=[];hits=[];var pins=[];
-  AREAS.forEach(function(a){if(a.kind==='crag'&&!Ly.crags)return;if(a.kind==='boulder'&&!Ly.boulders)return;pins.push({a:a,sel:S.area===a.id,pr:(S.area===a.id?1e6:0)+(a.kind==='crag'?1e4:0)+(a.total||0)});});
+  AREAS.forEach(function(a){if(S.focus==='sights'&&!SIGHT_A[a.id])return;if(a.kind==='crag'&&!Ly.crags)return;if(a.kind==='boulder'&&!Ly.boulders)return;pins.push({a:a,sel:S.area===a.id,pr:(S.area===a.id?1e6:0)+(a.kind==='crag'?1e4:0)+(a.total||0)});});
   pins.sort(function(p,q){return q.pr-p.pr;});
   var pulse=.5+.5*Math.sin(time*.005);
   pins.forEach(function(p){var a=p.a,z=zOf(a.h),hgt=(a.kind==='crag'?2.0:1.1)*(cam.dist/34)+(p.sel?.5:0);
@@ -998,7 +1006,7 @@ function drawRidge(time){
     else{ctx.fillStyle='#04141c';ctx.font='700 12px "Chakra Petch",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(b.n[0],x1,y1+.5);}
     if(b.me){ctx.beginPath();ctx.moveTo(x1-6,y1+R+2);ctx.lineTo(x1+6,y1+R+2);ctx.lineTo(x1,y1+R+10);ctx.closePath();ctx.fillStyle=col;ctx.fill();}
     hits.push({x:x1,y:y1,r:26,beacon:i});if(b.me||!far||S.focus==='friends')label(b.me?(ME.name||'You')+' · here':b.n,x1+R+6,y1,col,true,undefined,true);});
-  FE.forEach(function(p,i){var lay=p.t==='K'?'peaks':p.t==='F'?'streams':p.t==='L'?'water':'poi';if(!Ly[lay]||(S.focus==='park'&&p.t==='S'))return;
+  FE.forEach(function(p,i){var lay=p.t==='K'?'peaks':p.t==='F'?'streams':p.t==='L'?'water':'poi';if(!Ly[lay]||(S.focus==='park'&&p.t==='S')||(S.focus==='sights'&&!(p.t==='L'&&SIGHT_L[p.n])))return;
     proj(p.x,p.y,(p.t==='L'?zOf(p.le):zOf(hAt(p.x,p.y)))+.12);var x=PX,y=PY,sel=S.feat===i,col=sel?'#ffb454':TC[p.t];
     ctx.globalCompositeOperation='lighter';ctx.fillStyle=col;ctx.strokeStyle=col;ctx.lineWidth=sel?2:1.2;
     if(p.t==='K'){ctx.beginPath();ctx.moveTo(x,y-7);ctx.lineTo(x+6,y+4);ctx.lineTo(x-6,y+4);ctx.closePath();ctx.stroke();}
@@ -1113,11 +1121,13 @@ function tap(e){var r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-
   if(!best){showFeat(null);return;}if(best.clus){setFocus('friends');}else if(best.beacon!=null){showBeacon(best.beacon);if(isPhone())beaconCard(best.beacon);else openProfile(best.beacon);}else if(best.feat!=null)showFeat(best.feat);
   else if(best.area){showFeat(null);if(isPhone()){selectArea(best.area,false);areaCard(best.area);}else selectArea(best.area,true);}else if(best.route!=null)selectRoute(best.route,false);}
 function card(html){var el=$('info');el.innerHTML=html+'<button class="x" aria-label="Close">×</button>';el.hidden=false;el.querySelector('.x').onclick=function(){el.hidden=true;};}
-function areaCard(id){var a=AMAP[id];card('<b>'+esc(a.name)+'</b><div class="facts"><span class="tag">'+(a.total==null?'Routes not listed':a.total+(a.kind==='crag'?' routes':' problems'))+'</span><span class="tag">'+CNAME[CROWD[id][0]]+'</span><span class="tag">'+esc(a.facts[0])+'</span></div>'+esc(a.blurb)+'<div style="display:flex;gap:6px;margin-top:8px"><button class="btn go" data-tab="routes">See the climbs</button>'+(a.kind==='crag'?'<button class="btn" data-wallgo="1">Wall scan</button>':'')+'</div>');}
+function areaCard(id){var a=AMAP[id];card('<b>'+esc(a.name)+'</b><div class="facts"><span class="tag">'+(a.total==null?'Routes not listed':a.total+(a.kind==='crag'?' routes':' problems'))+'</span><span class="tag">'+CNAME[CROWD[id][0]]+'</span><span class="tag">'+esc(a.facts[0])+'</span></div>'+(SIGHT_A[id]?sightImg(SIGHT_A[id],a.name):'')+esc(a.blurb)+'<div style="display:flex;gap:6px;margin-top:8px"><button class="btn go" data-tab="routes">See the climbs</button>'+(a.kind==='crag'?'<button class="btn" data-wallgo="1">Wall scan</button>':'')+'</div>');}
 function beaconCard(i){var b=BEACONS[i],x=PEEPS[b.n];card('<b>'+esc(dn(b))+'</b><div class="facts"><span class="tag '+((b.me?ME.open:x.open)?'ok':'')+'">'+((b.me?ME.open:x.open)?'Open to climb':'Busy')+'</span><span class="tag warn">Demo</span></div>'+esc(b.st)+'<div style="margin-top:8px"><button class="btn go" data-beacon="'+i+'">View profile</button></div>');}
 function routeCard(i){var r=ROUTES[i],ft=FT[r.name];card('<b>'+esc(r.name)+'</b><div class="facts"><span class="tag">'+esc(r.grade)+'</span><span class="tag">'+(r.pitches?r.pitches+(r.pitches>1?' pitches':' pitch'):'Boulder')+'</span><span class="tag">'+esc(r.secName||AMAP[r.area].name)+'</span></div>'+esc(ft?ft[1]:'')+'<div style="margin-top:8px"><button class="btn go" data-tab="routes">Open route card</button></div>');}
+var SIGHT_L={'Mohonk Lake':'img/sights/mohonk.jpg','Lake Minnewaska':'img/sights/minnewaska.jpg','Lake Awosting':'img/sights/awosting.jpg'},SIGHT_A={trapps:'img/sights/trapps.jpg',bonticou:'img/sights/bonticou.jpg'};
+function sightImg(src,nm){return '<img class="art" src="'+src+'" alt="Illustration of '+esc(nm)+'" loading="lazy">';}
 function lakeArt(nm){
-  if(nm==='Mohonk Lake')return '<img class="art" src="img/lake_mohonk.jpg" alt="Illustration of Mohonk Lake with the Mountain House and Sky Top tower" loading="lazy">';
+  if(SIGHT_L[nm])return sightImg(SIGHT_L[nm],nm);
   var ink='#2b3640',o='',k,x;function pine(px,py,h,c){return '<path d="M'+px+','+py+' l'+(h*.32)+',-'+h+' l'+(h*.32)+','+h+' z" fill="'+(c||'#4f7f63')+'"/>';}
   function cliff(x0,x1,top,base,flip){var p='M'+x0+','+base;for(var u=0;u<=6;u++){var xx=x0+(x1-x0)*u/6;p+=' L'+xx.toFixed(0)+','+(top+(flip?u:6-u)*((base-top)/9)+((u*37)%7)).toFixed(0);}p+=' L'+x1+','+base+' Z';
     var g='<path d="'+p+'" fill="#e9ede8" stroke="'+ink+'" stroke-width="1.6"/>';for(var y=top+14;y<base;y+=9)g+='<path d="M'+(x0+4)+','+y+' H'+(x1-4)+'" stroke="#b9c3bd"/>';return g;}
@@ -1138,7 +1148,7 @@ function lakeArt(nm){
     o+=water(98,'#4a90c2')+'<rect x="0" y="136" width="320" height="14" fill="#d9d2c0"/>';for(x=4;x<320;x+=22)o+=pine(x,140,9,'#5f8a55');o+='<text x="8" y="16" font-size="10.5" fill="#566673">Open plateau pond among dwarf pitch pines</text>';}
   return '<svg class="art" viewBox="0 0 320 150" role="img" aria-label="Illustration of '+nm+'" font-family="Barlow,sans-serif" style="background:#eef3f6">'+o+'</svg>';}
 function showFeat(i){S.feat=i;var el=$('info');if(i==null){el.hidden=true;return;}var p=FE[i];if(!G.feats[p.n])play(function(){G.feats[p.n]=1;},'Found '+p.n);
-  el.innerHTML='<b>'+esc(p.n)+'</b><div class="facts"><span class="tag">'+TN[p.t]+'</span>'+(p.e?'<span class="tag ok">'+esc(p.e)+'</span>':'')+'<span class="tag">'+fmtLL(p.lat,p.lon)+'</span></div>'+(p.t==='L'?lakeArt(p.n):'')+esc(p.f)+(p.t==='L'&&p.n!=='Mohonk Lake'?'<small>Drawn from the lake\'s known look. Not traced from a photo.</small>':'')+'<button class="x" aria-label="Close">×</button>';
+  el.innerHTML='<b>'+esc(p.n)+'</b><div class="facts"><span class="tag">'+TN[p.t]+'</span>'+(p.e?'<span class="tag ok">'+esc(p.e)+'</span>':'')+'<span class="tag">'+fmtLL(p.lat,p.lon)+'</span></div>'+(p.t==='L'?lakeArt(p.n):'')+esc(p.f)+(p.t==='L'&&!SIGHT_L[p.n]?'<small>Drawn from the lake\'s known look. Not traced from a photo.</small>':'')+'<button class="x" aria-label="Close">×</button>';
   el.hidden=false;el.querySelector('.x').onclick=function(){showFeat(null);};
   goal={yaw:cam.yaw,pitch:cam.pitch,dist:Math.min(cam.dist,16),tx:p.x,ty:p.y,tz:zOf(hAt(p.x,p.y))};}
 function showBeacon(i){var b=BEACONS[i],q=toXY(b.lat,b.lon),el=$('info');S.feat=null;
@@ -1261,7 +1271,10 @@ function setTab(t){$('profile').hidden=true;S.back=0;document.body.classList.rem
   var nk=t==='map'?'map':(['people','routes','game'].indexOf(t)>=0?t:'more');document.querySelectorAll('#nav button').forEach(function(b){if(b.dataset.tab===nk)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
   setTimeout(resize,40);}
 function toPanel(){if(document.body.dataset.view==='map'){S.back=1;document.body.dataset.view='panel';}}
-function setFocus(f){S.focus=f;document.querySelectorAll('[data-focus]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.focus===f);});showFeat(null);
+var SIGHT_LIST=[['Mohonk Lake','L','Mohonk Lake'],['Lake Minnewaska','L','Lake Minnewaska'],['Lake Awosting','L','Lake Awosting'],['The Trapps','A','trapps'],['Bonticou Crag','A','bonticou']];
+function buildSights(){var el=$('sights');if(el.dataset.b)return;el.dataset.b=1;el.innerHTML=SIGHT_LIST.map(function(x,i){var src=x[1]==='L'?SIGHT_L[x[2]]:SIGHT_A[x[2]];return '<button data-sight="'+i+'"><img src="'+src+'" alt="" loading="lazy"><span>'+esc(x[0])+'</span></button>';}).join('');
+  el.onclick=function(e){var b=e.target.closest('[data-sight]');if(!b)return;var x=SIGHT_LIST[+b.dataset.sight];if(x[1]==='L'){var i=FE.findIndex(function(p){return p.n===x[2];});if(i>=0)showFeat(i);}else{selectArea(x[2],false);areaCard(x[2]);}};}
+function setFocus(f){S.focus=f;buildSights();$('sights').hidden=f!=='sights';document.body.classList.toggle('sights-on',f==='sights');document.querySelectorAll('[data-focus]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.focus===f);});showFeat(null);
   if(S.mode!=='ridge')setMode('ridge');
   if(f==='friends'){var cx=0,cy=0,sp=0,pts=BEACONS.map(function(b){return toXY(b.lat,b.lon);});pts.forEach(function(p){cx+=p[0]/pts.length;cy+=p[1]/pts.length;});
     pts.forEach(function(p){sp=Math.max(sp,Math.hypot(p[0]-cx,p[1]-cy));});goal={yaw:cam.yaw,pitch:.8,dist:Math.max(9,sp*(isPhone()?4.6:3.4)),tx:cx,ty:cy,tz:zOf(hAt(cx,cy))};toast(BEACONS.length-1+' friends on the ridge');}}
@@ -1300,6 +1313,7 @@ function renderRoutes(){
 }
 var RX={"High Exposure":"Established in 1941, in the Wiessner and Kraus era."};
 function areaArt(a){
+  if(SIGHT_A[a.id])return sightImg(SIGHT_A[a.id],a.name);
   var sd=a.id.length*5.1+a.id.charCodeAt(1)*.37,B=124,ink='#2b3640',rock='#e3e8e4',o='',k,x,
       hp=a.kind==='boulder'?0:Math.max(26,Math.min(100,(a.ht||100)/300*100));
   function n(u,q){return noise(u*.045+sd,q+sd);}
