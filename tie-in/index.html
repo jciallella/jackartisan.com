@@ -1117,6 +1117,7 @@ function areaCard(id){var a=AMAP[id];card('<b>'+esc(a.name)+'</b><div class="fac
 function beaconCard(i){var b=BEACONS[i],x=PEEPS[b.n];card('<b>'+esc(dn(b))+'</b><div class="facts"><span class="tag '+((b.me?ME.open:x.open)?'ok':'')+'">'+((b.me?ME.open:x.open)?'Open to climb':'Busy')+'</span><span class="tag warn">Demo</span></div>'+esc(b.st)+'<div style="margin-top:8px"><button class="btn go" data-beacon="'+i+'">View profile</button></div>');}
 function routeCard(i){var r=ROUTES[i],ft=FT[r.name];card('<b>'+esc(r.name)+'</b><div class="facts"><span class="tag">'+esc(r.grade)+'</span><span class="tag">'+(r.pitches?r.pitches+(r.pitches>1?' pitches':' pitch'):'Boulder')+'</span><span class="tag">'+esc(r.secName||AMAP[r.area].name)+'</span></div>'+esc(ft?ft[1]:'')+'<div style="margin-top:8px"><button class="btn go" data-tab="routes">Open route card</button></div>');}
 function lakeArt(nm){
+  if(nm==='Mohonk Lake')return '<img class="art" src="img/lake_mohonk.jpg" alt="Illustration of Mohonk Lake with the Mountain House and Sky Top tower" loading="lazy">';
   var ink='#2b3640',o='',k,x;function pine(px,py,h,c){return '<path d="M'+px+','+py+' l'+(h*.32)+',-'+h+' l'+(h*.32)+','+h+' z" fill="'+(c||'#4f7f63')+'"/>';}
   function cliff(x0,x1,top,base,flip){var p='M'+x0+','+base;for(var u=0;u<=6;u++){var xx=x0+(x1-x0)*u/6;p+=' L'+xx.toFixed(0)+','+(top+(flip?u:6-u)*((base-top)/9)+((u*37)%7)).toFixed(0);}p+=' L'+x1+','+base+' Z';
     var g='<path d="'+p+'" fill="#e9ede8" stroke="'+ink+'" stroke-width="1.6"/>';for(var y=top+14;y<base;y+=9)g+='<path d="M'+(x0+4)+','+y+' H'+(x1-4)+'" stroke="#b9c3bd"/>';return g;}
@@ -1137,7 +1138,7 @@ function lakeArt(nm){
     o+=water(98,'#4a90c2')+'<rect x="0" y="136" width="320" height="14" fill="#d9d2c0"/>';for(x=4;x<320;x+=22)o+=pine(x,140,9,'#5f8a55');o+='<text x="8" y="16" font-size="10.5" fill="#566673">Open plateau pond among dwarf pitch pines</text>';}
   return '<svg class="art" viewBox="0 0 320 150" role="img" aria-label="Illustration of '+nm+'" font-family="Barlow,sans-serif" style="background:#eef3f6">'+o+'</svg>';}
 function showFeat(i){S.feat=i;var el=$('info');if(i==null){el.hidden=true;return;}var p=FE[i];if(!G.feats[p.n])play(function(){G.feats[p.n]=1;},'Found '+p.n);
-  el.innerHTML='<b>'+esc(p.n)+'</b><div class="facts"><span class="tag">'+TN[p.t]+'</span>'+(p.e?'<span class="tag ok">'+esc(p.e)+'</span>':'')+'<span class="tag">'+fmtLL(p.lat,p.lon)+'</span></div>'+(p.t==='L'?lakeArt(p.n):'')+esc(p.f)+(p.t==='L'?'<small>Drawn from the lake\'s known look. Not traced from a photo.</small>':'')+'<button class="x" aria-label="Close">×</button>';
+  el.innerHTML='<b>'+esc(p.n)+'</b><div class="facts"><span class="tag">'+TN[p.t]+'</span>'+(p.e?'<span class="tag ok">'+esc(p.e)+'</span>':'')+'<span class="tag">'+fmtLL(p.lat,p.lon)+'</span></div>'+(p.t==='L'?lakeArt(p.n):'')+esc(p.f)+(p.t==='L'&&p.n!=='Mohonk Lake'?'<small>Drawn from the lake\'s known look. Not traced from a photo.</small>':'')+'<button class="x" aria-label="Close">×</button>';
   el.hidden=false;el.querySelector('.x').onclick=function(){showFeat(null);};
   goal={yaw:cam.yaw,pitch:cam.pitch,dist:Math.min(cam.dist,16),tx:p.x,ty:p.y,tz:zOf(hAt(p.x,p.y))};}
 function showBeacon(i){var b=BEACONS[i],q=toXY(b.lat,b.lon),el=$('info');S.feat=null;
