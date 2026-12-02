@@ -1272,7 +1272,7 @@ function setTab(t){$('profile').hidden=true;S.back=0;document.body.classList.rem
   setTimeout(resize,40);}
 function toPanel(){if(document.body.dataset.view==='map'){S.back=1;document.body.dataset.view='panel';}}
 var SIGHT_LIST=[['Mohonk Lake','L','Mohonk Lake'],['Lake Minnewaska','L','Lake Minnewaska'],['Lake Awosting','L','Lake Awosting'],['The Trapps','A','trapps'],['Bonticou Crag','A','bonticou']];
-function buildSights(){var el=$('sights');if(el.dataset.b)return;el.dataset.b=1;el.innerHTML=SIGHT_LIST.map(function(x,i){var src=x[1]==='L'?SIGHT_L[x[2]]:SIGHT_A[x[2]];return '<button data-sight="'+i+'"><img src="'+src+'" alt="" loading="lazy"><span>'+esc(x[0])+'</span></button>';}).join('');
+function buildSights(){var el=$('sights');if(el.dataset.b)return;el.dataset.b=1;el.innerHTML=SIGHT_LIST.map(function(x,i){var src=x[1]==='L'?SIGHT_L[x[2]]:SIGHT_A[x[2]];return '<button data-sight="'+i+'"><img src="'+src+'" alt=""><span>'+esc(x[0])+'</span></button>';}).join('');
   el.onclick=function(e){var b=e.target.closest('[data-sight]');if(!b)return;var x=SIGHT_LIST[+b.dataset.sight];if(x[1]==='L'){var i=FE.findIndex(function(p){return p.n===x[2];});if(i>=0)showFeat(i);}else{selectArea(x[2],false);areaCard(x[2]);}};}
 function setFocus(f){S.focus=f;buildSights();$('sights').hidden=f!=='sights';document.body.classList.toggle('sights-on',f==='sights');document.querySelectorAll('[data-focus]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.focus===f);});showFeat(null);
   if(S.mode!=='ridge')setMode('ridge');
