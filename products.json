@@ -1,0 +1,73 @@
+{
+  "store": {
+    "email": "jciallella@gmail.com",
+    "shipping": "Free shipping in the US.",
+    "digital": "Digital item. Nothing ships.",
+    "returns": ""
+  },
+  "products": [
+    {
+      "sample": true,
+      "id": "sample-print",
+      "name": "Sample: Brooklyn Bridge print",
+      "category": "Prints",
+      "summary": "One-line pitch for the piece goes here.",
+      "optionsLabel": "Size",
+      "options": [
+        { "label": "8 x 10 in", "price": 45, "buy": "" },
+        { "label": "16 x 20 in", "price": 120, "buy": "" },
+        { "label": "24 x 36 in", "price": 240, "buy": "" }
+      ],
+      "photos": [
+        { "src": "images/brooklyn-bridge.webp", "alt": "Brooklyn Bridge under a streaked sky" },
+        { "src": "images/bay-bridge.webp", "alt": "Second photo, for example the print framed on a wall" },
+        { "src": "images/seven-mile-bridge.webp", "alt": "Third photo, for example a close-up of the paper" }
+      ],
+      "description": [
+        "First paragraph: the story of the shot or the piece. Where, when, why it matters to you.",
+        "Second paragraph: what the buyer gets, how it's made and how it's packed."
+      ],
+      "details": {
+        "Paper": "Example: archival matte",
+        "Edition": "Example: open edition, signed on the back",
+        "Framing": "Example: ships unframed, rolled in a tube"
+      },
+      "leadTime": "Example: printed to order, ships in about a week."
+    },
+    {
+      "sample": true,
+      "id": "sample-one-of-a-kind",
+      "name": "Sample: one-of-a-kind wood piece",
+      "category": "Wood",
+      "summary": "A single piece with one price and one Buy button.",
+      "price": 85,
+      "buy": "",
+      "oneOfAKind": true,
+      "status": "available",
+      "photos": [
+        { "src": "images/desert-shack.webp", "alt": "Stand-in photo. Use your own photo of the piece" },
+        { "src": "images/gold-facade.webp", "alt": "Stand-in photo. A detail shot goes here" }
+      ],
+      "description": ["Describe the wood, the build and what makes this one different."],
+      "details": {
+        "Wood": "Example: black walnut",
+        "Size": "Example: 12 x 8 x 0.75 in",
+        "Finish": "Example: food-safe oil and wax",
+        "Care": "Example: hand wash, re-oil now and then"
+      }
+    },
+    {
+      "sample": true,
+      "id": "sample-digital",
+      "name": "Sample: digital download",
+      "category": "Digital",
+      "summary": "A file the buyer downloads. Nothing ships.",
+      "price": 12,
+      "buy": "",
+      "digital": true,
+      "photos": [{ "src": "images/chemical-thinking.webp", "alt": "Stand-in photo. A preview of the file goes here" }],
+      "description": ["Say what's in the download, what it works with and how the buyer gets it."],
+      "details": { "Format": "Example: SVG and DXF", "Works with": "Example: Easel, Carbide Create" }
+    }
+  ]
+}
