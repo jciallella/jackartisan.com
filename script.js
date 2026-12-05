@@ -155,7 +155,7 @@
 
 /* Narrations: the audio loads only when its button is pressed; a file that fails takes its button away */
 (() => {
-  const btns = [...document.querySelectorAll(".listen[data-audio]")];
+  const btns = [...document.querySelectorAll(".listen[data-audio], .voice[data-audio]")];
   let current = null;
   btns.forEach(btn => {
     const src = btn.dataset.audio;

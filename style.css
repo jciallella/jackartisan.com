@@ -888,6 +888,23 @@ a:hover > .ph img + img, a:focus-visible > .ph img + img { opacity: 1; }
 .crew-photo img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; outline: 1px solid var(--ink); outline-offset: -1px; background: var(--wash); }
 .crew-photo figcaption { margin-top: var(--s3); font-size: var(--fs-sm); color: var(--muted); }
 .crew-photo figcaption b { color: var(--ink); font-weight: 600; }
-.crew-card { display: flex; flex-direction: column; }
-.crew-card .crew-job { flex: 1 0 auto; }
-.crew-card .listen { align-self: flex-start; margin-top: var(--s4); min-height: 2.25rem; font-size: var(--fs-sm); }
+
+/* Team page: centered groups, and a small play chip sitting on each portrait */
+.crew-head { display: block; text-align: center; }
+.crew-head h2 { margin: 0 auto; }
+.crew-head p { margin: var(--s3) auto 0; max-width: 32rem; }
+.crew-grid { display: flex; flex-wrap: wrap; justify-content: center; }
+.crew-grid > .crew-card { flex: 0 0 13.25rem; }
+@media (max-width: 700px) { .crew-grid > .crew-card { flex-basis: calc(50% - var(--s2)); } }
+.crew-card { text-align: center; }
+.crew-card figure { position: relative; }
+.crew-photo figcaption { text-align: center; }
+.voice { position: absolute; left: var(--s2); bottom: var(--s2); display: inline-flex; align-items: center; gap: var(--s2); height: 1.875rem; padding: 0 var(--s3) 0 3px; border: 0; border-radius: 999px; background: rgba(29, 29, 31, .72); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #fff; font: inherit; font-size: var(--fs-xs); font-weight: 600; letter-spacing: -0.005em; cursor: pointer; transition: background .2s; }
+.voice:hover, .voice.playing { background: rgba(29, 29, 31, .9); }
+.voice:focus-visible { outline: 2px solid var(--tape); outline-offset: 2px; }
+.voice-icon { position: relative; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--tape); flex: none; }
+.voice-icon::before { content: ""; position: absolute; left: 52%; top: 50%; transform: translate(-40%, -50%); border-style: solid; border-width: 5px 0 5px 8px; border-color: transparent transparent transparent var(--ink); }
+.voice.playing .voice-icon::before { left: 50%; transform: translate(-50%, -50%); width: 8px; height: 10px; border: 0; background: linear-gradient(90deg, var(--ink) 0 3px, transparent 3px 5px, var(--ink) 5px 8px); }
+.voice.playing .voice-icon { box-shadow: 0 0 0 calc(var(--p, 0) * 0px + 2px) rgba(245, 192, 0, .35); }
+.crew-note { margin-left: auto; margin-right: auto; text-align: center; }
+.crew-note + .back { text-align: center; }

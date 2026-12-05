@@ -20,7 +20,7 @@
   <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="preload" href="fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=5fb40e17">
+  <link rel="stylesheet" href="style.css?v=3275f0fe">
   <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -53,10 +53,10 @@
 
   <figure class="crew-photo">
     <img src="images/team/group.webp" alt="The fourteen Jack Artisan teammates together in a sunlit workshop office" width="1280" height="720" fetchpriority="high">
-    <figcaption>The whole crew, minus the boss. Press <b>Say hi</b> under anyone to hear them introduce themselves.</figcaption>
+    <figcaption>The whole crew, minus the boss. Press play on any portrait to hear them introduce themselves.</figcaption>
   </figure>
-  <section class="crew" aria-labelledby="crew-command">
-    <div class="crew-head"><h2 id="crew-command">Command</h2><p>The people who keep it moving.</p></div>
+  <section class="crew" aria-labelledby="crew-drafting-table">
+    <div class="crew-head"><h2 id="crew-drafting-table">Drafting table</h2><p>Where the plans get drawn and the calls get made.</p></div>
     <ul class="crew-grid">
       <li class="crew-card">
         <figure><img src="icon-512.png" alt="Jack, Owner" width="640" height="850" loading="lazy" decoding="async"></figure>
@@ -64,107 +64,93 @@
         <p class="crew-role">Owner</p>
         <p class="crew-job">Makes the work, approves everything public, paid or involving money.</p>
       </li><li class="crew-card">
-        <figure><img src="images/team/max.jpg" alt="Max, Chief of staff" width="640" height="850" loading="lazy" decoding="async"></figure>
+        <figure><img src="images/team/max.jpg" alt="Max, Chief of staff" width="640" height="850" loading="lazy" decoding="async"><button class="voice" type="button" data-audio="audio/team/max.mp3" aria-label="Hear Max: Morning brief, 0:10"><span class="voice-icon" aria-hidden="true"></span><span class="voice-label">Morning brief</span></button></figure>
         <h3>Max</h3>
         <p class="crew-role">Chief of staff</p>
         <p class="crew-job">Keeps the approval list short and the team on track.</p>
-        <button aria-label="Hear Max say hi" class="listen" type="button" data-audio="audio/team/max.mp3"><span class="listen-icon" aria-hidden="true"></span><span class="listen-label">Say hi</span><span class="listen-time">0:10</span></button>
       </li>
     </ul>
   </section>
-  <section class="crew" aria-labelledby="crew-sell">
-    <div class="crew-head"><h2 id="crew-sell">Sell</h2><p>Getting the work in front of people.</p></div>
+  <section class="crew" aria-labelledby="crew-showroom">
+    <div class="crew-head"><h2 id="crew-showroom">Showroom</h2><p>Putting the finished work in front of the people who want it.</p></div>
     <ul class="crew-grid">
       <li class="crew-card">
-        <figure><img src="images/team/mika.jpg" alt="Mika, Marketing" width="640" height="850" loading="lazy" decoding="async"></figure>
+        <figure><img src="images/team/mika.jpg" alt="Mika, Marketing" width="640" height="850" loading="lazy" decoding="async"><button class="voice" type="button" data-audio="audio/team/mika.mp3" aria-label="Hear Mika: The pitch, 0:09"><span class="voice-icon" aria-hidden="true"></span><span class="voice-label">The pitch</span></button></figure>
         <h3>Mika</h3>
         <p class="crew-role">Marketing</p>
         <p class="crew-job">Turns finished work into posts, clips and small ads.</p>
-        <button aria-label="Hear Mika say hi" class="listen" type="button" data-audio="audio/team/mika.mp3"><span class="listen-icon" aria-hidden="true"></span><span class="listen-label">Say hi</span><span class="listen-time">0:09</span></button>
       </li><li class="crew-card">
-        <figure><img src="images/team/cleo.jpg" alt="Cleo, Community" width="640" height="850" loading="lazy" decoding="async"></figure>
+        <figure><img src="images/team/cleo.jpg" alt="Cleo, Community" width="640" height="850" loading="lazy" decoding="async"><button class="voice" type="button" data-audio="audio/team/cleo.mp3" aria-label="Hear Cleo: Welcome in, 0:09"><span class="voice-icon" aria-hidden="true"></span><span class="voice-label">Welcome in</span></button></figure>
         <h3>Cleo</h3>
         <p class="crew-role">Community</p>
         <p class="crew-job">Drafts replies to comments, messages and reviews.</p>
-        <button aria-label="Hear Cleo say hi" class="listen" type="button" data-audio="audio/team/cleo.mp3"><span class="listen-icon" aria-hidden="true"></span><span class="listen-label">Say hi</span><span class="listen-time">0:09</span></button>
       </li><li class="crew-card">
-        <figure><img src="images/team/sam.jpg" alt="Sam, Customer service" width="640" height="850" loading="lazy" decoding="async"></figure>
+        <figure><img src="images/team/sam.jpg" alt="Sam, Customer service" width="640" height="850" loading="lazy" decoding="async"><button class="voice" type="button" data-audio="audio/team/sam.mp3" aria-label="Hear Sam: Here to help, 0:08"><span class="voice-icon" aria-hidden="true"></span><span class="voice-label">Here to help</span></button></figure>
         <h3>Sam</h3>
         <p class="crew-role">Customer service</p>
         <p class="crew-job">Sorts incoming messages and drafts the answers.</p>
-        <button aria-label="Hear Sam say hi" class="listen" type="button" data-audio="audio/team/sam.mp3"><span class="listen-icon" aria-hidden="true"></span><span class="listen-label">Say hi</span><span class="listen-time">0:08</span></button>
       </li><li class="crew-card">
-        <figure><img src="images/team/parker.jpg" alt="Parker, Packing and shipping" width="640" height="850" loading="lazy" decoding="async"></figure>
+        <figure><img src="images/team/parker.jpg" alt="Parker, Packing and shipping" width="640" height="850" loading="lazy" decoding="async"><button class="voice" type="button" data-audio="audio/team/parker.mp3" aria-label="Hear Parker: Packed and sent, 0:09"><span class="voice-icon" aria-hidden="true"></span><span class="voice-label">Packed and sent</span></button></figure>
         <h3>Parker</h3>
         <p class="crew-role">Packing and shipping</p>
         <p class="crew-job">Plans every box and every label.</p>
-        <button aria-label="Hear Parker say hi" class="listen" type="button" data-audio="audio/team/parker.mp3"><span class="listen-icon" aria-hidden="true"></span><span class="listen-label">Say hi</span><span class="listen-time">0:09</span></button>
       </li><li class="crew-card">
-        <figure><img src="images/team/quinn.jpg" alt="Quinn, Commissions" width="640" height="850" loading="lazy" decoding="async"></figure>
+        <figure><img src="images/team/quinn.jpg" alt="Quinn, Commissions" width="640" height="850" loading="lazy" decoding="async"><button class="voice" type="button" data-audio="audio/team/quinn.mp3" aria-label="Hear Quinn: Got a project?, 0:08"><span class="voice-icon" aria-hidden="true"></span><span class="voice-label">Got a project?</span></button></figure>
         <h3>Quinn</h3>
         <p class="crew-role">Commissions</p>
         <p class="crew-job">Takes custom-work inquiries and drafts the quotes.</p>
-        <button aria-label="Hear Quinn say hi" class="listen" type="button" data-audio="audio/team/quinn.mp3"><span class="listen-icon" aria-hidden="true"></span><span class="listen-label">Say hi</span><span class="listen-time">0:08</span></button>
       </li>
     </ul>
   </section>
-  <section class="crew" aria-labelledby="crew-make">
-    <div class="crew-head"><h2 id="crew-make">Make</h2><p>Building and testing the things.</p></div>
+  <section class="crew" aria-labelledby="crew-workshop">
+    <div class="crew-head"><h2 id="crew-workshop">Workshop</h2><p>Where things get built, tested and filmed.</p></div>
     <ul class="crew-grid">
       <li class="crew-card">
-        <figure><img src="images/team/dex.jpg" alt="Dex, Developer" width="640" height="850" loading="lazy" decoding="async"></figure>
+        <figure><img src="images/team/dex.jpg" alt="Dex, Developer" width="640" height="850" loading="lazy" decoding="async"><button class="voice" type="button" data-audio="audio/team/dex.mp3" aria-label="Hear Dex: Patch notes, 0:09"><span class="voice-icon" aria-hidden="true"></span><span class="voice-label">Patch notes</span></button></figure>
         <h3>Dex</h3>
         <p class="crew-role">Developer</p>
         <p class="crew-job">Builds and fixes the apps, games and this site.</p>
-        <button aria-label="Hear Dex say hi" class="listen" type="button" data-audio="audio/team/dex.mp3"><span class="listen-icon" aria-hidden="true"></span><span class="listen-label">Say hi</span><span class="listen-time">0:09</span></button>
       </li><li class="crew-card">
-        <figure><img src="images/team/iris.jpg" alt="Iris, Design" width="640" height="850" loading="lazy" decoding="async"></figure>
+        <figure><img src="images/team/iris.jpg" alt="Iris, Design" width="640" height="850" loading="lazy" decoding="async"><button class="voice" type="button" data-audio="audio/team/iris.mp3" aria-label="Hear Iris: Color talk, 0:10"><span class="voice-icon" aria-hidden="true"></span><span class="voice-label">Color talk</span></button></figure>
         <h3>Iris</h3>
         <p class="crew-role">Design</p>
         <p class="crew-job">Makes mockups, logos and CNC-ready files.</p>
-        <button aria-label="Hear Iris say hi" class="listen" type="button" data-audio="audio/team/iris.mp3"><span class="listen-icon" aria-hidden="true"></span><span class="listen-label">Say hi</span><span class="listen-time">0:10</span></button>
       </li><li class="crew-card">
-        <figure><img src="images/team/tess.jpg" alt="Tess, QA and playtest" width="640" height="850" loading="lazy" decoding="async"></figure>
+        <figure><img src="images/team/tess.jpg" alt="Tess, QA and playtest" width="640" height="850" loading="lazy" decoding="async"><button class="voice" type="button" data-audio="audio/team/tess.mp3" aria-label="Hear Tess: Found a bug, 0:10"><span class="voice-icon" aria-hidden="true"></span><span class="voice-label">Found a bug</span></button></figure>
         <h3>Tess</h3>
         <p class="crew-role">QA and playtest</p>
         <p class="crew-job">Breaks the builds so players don't have to.</p>
-        <button aria-label="Hear Tess say hi" class="listen" type="button" data-audio="audio/team/tess.mp3"><span class="listen-icon" aria-hidden="true"></span><span class="listen-label">Say hi</span><span class="listen-time">0:10</span></button>
       </li><li class="crew-card">
-        <figure><img src="images/team/vox.jpg" alt="Vox, Video and audio" width="640" height="850" loading="lazy" decoding="async"></figure>
+        <figure><img src="images/team/vox.jpg" alt="Vox, Video and audio" width="640" height="850" loading="lazy" decoding="async"><button class="voice" type="button" data-audio="audio/team/vox.mp3" aria-label="Hear Vox: Rolling, 0:08"><span class="voice-icon" aria-hidden="true"></span><span class="voice-label">Rolling</span></button></figure>
         <h3>Vox</h3>
         <p class="crew-role">Video and audio</p>
         <p class="crew-job">Cuts trailers and devlogs, records voiceover.</p>
-        <button aria-label="Hear Vox say hi" class="listen" type="button" data-audio="audio/team/vox.mp3"><span class="listen-icon" aria-hidden="true"></span><span class="listen-label">Say hi</span><span class="listen-time">0:08</span></button>
       </li>
     </ul>
   </section>
-  <section class="crew" aria-labelledby="crew-back-office">
-    <div class="crew-head"><h2 id="crew-back-office">Back office</h2><p>Keeping the lights on.</p></div>
+  <section class="crew" aria-labelledby="crew-stockroom">
+    <div class="crew-head"><h2 id="crew-stockroom">Stockroom</h2><p>Keeping the shop supplied, square and ahead of the curve.</p></div>
     <ul class="crew-grid">
       <li class="crew-card">
-        <figure><img src="images/team/penny.jpg" alt="Penny, Finance" width="640" height="850" loading="lazy" decoding="async"></figure>
+        <figure><img src="images/team/penny.jpg" alt="Penny, Finance" width="640" height="850" loading="lazy" decoding="async"><button class="voice" type="button" data-audio="audio/team/penny.mp3" aria-label="Hear Penny: The numbers, 0:09"><span class="voice-icon" aria-hidden="true"></span><span class="voice-label">The numbers</span></button></figure>
         <h3>Penny</h3>
         <p class="crew-role">Finance</p>
         <p class="crew-job">Tracks costs and profit on every piece.</p>
-        <button aria-label="Hear Penny say hi" class="listen" type="button" data-audio="audio/team/penny.mp3"><span class="listen-icon" aria-hidden="true"></span><span class="listen-label">Say hi</span><span class="listen-time">0:09</span></button>
       </li><li class="crew-card">
-        <figure><img src="images/team/lex.jpg" alt="Lex, Legal and compliance" width="640" height="850" loading="lazy" decoding="async"></figure>
+        <figure><img src="images/team/lex.jpg" alt="Lex, Legal and compliance" width="640" height="850" loading="lazy" decoding="async"><button class="voice" type="button" data-audio="audio/team/lex.mp3" aria-label="Hear Lex: Fine print, 0:09"><span class="voice-icon" aria-hidden="true"></span><span class="voice-label">Fine print</span></button></figure>
         <h3>Lex</h3>
         <p class="crew-role">Legal and compliance</p>
         <p class="crew-job">Keeps the policy and store checklists current.</p>
-        <button aria-label="Hear Lex say hi" class="listen" type="button" data-audio="audio/team/lex.mp3"><span class="listen-icon" aria-hidden="true"></span><span class="listen-label">Say hi</span><span class="listen-time">0:09</span></button>
       </li><li class="crew-card">
-        <figure><img src="images/team/sawyer.jpg" alt="Sawyer, Procurement" width="640" height="850" loading="lazy" decoding="async"></figure>
+        <figure><img src="images/team/sawyer.jpg" alt="Sawyer, Procurement" width="640" height="850" loading="lazy" decoding="async"><button class="voice" type="button" data-audio="audio/team/sawyer.mp3" aria-label="Hear Sawyer: Supply run, 0:09"><span class="voice-icon" aria-hidden="true"></span><span class="voice-label">Supply run</span></button></figure>
         <h3>Sawyer</h3>
         <p class="crew-role">Procurement</p>
         <p class="crew-job">Watches materials and drafts the reorders.</p>
-        <button aria-label="Hear Sawyer say hi" class="listen" type="button" data-audio="audio/team/sawyer.mp3"><span class="listen-icon" aria-hidden="true"></span><span class="listen-label">Say hi</span><span class="listen-time">0:09</span></button>
       </li><li class="crew-card">
-        <figure><img src="images/team/scout.jpg" alt="Scout, Research" width="640" height="850" loading="lazy" decoding="async"></figure>
+        <figure><img src="images/team/scout.jpg" alt="Scout, Research" width="640" height="850" loading="lazy" decoding="async"><button class="voice" type="button" data-audio="audio/team/scout.mp3" aria-label="Hear Scout: Field notes, 0:08"><span class="voice-icon" aria-hidden="true"></span><span class="voice-label">Field notes</span></button></figure>
         <h3>Scout</h3>
         <p class="crew-role">Research</p>
         <p class="crew-job">Tracks competitors, trends and platform changes.</p>
-        <button aria-label="Hear Scout say hi" class="listen" type="button" data-audio="audio/team/scout.mp3"><span class="listen-icon" aria-hidden="true"></span><span class="listen-label">Say hi</span><span class="listen-time">0:08</span></button>
       </li>
     </ul>
   </section>
@@ -186,6 +172,6 @@
     <div class="foot-base"><span>&copy; <span data-year>2026</span> Jack Artisan</span><span>Made by hand. Measured twice.</span></div>
   </div>
 </footer>
-<script src="script.js?v=5fb40e17" defer></script>
+<script src="script.js?v=3275f0fe" defer></script>
 </body>
 </html>
