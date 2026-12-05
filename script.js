@@ -260,3 +260,12 @@
   });
   form.addEventListener("input", e => { const fl = e.target.closest(".field"); if (fl) { fl.classList.remove("bad"); const er = fl.querySelector(".error"); if (er) er.hidden = true; } });
 })();
+
+/* Team page: switch a card's main photo from its thumbnails */
+document.querySelectorAll("[data-gallery]").forEach(card => {
+  const img = card.querySelector("figure img");
+  card.querySelectorAll(".crew-alts button").forEach(btn => btn.addEventListener("click", () => {
+    img.src = btn.dataset.src; img.alt = btn.dataset.alt;
+    card.querySelectorAll(".crew-alts button").forEach(x => x.setAttribute("aria-pressed", String(x === btn)));
+  }));
+});
