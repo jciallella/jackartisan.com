@@ -908,3 +908,4 @@ a:hover > .ph img + img, a:focus-visible > .ph img + img { opacity: 1; }
 .voice.playing .voice-icon { box-shadow: 0 0 0 calc(var(--p, 0) * 0px + 2px) rgba(245, 192, 0, .35); }
 .crew-note { margin-left: auto; margin-right: auto; text-align: center; }
 .crew-note + .back { text-align: center; }
+.crew-photo-work { margin-top: var(--section); }
