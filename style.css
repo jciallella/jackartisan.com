@@ -883,3 +883,11 @@ a:hover > .ph img + img, a:focus-visible > .ph img + img { opacity: 1; }
   .shop-promise { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .ph img, .gallery button img, .shop-cover figure img { transition: none; } }
+
+.crew-photo { margin: var(--block) 0 0; }
+.crew-photo img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; outline: 1px solid var(--ink); outline-offset: -1px; background: var(--wash); }
+.crew-photo figcaption { margin-top: var(--s3); font-size: var(--fs-sm); color: var(--muted); }
+.crew-photo figcaption b { color: var(--ink); font-weight: 600; }
+.crew-card { display: flex; flex-direction: column; }
+.crew-card .crew-job { flex: 1 0 auto; }
+.crew-card .listen { align-self: flex-start; margin-top: var(--s4); min-height: 2.25rem; font-size: var(--fs-sm); }
