@@ -20,7 +20,7 @@
   <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="preload" href="fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=de27a5fa">
+  <link rel="stylesheet" href="style.css?v=21430778">
   <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -45,12 +45,9 @@
 <main id="main" class="story">
   <span id="top"></span>
   <article class="product" id="product" hidden>
-    <p class="crumb"><a href="store.html" id="p-back">Store</a><span aria-hidden="true"> / </span><span id="p-cat"></span></p>
+    <p class="crumb"><a href="store.html" id="p-back">Store</a><span aria-hidden="true"> / </span><a href="store.html" id="p-cat"></a></p>
     <div class="product-grid">
-      <div class="gallery">
-        <figure class="gallery-main"><a id="p-full" href="#" target="_blank" rel="noopener" aria-label="Open the full-size photo"><img id="p-img" src="" alt="" width="1600" height="1200"></a></figure>
-        <div class="gallery-thumbs" id="p-thumbs" role="group" aria-label="More photos"></div>
-      </div>
+      <div class="gallery" id="p-gallery" aria-label="Photos"></div>
       <div class="buy">
         <p class="shop-preview" id="p-sample" hidden>Sample item, not for sale.</p>
         <h1 id="p-name"></h1>
@@ -63,9 +60,13 @@
       </div>
     </div>
     <div class="product-more">
-      <section aria-labelledby="p-about-title"><h2 id="p-about-title">About this piece</h2><div id="p-desc"></div></section>
+      <section class="product-about" aria-labelledby="p-about-title"><h2 id="p-about-title">The story</h2><div id="p-desc"></div></section>
       <section aria-labelledby="p-details-title" id="p-details-wrap" hidden><h2 id="p-details-title">Details</h2><dl class="spec" id="p-details"></dl></section>
     </div>
+    <section class="product-next" id="p-next" aria-labelledby="p-next-title" hidden>
+      <h2 id="p-next-title">More from the store</h2>
+      <ul class="shop-grid" id="p-next-grid"></ul>
+    </section>
     <p class="back"><a href="store.html" id="p-back2">Back to the store</a></p>
   </article>
   <section class="shop-empty" id="p-missing" hidden>
@@ -73,7 +74,14 @@
     <a class="cta" href="store.html" data-magnetic><span>See the store</span><svg class="arrow arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13.5 6.5 19 12l-5.5 5.5"/></svg></a>
   </section>
   <noscript><p>This page needs JavaScript. Email <a href="mailto:jciallella@gmail.com">jciallella@gmail.com</a> to ask about a piece.</p></noscript>
-  <script src="store.js?v=de27a5fa" defer></script>
+  <dialog class="lb" id="lb" aria-label="Photo viewer">
+    <button type="button" class="lb-x" id="lb-x" aria-label="Close">&times;</button>
+    <button type="button" class="lb-prev" id="lb-prev" aria-label="Previous photo">&#8249;</button>
+    <img id="lb-img" src="" alt="">
+    <button type="button" class="lb-next" id="lb-next" aria-label="Next photo">&#8250;</button>
+    <p class="lb-count" id="lb-count"></p>
+  </dialog>
+  <script src="store.js?v=21430778" defer></script>
 </main>
 <footer class="site-foot">
   <div class="wrap">
@@ -90,6 +98,6 @@
     <div class="foot-base"><span>&copy; <span data-year>2026</span> Jack Artisan</span><span>Made by hand. Measured twice.</span></div>
   </div>
 </footer>
-<script src="script.js?v=de27a5fa" defer></script>
+<script src="script.js?v=21430778" defer></script>
 </body>
 </html>

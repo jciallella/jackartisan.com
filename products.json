@@ -5,69 +5,280 @@
     "digital": "Digital item. Nothing ships.",
     "returns": ""
   },
+  "categories": {
+    "Wood": "Trays, boards and handles in hardwood, cut on the CNC and finished by hand.",
+    "Blanks": "Figured and stabilized stock for turners, cut square and ready for the lathe.",
+    "Prints": "Photographs from the archive, printed to order on archival paper."
+  },
   "products": [
     {
       "sample": true,
-      "id": "sample-print",
-      "name": "Sample: Brooklyn Bridge print",
-      "category": "Prints",
-      "summary": "One-line pitch for the piece goes here.",
-      "optionsLabel": "Size",
-      "options": [
-        { "label": "8 x 10 in", "price": 45, "buy": "" },
-        { "label": "16 x 20 in", "price": 120, "buy": "" },
-        { "label": "24 x 36 in", "price": 240, "buy": "" }
-      ],
+      "featured": true,
+      "id": "walnut-valet-tray",
+      "name": "Walnut valet tray",
+      "category": "Wood",
+      "summary": "Three pockets carved from one piece of black walnut.",
+      "price": 95,
+      "buy": "",
       "photos": [
-        { "src": "images/brooklyn-bridge.webp", "alt": "Brooklyn Bridge under a streaked sky" },
-        { "src": "images/bay-bridge.webp", "alt": "Second photo, for example the print framed on a wall" },
-        { "src": "images/seven-mile-bridge.webp", "alt": "Third photo, for example a close-up of the paper" }
+        {
+          "src": "images/store/sample-tray-2.webp",
+          "alt": "Walnut valet tray holding keys, a watch, a wallet and a ring"
+        },
+        {
+          "src": "images/store/sample-tray-1.webp",
+          "alt": "The tray from the front with keys and a watch"
+        },
+        {
+          "src": "images/store/sample-tray-3.webp",
+          "alt": "The tray from above the corner, showing the rounded pockets"
+        },
+        {
+          "src": "images/store/sample-tray-4.webp",
+          "alt": "A second tray with a long pocket for a pen"
+        }
       ],
       "description": [
-        "First paragraph: the story of the shot or the piece. Where, when, why it matters to you.",
-        "Second paragraph: what the buyer gets, how it's made and how it's packed."
+        "One board, three pockets, no glue lines. The tray is carved from a single piece of black walnut, so the grain runs unbroken from one end to the other.",
+        "The pockets are cut on the CNC, then every curve is sanded by hand until a ring slides out without catching. The big pocket fits a phone or a set of keys, the small ones take a watch, a ring or loose change.",
+        "It is finished with hardwax oil, which soaks in instead of sitting on top. It feels like wood, not plastic, and a scratch rubs out with a little more oil."
       ],
       "details": {
-        "Paper": "Example: archival matte",
-        "Edition": "Example: open edition, signed on the back",
-        "Framing": "Example: ships unframed, rolled in a tube"
+        "Wood": "Black walnut, one piece",
+        "Size": "11 x 6.5 x 1 in",
+        "Finish": "Hardwax oil, satin",
+        "Underside": "Cork feet",
+        "Care": "Wipe with a dry cloth. Re-oil once a year."
       },
-      "leadTime": "Example: printed to order, ships in about a week."
+      "leadTime": "In stock. Ships within three days."
     },
     {
       "sample": true,
-      "id": "sample-one-of-a-kind",
-      "name": "Sample: one-of-a-kind wood piece",
+      "id": "end-grain-board",
+      "name": "End-grain cutting board",
       "category": "Wood",
-      "summary": "A single piece with one price and one Buy button.",
-      "price": 85,
+      "summary": "Maple and walnut checkerboard, two inches thick.",
+      "price": 180,
+      "buy": "",
+      "photos": [
+        {
+          "src": "images/store/sample-board-1.webp",
+          "alt": "Checkerboard end-grain cutting board with a sliced loaf and a bread knife"
+        },
+        {
+          "src": "images/store/sample-board-2.webp",
+          "alt": "The board from the other side"
+        },
+        {
+          "src": "images/store/sample-board-3.webp",
+          "alt": "The board from the corner, showing its thickness"
+        },
+        {
+          "src": "images/store/sample-board-4.webp",
+          "alt": "Close view of the maple and walnut squares"
+        }
+      ],
+      "description": [
+        "End grain is the kind side of a board. The knife edge slips between the fibres instead of cutting across them, so the board heals and the blade stays sharp.",
+        "Each board is glued up twice from hard maple and black walnut, flattened, then sanded through five grits. The edges get a small chamfer so it lifts easily off the counter.",
+        "It arrives soaked in food-safe mineral oil and sealed with beeswax. Heavy enough to stay put, good-looking enough to leave out."
+      ],
+      "details": {
+        "Wood": "Hard maple and black walnut",
+        "Size": "16 x 12 x 2 in",
+        "Weight": "About 9 lb",
+        "Finish": "Food-safe mineral oil and beeswax",
+        "Care": "Hand wash, dry upright, oil monthly. Never the dishwasher."
+      },
+      "leadTime": "Made to order. Ships in about two weeks."
+    },
+    {
+      "sample": true,
+      "id": "cherry-tap-handle",
+      "name": "Cherry tap handle",
+      "category": "Wood",
+      "summary": "Hand-turned for the home bar, with a walnut band.",
+      "price": 48,
       "buy": "",
       "oneOfAKind": true,
-      "status": "available",
       "photos": [
-        { "src": "images/desert-shack.webp", "alt": "Stand-in photo. Use your own photo of the piece" },
-        { "src": "images/gold-facade.webp", "alt": "Stand-in photo. A detail shot goes here" }
+        {
+          "src": "images/store/sample-tap-1.webp",
+          "alt": "Turned cherry tap handle with a dark walnut band and a brass ferrule"
+        },
+        {
+          "src": "images/store/sample-tap-2.webp",
+          "alt": "The handle from a lower angle"
+        },
+        {
+          "src": "images/store/sample-tap-3.webp",
+          "alt": "A shorter handle in the same woods"
+        },
+        {
+          "src": "images/store/sample-tap-4.webp",
+          "alt": "A handle with the walnut band set lower"
+        }
       ],
-      "description": ["Describe the wood, the build and what makes this one different."],
+      "description": [
+        "A brewer's handle, made by a brewer. Turned on the lathe from cherry with a band of walnut let in, and fitted with a solid brass ferrule.",
+        "The standard 3/8-16 thread fits nearly every faucet in North America. Cherry darkens with light and handling, so it only gets better the more pints you pull.",
+        "No two come off the lathe the same. The one in the first photo is the one you get."
+      ],
       "details": {
-        "Wood": "Example: black walnut",
-        "Size": "Example: 12 x 8 x 0.75 in",
-        "Finish": "Example: food-safe oil and wax",
-        "Care": "Example: hand wash, re-oil now and then"
+        "Wood": "Cherry with a walnut band",
+        "Length": "7 in",
+        "Thread": "3/8-16 UNC brass ferrule",
+        "Finish": "Friction polish and wax"
       }
     },
     {
       "sample": true,
-      "id": "sample-digital",
-      "name": "Sample: digital download",
-      "category": "Digital",
-      "summary": "A file the buyer downloads. Nothing ships.",
-      "price": 12,
+      "id": "pen-blank-set",
+      "name": "Figured pen blank set",
+      "category": "Blanks",
+      "summary": "Five blanks in five woods, picked for figure.",
+      "optionsLabel": "Set",
+      "options": [
+        {
+          "label": "Set of 5",
+          "price": 32,
+          "buy": ""
+        },
+        {
+          "label": "Set of 10",
+          "price": 58,
+          "buy": ""
+        }
+      ],
+      "photos": [
+        {
+          "src": "images/store/sample-pen-2.webp",
+          "alt": "Five pen blanks in different figured woods beside a finished pen"
+        },
+        {
+          "src": "images/store/sample-pen-1.webp",
+          "alt": "The five blanks lined up"
+        },
+        {
+          "src": "images/store/sample-pen-3.webp",
+          "alt": "The blanks stacked, showing the end grain"
+        },
+        {
+          "src": "images/store/sample-pen-4.webp",
+          "alt": "Close view of the curl, burl and spalting"
+        }
+      ],
+      "description": [
+        "Five woods, one of each: curly maple, walnut burl, padauk, olive and spalted maple. Every blank is picked for figure, so there are no plain ones hiding in the pile.",
+        "They are cut a little over size and kept dry in the shop for months before they ship. The spalted maple is stabilized so it turns cleanly without tearing.",
+        "The finished pen in the photos is turned from one of these olive blanks. It is there to show the grain and is not included."
+      ],
+      "details": {
+        "Size": "3/4 x 3/4 x 5 in each",
+        "Woods": "Curly maple, walnut burl, padauk, olive, spalted maple",
+        "Moisture": "Shop dried, under 8%",
+        "Stabilized": "Spalted maple only"
+      },
+      "leadTime": "In stock. Ships within three days."
+    },
+    {
+      "sample": true,
+      "id": "burl-call-blanks",
+      "name": "Stabilized burl call blanks",
+      "category": "Blanks",
+      "summary": "Dyed maple burl, resin-stabilized, sold as a pair.",
+      "price": 54,
       "buy": "",
-      "digital": true,
-      "photos": [{ "src": "images/chemical-thinking.webp", "alt": "Stand-in photo. A preview of the file goes here" }],
-      "description": ["Say what's in the download, what it works with and how the buyer gets it."],
-      "details": { "Format": "Example: SVG and DXF", "Works with": "Example: Easel, Carbide Create" }
+      "photos": [
+        {
+          "src": "images/store/sample-call-1.webp",
+          "alt": "Two round call blanks in teal and amber dyed burl"
+        },
+        {
+          "src": "images/store/sample-call-2.webp",
+          "alt": "The pair from the other end"
+        },
+        {
+          "src": "images/store/sample-call-3.webp",
+          "alt": "The pair in softer light"
+        },
+        {
+          "src": "images/store/sample-call-7.webp",
+          "alt": "The blanks standing beside a finished duck call"
+        },
+        {
+          "src": "images/store/sample-call-5.webp",
+          "alt": "The two blanks standing upright"
+        },
+        {
+          "src": "images/store/sample-call-6.webp",
+          "alt": "Close view of the burl figure"
+        }
+      ],
+      "description": [
+        "Maple burl has the wildest figure of any wood I cut, and the least strength. Stabilizing fixes that: the blank is dyed, soaked in resin under vacuum and cured until it is solid all the way through.",
+        "The result turns like a dense hardwood, takes a glass polish and will not move with the weather. You get one teal and one amber, rounded and ready to drill.",
+        "The finished call in the photos shows what the amber looks like turned and polished. It is not included."
+      ],
+      "details": {
+        "Size": "1.5 in diameter x 6 in each",
+        "Wood": "Maple burl, dyed",
+        "Stabilized": "Resin, vacuum and heat cured",
+        "Quantity": "Two blanks: one teal, one amber"
+      },
+      "leadTime": "In stock. Ships within three days."
+    },
+    {
+      "sample": true,
+      "id": "pier-at-dusk-print",
+      "name": "Pier at dusk",
+      "category": "Prints",
+      "summary": "Archival print, signed on the back.",
+      "optionsLabel": "Size",
+      "options": [
+        {
+          "label": "11 x 14 in",
+          "price": 65,
+          "buy": ""
+        },
+        {
+          "label": "16 x 20 in",
+          "price": 120,
+          "buy": ""
+        },
+        {
+          "label": "24 x 30 in",
+          "price": 220,
+          "buy": ""
+        }
+      ],
+      "photos": [
+        {
+          "src": "images/store/sample-print-1.webp",
+          "alt": "Framed print of a pier at sunset hanging above a wooden bench"
+        },
+        {
+          "src": "images/store/sample-print-3.webp",
+          "alt": "The print in a room with an olive tree"
+        },
+        {
+          "src": "images/store/sample-print-4.webp",
+          "alt": "The print in a hallway in afternoon light"
+        }
+      ],
+      "description": [
+        "Twenty minutes after sunset, when the water goes flat and the sky does the work. I waited out a whole evening for the clouds to line up with the pier.",
+        "Printed to order on heavy cotton rag paper with pigment inks rated for a century. Each print has a white border for matting and is signed and dated on the back.",
+        "Prints ship unframed, flat or rolled depending on size. The frame in the photos is there to show scale."
+      ],
+      "details": {
+        "Paper": "310 gsm cotton rag, matte",
+        "Ink": "Archival pigment",
+        "Border": "1 in white border",
+        "Signed": "On the back, in pencil",
+        "Frame": "Not included"
+      },
+      "leadTime": "Printed to order. Ships in about a week."
     }
   ]
 }
