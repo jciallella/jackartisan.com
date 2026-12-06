@@ -181,18 +181,18 @@ button{font:inherit;color:inherit}
 @media (max-width:1180px){.strip{display:none}.radar{display:none}.cats{top:var(--m)}.feed{max-height:calc(100vh - 360px)}}
 @media (max-width:900px),(max-height:620px){
   body{overflow:auto;display:flex;flex-direction:column}
-  #c{order:0}.namebox{order:1}.abil{order:2}.cats{order:3}.feed{order:4}.vitals{order:5}.info{order:6}
-  #c{position:relative;height:58svh;display:block;flex:none}
+  #c{order:0}.namebox{order:1}.module{order:2}.chips{order:3}.abil{order:4}.cats{order:5}.feed{order:6}.vitals{order:7}.info{order:8}
+  #c{position:relative;height:66svh;display:block;flex:none;margin-top:34px}
   body{overflow-x:hidden}
   .feed{min-height:0}
   .win,.abil{flex:none}
-  .sky{height:58svh;position:absolute}
+  .sky{height:calc(66svh + 34px);position:absolute}
   .xh,.radar,.strip,.prompt,.heading{display:none}
   .compass{top:10px}
   .win,.abil,.chips{position:relative;inset:auto;transform:none;width:auto;max-width:none;margin:10px 12px}
-  .module{position:absolute;top:40px;left:12px;right:12px;margin:0;padding:10px}
+  .module{padding:10px}
   .module .cn,.module .ct{font-size:18px}
-  .chips{position:absolute;top:118px;left:0;right:0;justify-content:center;margin:0}
+  .chips{justify-content:center}
   .abil{justify-content:center}
   .cats #catList{display:flex;gap:6px;overflow-x:auto}
   .cats button{flex:none;width:auto;padding:0 12px}
