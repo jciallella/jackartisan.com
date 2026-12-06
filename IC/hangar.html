@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hangar · Iron Canopy</title>
+<meta name="description" content="Walk the Iron Canopy hangar: every power suit, trooper, gun, grenade, vehicle and structure from the game, live in 3D.">
+<meta name="theme-color" content="#0a0d14">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The Iron Canopy hangar">
+<meta property="og:description" content="Every suit, trooper and gun from the game, live in 3D.">
+<meta property="og:image" content="https://jackartisan.com/IC/og-image.jpg">
+<meta property="og:url" content="https://jackartisan.com/IC/hangar.html">
+<link rel="canonical" href="https://jackartisan.com/IC/hangar.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Saira:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: you are standing in the game, paused in a drop bay. Serious, glowing, tactile.
+   IDEA: the page IS the in-game HUD v3: glass windows at the same screen positions as the match HUD, the model where the fight would be.
+   PICTURE: one full-screen live 3D model on a lit pad, dusk mesa behind; compass and radar turn with it.
+   COLOUR and TYPE: dusk ground, glass #0F1B27 at .62, white rim, faction accent line; teal #3fe0c8 for live states. Rajdhani, as in the game.
+   LAYOUT: HUD boxes: compass top centre, module under it, radar and category window top left, item feed top right, vitals bottom left, name and strip bottom centre, info and ability slots bottom right. */
+@font-face{font-family:RajdhaniIC;src:url(assets/fonts/Rajdhani-Bold.ttf);font-weight:700}
+:root{color-scheme:dark;--glass:rgba(15,27,39,.62);--rim:rgba(255,255,255,.2);--ink:#ece7e1;--dim:#a7a2a0;--teal:#3fe0c8;--acc:#3fe0c8;--m:44px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#0a0d14;color:var(--ink);font:15px/1.5 Saira,system-ui,sans-serif;overflow:hidden}
+.hd{font-family:RajdhaniIC,Rajdhani,sans-serif;font-weight:700;line-height:1.05}
+.lbl{font:600 12px Rajdhani,sans-serif;letter-spacing:.12em;color:var(--dim)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.sky{position:fixed;inset:0;overflow:hidden;background:radial-gradient(120% 75% at 50% 100%,#5a2a36 0%,#2a1826 32%,#121019 62%,#0a0d14 100%)}
+.sky .pl{position:absolute;width:min(34vw,520px);left:58%;top:7%;opacity:.38;filter:blur(.6px) saturate(.8)}
+.sky .me{position:absolute;left:-3%;right:-3%;bottom:16vh;height:34vh;background:url(assets/img/mesa.webp) center bottom/cover no-repeat;opacity:.55;filter:saturate(.85)}
+.sky .fl{position:absolute;inset:auto 0 0;height:20vh;background:linear-gradient(#2b1a22,#0c0b11)}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#c:active{cursor:grabbing}
+.xh{position:fixed;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;opacity:.28;pointer-events:none}
+</style>
+<div class="sky" aria-hidden="true"><img class="pl" src="assets/img/planet.webp" alt=""><div class="me"></div><div class="fl"></div></div>
+<canvas id="c" aria-label="3D model, drag to rotate"></canvas>
+<img class="xh" src="assets/img/hud/crosshair.png" alt="">
+
+<style>
+.win{position:fixed;background:var(--glass);border:1px solid var(--rim);border-radius:12px;backdrop-filter:blur(10px) saturate(1.15);-webkit-backdrop-filter:blur(10px) saturate(1.15);box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06);padding:16px}
+.win::before{content:"";position:absolute;left:14px;top:-1px;height:3px;width:min(33%,120px);border-radius:2px;background:var(--acc);box-shadow:0 0 10px var(--acc)}
+.win.small{padding:10px}
+.compass{position:fixed;left:50%;top:16px;width:620px;max-width:calc(100% - 32px);transform:translateX(-50%);height:24px;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);background:url(assets/img/hud/compass_strip.png) 0 0/1638px 24px repeat-x;opacity:.9;pointer-events:none}
+.heading{position:fixed;left:50%;top:40px;transform:translateX(-50%);font:700 15px RajdhaniIC,Rajdhani,sans-serif;color:var(--acc);pointer-events:none}
+.module{left:50%;top:66px;transform:translateX(-50%);width:420px;max-width:calc(100% - 32px);display:grid;gap:8px;text-align:center}
+.module .r1{display:flex;align-items:center;justify-content:center;gap:12px}
+.module .r1 img{width:26px;height:26px}
+.module .cn{font-size:22px}
+.module .ct{font:700 22px RajdhaniIC,Rajdhani,sans-serif;color:var(--acc)}
+.pips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.pips i{width:9px;height:9px;transform:rotate(45deg);background:rgba(255,255,255,.18);transition:background .2s,box-shadow .2s}
+.pips i.on{background:var(--acc);box-shadow:0 0 8px var(--acc)}
+.chips{position:fixed;left:50%;top:184px;transform:translateX(-50%);display:flex;gap:9px}
+.chips button{min-width:44px;height:30px;padding:0 10px;border-radius:6px;border:1px solid var(--rim);background:var(--glass);backdrop-filter:blur(8px);font:700 14px RajdhaniIC,Rajdhani,sans-serif;cursor:pointer;color:var(--dim)}
+.chips button[aria-pressed=true]{color:#06231f;background:var(--c,var(--teal));border-color:transparent;box-shadow:0 0 14px var(--c,var(--teal))}
+</style>
+<div class="compass" id="compass" aria-hidden="true"></div>
+<div class="heading" id="heading" aria-hidden="true">000</div>
+<div class="win module" id="module">
+  <div class="r1"><img id="mMark" src="assets/img/faction_aurelian.svg" alt=""><span class="hd cn" id="mCat">Power suits</span><span class="ct" id="mCount">01 / 09</span></div>
+  <div class="pips" id="pips"></div>
+</div>
+<div class="chips" id="chips" role="group" aria-label="Filter by faction"></div>
+
+<style>
+.radar{position:fixed;left:var(--m);top:var(--m);width:196px;height:196px;border-radius:50%;pointer-events:none}
+.radar img{position:absolute;inset:0;width:100%;height:100%}
+.radar .disc{opacity:.5}.radar .cone{opacity:.7;filter:drop-shadow(0 0 6px var(--acc))}
+.radar .pl{width:22px;height:22px;left:87px;top:87px}
+.radar .b{position:absolute;width:12px;height:12px;margin:-6px;filter:drop-shadow(0 0 4px var(--teal))}
+.cats{left:var(--m);top:258px;width:236px;padding:12px 10px}
+.cats .back{display:flex;align-items:center;gap:8px;padding:2px 6px 10px;text-decoration:none;color:var(--dim);font:600 14px Rajdhani,sans-serif;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:6px}
+.cats .back img{height:26px}
+.cats .back:hover{color:var(--ink)}
+.cats button{display:flex;align-items:center;gap:10px;width:100%;min-height:38px;padding:0 8px;border:0;border-radius:8px;background:none;cursor:pointer;font:700 17px RajdhaniIC,Rajdhani,sans-serif;text-align:left;color:#d8d2cc}
+.cats button img{width:20px;height:20px;opacity:.75}
+.cats button small{margin-left:auto;font:600 13px Rajdhani,sans-serif;color:var(--dim)}
+.cats button:hover{background:rgba(255,255,255,.05)}
+.cats button[aria-current=true]{background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 26%,transparent),transparent);color:#fff}
+.cats button[aria-current=true] img{opacity:1;filter:drop-shadow(0 0 6px var(--acc))}
+</style>
+<div class="radar" id="radar" aria-hidden="true">
+  <img class="disc" src="assets/img/hud/radar_disc.png" alt=""><img src="assets/img/hud/radar_rings.png" alt=""><img class="cone" id="rCone" src="assets/img/hud/radar_cone.png" alt=""><img id="rBezel" src="assets/img/hud/radar_bezel.png" alt=""><img class="pl" src="assets/img/hud/radar_player.png" alt=""><span id="rBlips"></span>
+</div>
+<nav class="win cats" id="cats" aria-label="Categories">
+  <a class="back" href="./"><img src="assets/img/logo2_crest.webp" alt="">Back to Iron Canopy</a>
+  <div id="catList"></div>
+</nav>
+
+<style>
+.feed{right:var(--m);top:var(--m);width:300px;max-height:calc(100vh - 380px);min-height:180px;display:flex;flex-direction:column;padding:12px 8px 8px}
+.feed .lbl{padding:0 8px 6px}
+.feed ul{list-style:none;margin:0;padding:0;overflow-y:auto;scrollbar-width:thin}
+.feed li button{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:10px;width:100%;min-height:36px;padding:0 8px;border:0;border-radius:7px;background:none;cursor:pointer;text-align:left}
+.feed li button img{width:20px;height:20px}
+.feed li button b{font:700 16px RajdhaniIC,Rajdhani,sans-serif;color:var(--c)}
+.feed li button span{font:600 13px Rajdhani,sans-serif;color:var(--dim)}
+.feed li button:hover{background:rgba(255,255,255,.05)}
+.feed li button[aria-current=true]{background:color-mix(in srgb,var(--c) 18%,transparent);box-shadow:inset 3px 0 0 var(--c)}
+</style>
+<aside class="win feed" id="feed" aria-label="Items"><span class="lbl" id="feedLbl">IN THIS BAY</span><ul id="list"></ul></aside>
+
+<style>
+.vitals{left:var(--m);bottom:var(--m);width:400px;display:grid;grid-template-columns:auto 1fr;gap:6px 22px;align-items:center}
+.vitals .big{grid-row:span 2;display:grid;justify-items:start}
+.vitals .big b{font:700 58px/1 RajdhaniIC,Rajdhani,sans-serif;color:#fff}
+.vitals .big span{margin-top:6px}
+.vitals .rows{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
+.vitals .rows dt{font:600 12px Rajdhani,sans-serif;letter-spacing:.1em;color:var(--dim);padding-top:2px}
+.vitals .rows dd{margin:0;font:600 16px Rajdhani,sans-serif}
+.bars{grid-column:1/-1;display:grid;gap:6px;margin-top:4px}
+.bar{display:grid;grid-template-columns:62px 1fr;gap:10px;align-items:center}
+.segs{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+.segs i{height:8px;border-radius:2px;background:rgba(255,255,255,.12)}
+.segs i.on{background:var(--acc);box-shadow:0 0 6px var(--acc)}
+.strip{left:50%;bottom:152px;transform:translateX(-50%);width:min(520px,calc(100% - 900px));min-width:380px;display:flex;justify-content:center;gap:18px;flex-wrap:wrap;padding:11px 16px}
+.strip span{font:600 12px Rajdhani,sans-serif;letter-spacing:.1em;color:var(--dim);white-space:nowrap}
+.strip b{font:700 15px RajdhaniIC,Rajdhani,sans-serif;color:var(--ink);letter-spacing:0;margin-left:6px}
+.namebox{left:50%;bottom:var(--m);transform:translateX(-50%);width:360px;text-align:center;padding:12px 16px}
+.namebox h1{margin:0;font:700 30px/1.1 RajdhaniIC,Rajdhani,sans-serif;color:var(--acc);text-shadow:0 0 18px color-mix(in srgb,var(--acc) 45%,transparent)}
+.namebox .nav{display:flex;justify-content:space-between;align-items:center;margin-top:4px}
+.namebox .nav button{width:44px;height:32px;border-radius:7px;border:1px solid var(--rim);background:rgba(0,0,0,.2);cursor:pointer;font-size:18px}
+.prompt{position:fixed;left:50%;bottom:212px;transform:translateX(-50%);font:700 14px RajdhaniIC,Rajdhani,sans-serif;letter-spacing:.16em;color:var(--teal);opacity:.85;pointer-events:none;white-space:nowrap;transition:opacity .6s}
+</style>
+<section class="win vitals" id="vitals" aria-live="polite">
+  <div class="big"><b id="vBig">300</b><span class="lbl" id="vBigL">ARMOR</span></div>
+  <dl class="rows" id="vRows"></dl>
+  <div class="bars" id="vBars"></div>
+</section>
+<div class="win strip small" id="strip"></div>
+<div class="win namebox" id="namebox">
+  <h1 id="nName">Scepter</h1>
+  <div class="nav"><button id="prev" aria-label="Previous item">‹</button><span class="lbl">← → ITEMS · ↑ ↓ BAYS</span><button id="next" aria-label="Next item">›</button></div>
+</div>
+<div class="prompt" id="prompt">DRAG TO ROTATE · SCROLL TO ZOOM</div>
+
+<style>
+.info{right:var(--m);bottom:var(--m);width:430px;display:grid;gap:6px}
+.info .t{display:flex;align-items:baseline;gap:10px}
+.info .t span{font:600 13px Rajdhani,sans-serif;color:var(--dim)}
+.info .t b{font:700 20px RajdhaniIC,Rajdhani,sans-serif}
+.info p{margin:0;color:#cfc9c3;font-size:14px}
+.abil{position:fixed;right:var(--m);bottom:calc(var(--m) + 136px);display:flex;gap:10px}
+.abil button{position:relative;width:64px;height:64px;border-radius:12px;border:1px solid var(--rim);background:var(--glass);backdrop-filter:blur(10px);cursor:pointer;display:grid;place-items:center;font:700 12px RajdhaniIC,Rajdhani,sans-serif;color:var(--dim)}
+.abil button::before{content:"";position:absolute;left:10px;top:-1px;width:22px;height:3px;border-radius:2px;background:rgba(255,255,255,.25)}
+.abil button[aria-pressed=true]{color:#fff;border-color:color-mix(in srgb,var(--teal) 60%,transparent);box-shadow:0 0 16px color-mix(in srgb,var(--teal) 30%,transparent)}
+.abil button[aria-pressed=true]::before{background:var(--teal);box-shadow:0 0 8px var(--teal)}
+.abil svg{width:24px;height:24px;margin-top:-6px}
+.abil kbd{position:absolute;right:5px;bottom:3px;font:700 11px RajdhaniIC,Rajdhani,sans-serif;color:var(--dim)}
+.abil small{position:absolute;bottom:4px;left:7px;font:600 10px Rajdhani,sans-serif;letter-spacing:.06em}
+.load{position:fixed;left:50%;top:50%;transform:translate(-50%,40px);text-align:center;font:700 14px RajdhaniIC,Rajdhani,sans-serif;letter-spacing:.14em;color:var(--teal);pointer-events:none;opacity:0;transition:opacity .2s}
+.load.on{opacity:1}
+.load i{display:block;width:200px;height:3px;margin:8px auto 0;background:rgba(255,255,255,.12);border-radius:2px;overflow:hidden}
+.load i b{display:block;height:100%;width:0;background:var(--teal);box-shadow:0 0 8px var(--teal)}
+</style>
+<div class="abil" id="abil">
+  <button id="bSpin" aria-pressed="true" title="Auto-rotate (R)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg><small>SPIN</small><kbd>R</kbd></button>
+  <button id="bScan" aria-pressed="false" title="Scan view (X)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16"/></svg><small>SCAN</small><kbd>X</kbd></button>
+  <button id="bSnd" aria-pressed="false" title="Sound (M)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11"/></svg><small>SOUND</small><kbd>M</kbd></button>
+</div>
+<section class="win info" id="info"><div class="t"><b id="iRole">Tank frame</b><span id="iFac">Aurelian</span></div><p id="iDesc"></p></section>
+<div class="load" id="load"><span id="loadT">LINKING FRAME</span><i><b id="bar"></b></i></div>
+<noscript><p style="position:fixed;inset:45% 0 auto;text-align:center">Turn on JavaScript to walk the hangar.</p></noscript>
+
+<style>
+@media (max-width:1180px){.strip{display:none}.radar{display:none}.cats{top:var(--m)}.feed{max-height:calc(100vh - 360px)}}
+@media (max-width:900px),(max-height:620px){
+  body{overflow:auto;display:flex;flex-direction:column}
+  #c{order:0}.namebox{order:1}.abil{order:2}.cats{order:3}.feed{order:4}.vitals{order:5}.info{order:6}
+  #c{position:relative;height:58svh;display:block;flex:none}
+  body{overflow-x:hidden}
+  .feed{min-height:0}
+  .win,.abil{flex:none}
+  .sky{height:58svh;position:absolute}
+  .xh,.radar,.strip,.prompt,.heading{display:none}
+  .compass{top:10px}
+  .win,.abil,.chips{position:relative;inset:auto;transform:none;width:auto;max-width:none;margin:10px 12px}
+  .module{position:absolute;top:40px;left:12px;right:12px;margin:0;padding:10px}
+  .module .cn,.module .ct{font-size:18px}
+  .chips{position:absolute;top:118px;left:0;right:0;justify-content:center;margin:0}
+  .abil{justify-content:center}
+  .cats #catList{display:flex;gap:6px;overflow-x:auto}
+  .cats button{flex:none;width:auto;padding:0 12px}
+  .feed{max-height:none}.feed ul{display:flex;gap:6px;overflow-x:auto}.feed li{flex:none}
+  .vitals{grid-template-columns:auto minmax(0,1fr)}
+}
+</style>
+<script src="config.js"></script>
+<script type="module" src="assets/hangar.js"></script>
+</body>
+</html>
