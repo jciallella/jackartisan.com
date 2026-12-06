@@ -390,6 +390,7 @@ html:not(.js) .listen { display: none; }
 .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); }
 .tile { position: relative; margin: 0; aspect-ratio: 4 / 3; border: var(--hair); border-radius: 4px; overflow: hidden; background: var(--paper); }
 .tile.wide { grid-column: span 2; aspect-ratio: 8 / 3; }
+.fill-2 { grid-column: span 2; aspect-ratio: auto; }
 .fill-3 { grid-column: span 3; aspect-ratio: auto; }
 .fill-4 { grid-column: 1 / -1; aspect-ratio: auto; min-height: 150px; }
 @supports (width: 1cqw) { /* every row exactly one 4:3 tile tall, so wide frames line up with their neighbours */
@@ -673,6 +674,7 @@ html:not(.js) .listen { display: none; }
   .tiles .tile { aspect-ratio: 4 / 3; }
   .tiles .tile.wide, .tiles .fill-4 { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
   .tiles .fill-3 { grid-column: span 1; }
+  .tiles .fill-2 { grid-column: span 1; }
   .tile figcaption { opacity: 1; transform: none; }
 }
 @media (max-width: 700px) {
