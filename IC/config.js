@@ -11,5 +11,5 @@ window.IC_CONFIG = {
   // Until a name is in this list, that section is hidden on a public address. Opened on
   // this PC (or in the preview copy) it shows with an orange DRAFT tag so it can be read.
   // To approve it:   approved: ["warden"]
-  approved: []
+  approved: ["warden"]
 };

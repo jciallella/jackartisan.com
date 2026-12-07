@@ -140,7 +140,7 @@ a{color:inherit}
       <button data-f="ironwake" style="--c:var(--amber)" aria-pressed="true"><img src="assets/img/faction_ironwake.svg" alt="">Ironwake</button>
       <button data-f="aurelian" style="--c:var(--gold)" aria-pressed="false"><img src="assets/img/faction_aurelian.svg" alt="">Aurelian</button>
       <button data-f="choir" style="--c:var(--choir)" aria-pressed="false"><img src="assets/img/faction_choir.svg" alt="">Verdant Choir</button>
-      <a class="btn ghost" href="hangar.html">Walk the hangar · 135 models in 3D</a>
+      <a class="btn ghost" href="hangar.html">Walk the hangar · 136 models in 3D</a>
     </div>
   </div>
   <div class="scrollcue"></div>
@@ -209,9 +209,20 @@ a{color:inherit}
 </section>
 
 <style>
-.hangar{background:radial-gradient(120% 80% at 50% 100%,#3a1f2c 0%,#16131f 45%,#0a0d14 80%);overflow:hidden;padding-bottom:0}
-.hangar .planet{position:absolute;width:min(460px,52vw);left:50%;top:16%;transform:translateX(-50%);opacity:.5;filter:saturate(.85) blur(.5px);pointer-events:none}
-.hangar .mesa{position:absolute;left:-2%;right:-2%;bottom:0;height:min(42vw,460px);background:url(assets/img/mesa.webp) center bottom/cover no-repeat;opacity:.7;pointer-events:none}
+.hangar{background:radial-gradient(60% 55% at 50% 78%,rgba(63,224,200,.16) 0%,rgba(63,224,200,0) 70%),radial-gradient(90% 70% at 50% 0%,#18222f 0%,#0d121b 55%,#080b11 100%);overflow:hidden;padding-bottom:0;isolation:isolate}
+.hangar .bay{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.hangar .bay .rig{position:absolute;left:0;right:0;top:0;height:120px;background:linear-gradient(180deg,rgba(255,255,255,.05),transparent),repeating-linear-gradient(90deg,transparent 0 118px,rgba(255,255,255,.06) 118px 120px);border-bottom:1px solid rgba(255,255,255,.06);-webkit-mask:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent);mask:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent)}
+.hangar .bay .rig::after{content:"";position:absolute;left:50%;bottom:-1px;width:min(560px,60vw);height:3px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,var(--teal),transparent);box-shadow:0 0 22px var(--teal);opacity:.7}
+.hangar .bay .wall{position:absolute;top:0;bottom:0;width:22vw;max-width:340px;background:repeating-linear-gradient(0deg,transparent 0 46px,rgba(255,255,255,.035) 46px 48px),linear-gradient(90deg,#0b1018,#111925);opacity:.9}
+.hangar .bay .wall.l{left:0;-webkit-mask:linear-gradient(90deg,#000 40%,transparent);mask:linear-gradient(90deg,#000 40%,transparent)}
+.hangar .bay .wall.r{right:0;-webkit-mask:linear-gradient(270deg,#000 40%,transparent);mask:linear-gradient(270deg,#000 40%,transparent)}
+.hangar .bay .wall::before{content:"";position:absolute;top:18%;bottom:18%;width:3px;background:linear-gradient(transparent,rgba(238,138,60,.55),transparent);box-shadow:0 0 14px rgba(238,138,60,.5)}
+.hangar .bay .wall.l::before{right:34%}.hangar .bay .wall.r::before{left:34%}
+.hangar .bay .shaft{position:absolute;left:50%;top:-6%;width:min(260px,34vw);height:92%;transform:translateX(-50%);background:url(assets/img/beam.webp) center/100% 100%;opacity:.22;mix-blend-mode:screen;animation:breathe 5s ease-in-out infinite}
+.hangar .bay .floor{position:absolute;left:-30%;right:-30%;bottom:-6%;height:62%;transform:perspective(700px) rotateX(64deg);transform-origin:50% 100%;background:repeating-linear-gradient(90deg,rgba(63,224,200,.16) 0 1px,transparent 1px 90px),repeating-linear-gradient(0deg,rgba(63,224,200,.16) 0 1px,transparent 1px 90px);-webkit-mask:radial-gradient(55% 75% at 50% 70%,#000,transparent 75%);mask:radial-gradient(55% 75% at 50% 70%,#000,transparent 75%)}
+.hangar .bay .pad{position:absolute;left:50%;bottom:5%;width:min(580px,76vw);aspect-ratio:3/1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(63,224,200,.22),rgba(63,224,200,.05) 60%,transparent);border:1px solid rgba(63,224,200,.25);box-shadow:0 0 60px rgba(63,224,200,.15) inset}
+.hangar .bay .vig{position:absolute;inset:0;background:linear-gradient(180deg,#080b11 0%,transparent 22%,transparent 80%,#0a0d14 100%)}
+@media(max-width:800px){.hangar .bay .wall{display:none}}
 .hangar .head{position:relative;z-index:2;display:grid;gap:12px}
 .stage{position:relative;z-index:1;height:min(78vh,760px);min-height:460px;margin-top:-20px}
 #hc{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y}
@@ -237,8 +248,7 @@ a{color:inherit}
 @media(max-width:700px){.stage{height:auto;min-height:0;display:flex;flex-direction:column}#hc{position:relative;height:62vh}.tabs{position:relative;top:auto;right:auto;width:100%;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));padding:0 0 12px}.card{position:relative;left:auto;bottom:auto;width:100%;margin:0 0 30px}.hint{display:none}}
 </style>
 <section class="band hangar" id="hangar">
-  <img class="planet" src="assets/img/planet.webp" alt="">
-  <div class="mesa"></div>
+  <div class="bay" aria-hidden="true"><div class="rig"></div><div class="wall l"></div><div class="wall r"></div><div class="floor"></div><div class="pad"></div><div class="shaft"></div><div class="vig"></div></div>
   <div class="wrap head">
     <h2>The drop bay</h2>
     <p class="lede">These are the real in-game models. Fill your Suit Charge from kills and uplink time, press T, and one of nine frames falls out of orbit onto your position. Drag to turn it.</p>
@@ -250,7 +260,7 @@ a{color:inherit}
       <a class="k" href="hangar.html#frag"><img src="assets/img/hud/cat_gear.png" alt=""><b>10</b> blades and grenades</a>
       <a class="k" href="hangar.html#heal_aurelian"><img src="assets/img/hud/cat_troopers.png" alt=""><b>6</b> role gear</a>
       <a class="k" href="hangar.html#vest"><img src="assets/img/hud/cat_gear.png" alt=""><b>7</b> pickups</a>
-      <a class="k" href="hangar.html#kestrel"><img src="assets/img/hud/cat_vehicles.png" alt=""><b>4</b> vehicles</a>
+      <a class="k" href="hangar.html#kestrel"><img src="assets/img/hud/cat_vehicles.png" alt=""><b>5</b> vehicles</a>
       <a class="k" href="hangar.html#uplink_aurelian"><img src="assets/img/hud/cat_structures.png" alt=""><b>7</b> structures</a>
       <a class="k" href="hangar.html#jn_gate"><img src="assets/img/hud/cat_structures.png" alt=""><b>52</b> map pieces</a>
       <a class="k" href="hangar.html#husk_scepter"><img src="assets/img/hud/cat_suits.png" alt=""><b>9</b> wrecks</a>
