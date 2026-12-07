@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 Disallow: /logo-concepts/
+Disallow: /studio/
 Sitemap: https://jackartisan.com/sitemap.xml
