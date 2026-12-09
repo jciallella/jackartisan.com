@@ -1,0 +1,26 @@
+{
+  "project": "IronCanopy",
+  "lane": "Buildout",
+  "agent": "CLD",
+  "at": "2026-12-07T10:36:00Z",
+  "summary": "Jack's 12-07 list (B7-1..27): crashes, movement, bullets from muzzle, damage, win screen",
+  "jobs": [
+    {
+      "id": "ic-buildout-b7",
+      "title": "Jack's 12-07 list (B7-1..27)",
+      "status": "needs_jack",
+      "reason": "Needs you: PC time for the next test pass",
+      "steps": [
+        {
+          "text": "Mags x1.5, no knife glow, 30 s next match (in script, loads next PC turn)",
+          "status": "done"
+        },
+        {
+          "text": "Crashes, movement, bullets from muzzle, damage, win screen",
+          "status": "active"
+        }
+      ]
+    }
+  ],
+  "done": []
+}

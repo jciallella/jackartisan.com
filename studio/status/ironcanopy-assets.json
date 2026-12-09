@@ -1,0 +1,22 @@
+{
+  "project": "IronCanopy",
+  "lane": "Asset builder",
+  "agent": "CLD",
+  "at": "2026-12-07T10:36:00Z",
+  "summary": "R83-R89: real pistols, see-through sights, dropships, female soldiers, card packs (cheap test)",
+  "jobs": [
+    {
+      "id": "ic-assets-r83",
+      "title": "R83-R89 assets",
+      "status": "needs_jack",
+      "reason": "Needs you: Credit OK for card-pack test",
+      "steps": [
+        {
+          "text": "Real pistols, see-through sights, dropships, female soldiers, card packs (cheap test)",
+          "status": "active"
+        }
+      ]
+    }
+  ],
+  "done": []
+}

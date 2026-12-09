@@ -1,0 +1,51 @@
+{
+  "project": "Jack Artisan",
+  "lane": "Avatars",
+  "agent": "CLD",
+  "at": "2026-12-06T03:30:00Z",
+  "summary": "Office montage on hold; WEB-1 alternate team photos not picked up yet",
+  "jobs": [
+    {
+      "id": "montage",
+      "title": "Office montage video",
+      "status": "blocked",
+      "reason": "On hold until Midjourney Fast hours refresh (Dec 14/15) or a Fast hour is bought.",
+      "steps": [
+        {
+          "text": "12 of 13 stills picked",
+          "status": "done"
+        },
+        {
+          "text": "Animate clips (needs Fast hours)",
+          "status": "error",
+          "errorMsg": "Midjourney is in Relax mode; video needs Fast hours"
+        },
+        {
+          "text": "Stitch cut, then music",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "WEB-1",
+      "title": "Alternate team photos (3 per person)",
+      "status": "queued",
+      "steps": [
+        {
+          "text": "Request filed by the Website lane",
+          "status": "done"
+        },
+        {
+          "text": "Avatars lane picks it up",
+          "status": "pending"
+        },
+        {
+          "text": "Jack picks in a review deck",
+          "status": "pending"
+        }
+      ]
+    }
+  ],
+  "done": [],
+  "note": "Seeded by the Website lane from project notes; the Avatars lane owns this file."
+}

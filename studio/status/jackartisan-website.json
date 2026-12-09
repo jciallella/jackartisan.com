@@ -1,0 +1,95 @@
+{
+  "project": "Jack Artisan",
+  "lane": "Website",
+  "agent": "CLD",
+  "at": "2026-12-09T13:20:00Z",
+  "summary": "Studio Board now reads lane status files from the site, only while you are signed in and active.",
+  "jobs": [
+    {
+      "id": "studio-live",
+      "title": "Studio Board live status",
+      "status": "working",
+      "steps": [
+        {
+          "text": "Board reads studio/status files and the Lane Status sheet",
+          "status": "done"
+        },
+        {
+          "text": "Checks only while signed in and active",
+          "status": "done"
+        },
+        {
+          "text": "Other lanes start posting their own files",
+          "status": "active",
+          "note": "Needs the updated lane-handoff skill saved"
+        }
+      ]
+    },
+    {
+      "id": "site-photos",
+      "title": "Fill empty site sections (Building, Games, Music, Photography)",
+      "status": "needs_jack",
+      "reason": "Needs you: photos or screenshots from your hard drive.",
+      "steps": [
+        {
+          "text": "Jack supplies photos",
+          "status": "pending"
+        }
+      ]
+    }
+  ],
+  "done": [
+    {
+      "id": "me-email",
+      "title": "me@jackartisan.com forwards to Gmail",
+      "at": "2026-12-09T08:33:00Z"
+    },
+    {
+      "id": "desktop-sync",
+      "title": "Desktop site folder synced (21 files)",
+      "at": "2026-12-08T10:05:00Z"
+    },
+    {
+      "id": "press-email",
+      "title": "press@jackartisan.com forwards to Gmail",
+      "at": "2026-12-07T09:49:00Z"
+    },
+    {
+      "id": "studio-gate",
+      "title": "Studio Board live at /studio with sign-in gate",
+      "at": "2026-12-07T09:45:00Z"
+    },
+    {
+      "id": "drive-folders",
+      "title": "Drive: Jack Artisan — Studio Assets folders",
+      "at": "2026-12-07T09:42:00Z"
+    }
+  ],
+  "tools": {
+    "node-board": {
+      "state": "connected",
+      "label": "Live",
+      "usage": "Reads lane files every 60s",
+      "note": "Pauses when you are away"
+    },
+    "node-drive": {
+      "state": "connected",
+      "label": "Connected",
+      "usage": "Studio Assets folders ready",
+      "note": "Icons go in 01_Brand_&_Game_Icons"
+    },
+    "node-elevenlabs": {
+      "state": "connected",
+      "label": "Pro plan",
+      "usage": "101,404 credits left (84% used)",
+      "pct": 84,
+      "note": "Resets Dec 29. Audio only."
+    },
+    "node-claude": {
+      "state": "connected",
+      "label": "Working",
+      "usage": "Lane chats post status files",
+      "note": ""
+    }
+  }
+}

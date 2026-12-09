@@ -1,0 +1,13 @@
+{
+  "note": "One file per lane. Add your file name here once; then only rewrite your own file.",
+  "files": [
+    "ironcanopy-buildout.json",
+    "ironcanopy-ui.json",
+    "ironcanopy-assets.json",
+    "ironcanopy-audio.json",
+    "ironcanopy-admin.json",
+    "ironcanopy-website.json",
+    "jackartisan-avatars.json",
+    "jackartisan-website.json"
+  ]
+}

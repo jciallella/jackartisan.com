@@ -1,0 +1,21 @@
+{
+  "project": "IronCanopy",
+  "lane": "Admin",
+  "agent": "CLD",
+  "at": "2026-12-07T10:36:00Z",
+  "summary": "ADM-W: warden application, review, invites, placement",
+  "jobs": [
+    {
+      "id": "ic-admin-w",
+      "title": "ADM-W warden flow",
+      "status": "working",
+      "steps": [
+        {
+          "text": "Warden application, review, invites, placement",
+          "status": "active"
+        }
+      ]
+    }
+  ],
+  "done": []
+}

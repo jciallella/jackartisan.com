@@ -2090,8 +2090,12 @@
     // Public lane-status sheet ("Jack Artisan — Lane Status", published as CSV). Needs no sign-in to Drive.
     const LANE_STATUS_CSV = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQU31pM0hbIqc-uf3vbUm-mAPonyqJ-ICnBB9e7Ayp6Lj5zq9DopDIyF-UrF5-hjhVWpOL8KPeLA7tX/pub?output=csv';
     const SHEET_POLL_MS = 60000;
+    // Lane status files on the site: studio/status/lanes.json lists one JSON file per lane.
+    const STATUS_DIR = 'status/';
+    const FILES_POLL_MS = 60000;
+    const IDLE_MS = 10 * 60000;   // stop checking after 10 minutes with no activity
     const POLL_MS = 30000;
-    const live = { token: null, exp: 0, client: null, events: {}, lastPoll: 0, lastEventAt: null, timer: null, ok: false, folders: {}, sheetRows: [], sheetOk: false, sheetAt: 0, sheetLatest: null };
+    const live = { token: null, exp: 0, client: null, events: {}, lastPoll: 0, lastEventAt: null, timer: null, ok: false, folders: {}, sheetRows: [], sheetOk: false, sheetAt: 0, sheetLatest: null, fileEvents: [], filesOk: false, filesAt: 0, driveAt: 0, lastActive: Date.now() };
     const EMBLEM = { 'Studio': 'brand', 'IronCanopy': 'ironcanopy', 'Kezline': 'kezline', 'Undertow App': 'undertow', 'FogWright': 'fogwright', 'Handgrain': 'handgrain', 'Jack Artisan': 'brand' };
 
     // ---- start empty: no sample jobs, no sample assets -------------------
@@ -2124,9 +2128,11 @@
     }
     function refreshPill() {
       const latest = [live.lastEventAt, live.sheetLatest].filter(Boolean).sort().pop();
-      const checked = Math.max(live.lastPoll || 0, live.sheetAt || 0);
-      const drive = live.token ? (live.ok ? '' : ' • Drive not reachable, click to retry') : ' • Drive off, click to add';
-      if (!live.sheetOk && !(live.token && live.ok)) return setPill(live.sheetAt ? 'bg-red-500' : 'bg-slate-400', (live.sheetAt ? 'Status sheet not reachable' : 'Loading live data') + drive);
+      const checked = Math.max(live.lastPoll || 0, live.sheetAt || 0, live.filesAt || 0);
+      const drive = live.token ? (live.ok ? '' : ' • Drive not reachable, click to retry') : ' • Drive off (optional)';
+      if (!checked) return setPill('bg-slate-400', 'Loading live data');
+      if (!live.filesOk && !live.sheetOk && !(live.token && live.ok)) return setPill('bg-red-500', 'Status not reachable' + drive);
+      if (!isActive()) return setPill('bg-amber-500', 'Paused while you are away • last update ' + ago(latest) + ' • move the mouse to resume');
       setPill('bg-emeraldBright pip-pulse', 'Live • last update ' + ago(latest) + ' • checked ' + ago(new Date(checked).toISOString()) + drive);
     }
 
@@ -2184,10 +2190,50 @@
     }
 
     function startPolling() {
-      clearInterval(live.timer);
+      live.driveAt = Date.now();
       poll();
-      live.timer = setInterval(() => { if (live.token) poll(); else refreshPill(); }, POLL_MS);
     }
+
+    // ---- lane status files on the site (no sign-in) -------------------------
+    async function pollFiles() {
+      try {
+        const t = Date.now();
+        const m = await (await fetch(STATUS_DIR + 'lanes.json?t=' + t, { cache: 'no-store' })).json();
+        const out = await Promise.all((m.files || []).map(async f => {
+          try {
+            const ev = await (await fetch(STATUS_DIR + f + '?t=' + t, { cache: 'no-store' })).json();
+            ev._at = ev.at; ev._file = f;
+            ev._key = ((ev.project || '') + ' · ' + (ev.lane || '')).toLowerCase();
+            if (ev.project && ev.lane) { ev._laneName = ev.lane; ev.lane = ev.project + ' · ' + ev.lane; }
+            (ev.jobs || []).forEach(j => { j.project = j.project || ev.project; });
+            (ev.done || []).forEach(j => { j.project = j.project || ev.project; });
+            return ev;
+          } catch (e) { return null; }
+        }));
+        live.fileEvents = out.filter(Boolean);
+        live.filesOk = true;
+      } catch (e) { live.filesOk = false; }
+      live.filesAt = Date.now();
+      applyEvents();
+      refreshPill();
+    }
+
+    // ---- only check while Jack is signed in, looking at the board, and active
+    const unlocked = () => !document.getElementById('studio-app').hidden;
+    const isActive = () => unlocked() && document.visibilityState === 'visible' && (Date.now() - live.lastActive) < IDLE_MS;
+    function tick() {
+      if (!isActive()) return refreshPill();
+      const now = Date.now();
+      if (now - live.filesAt >= FILES_POLL_MS) { live.filesAt = now; pollFiles(); }
+      if (now - live.sheetAt >= SHEET_POLL_MS) { live.sheetAt = now; pollSheet(); }
+      if (live.token && now - live.driveAt >= POLL_MS) { live.driveAt = now; poll(); }
+    }
+    ['pointerdown', 'keydown', 'mousemove', 'scroll', 'touchstart'].forEach(e => window.addEventListener(e, () => {
+      const idle = (Date.now() - live.lastActive) >= IDLE_MS;
+      live.lastActive = Date.now();
+      if (idle) tick();
+    }, { passive: true }));
+    document.addEventListener('visibilitychange', tick);
 
     // ---- lane status sheet (public CSV, no sign-in) -------------------------
     function parseCSV(t) {
@@ -2238,7 +2284,7 @@
 
     // ---- fold events into the board --------------------------------------
     function applyEvents() {
-      const evs = Object.values(live.events).filter(e => !e._bad).sort((a, b) => new Date(a._at) - new Date(b._at));
+      const evs = Object.values(live.events).filter(e => !e._bad).concat(live.fileEvents || []).sort((a, b) => new Date(a._at) - new Date(b._at));
       const jobs = {}, done = {}, tools = {}, lanes = {}, crew = {};
       evs.forEach(ev => {
         (ev.lanes || []).forEach(l => { lanes[l.name] = { ...(lanes[l.name] || {}), ...l }; });
@@ -2250,7 +2296,8 @@
         Object.entries(ev.crew || {}).forEach(([k, v]) => { crew[k] = { ...(crew[k] || {}), ...v }; });
       });
       live.lastEventAt = evs.length ? evs[evs.length - 1]._at : null;
-      const rows = live.sheetRows || [];
+      const covered = {}; (live.fileEvents || []).forEach(ev => { covered[ev._key] = ev._at; });
+      const rows = (live.sheetRows || []).filter(r => { const c = covered[(r.project + ' · ' + r.lane).toLowerCase()]; return !c || (r.at && new Date(r.at) > new Date(c)); });
       rows.filter(r => r.status !== 'completed').forEach(r => { const j = sheetJob(r); jobs[j.id] = j; });
       rows.filter(r => r.status === 'completed').forEach(r => { done['sheet-' + r.project + '-' + r.lane] = { id: 'sheet-' + r.project + '-' + r.lane, title: r.lane + ': ' + (r.lastDone || r.working || 'done'), project: r.project, lane: r.lane, at: r.at }; });
       rows.forEach(r => { const n = r.project + ' · ' + r.lane; lanes[n] = { name: n, lastAt: r.at, summary: r.working || r.lastDone || r.waiting || 'No task listed' }; });
@@ -2316,7 +2363,7 @@
       </div>`;
     }
     function emptyMsg(t) { return `<div class="bg-white border border-sandstone rounded-2xl p-6 text-center text-sm text-warmSlate">${t}</div>`; }
-    const offMsg = () => (live.token || live.sheetOk) ? '' : ' Live data is still loading.';
+    const offMsg = () => (live.token || live.sheetOk || live.filesOk) ? '' : ' Live data is still loading.';
 
     renderInProgress = function () {
       const el = document.getElementById('inProgressList');
@@ -2408,12 +2455,10 @@
     // ---- boot -------------------------------------------------------------
     try {
       const saved = JSON.parse(sessionStorage.getItem('studio_live') || 'null');
-      if (saved && saved.e > Date.now()) { live.token = saved.t; live.exp = saved.e; startPolling(); }
+      if (saved && saved.e > Date.now()) { live.token = saved.t; live.exp = saved.e; }
     } catch (e) {}
-    pollSheet();
-    setInterval(pollSheet, SHEET_POLL_MS);
-    refreshPill();
-    setInterval(refreshPill, 15000);
+    tick();
+    setInterval(tick, 5000);
     updateNavBadges();
   </script>
 </body>

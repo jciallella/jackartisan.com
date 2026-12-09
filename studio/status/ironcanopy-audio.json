@@ -1,0 +1,21 @@
+{
+  "project": "IronCanopy",
+  "lane": "Audio",
+  "agent": "CLD",
+  "at": "2026-12-07T10:36:00Z",
+  "summary": "AU36-AU38: card sounds, jump-in, grenade throw-back",
+  "jobs": [
+    {
+      "id": "ic-audio-au36",
+      "title": "AU36-AU38 sounds",
+      "status": "working",
+      "steps": [
+        {
+          "text": "Card sounds, jump-in, grenade throw-back",
+          "status": "active"
+        }
+      ]
+    }
+  ],
+  "done": []
+}
