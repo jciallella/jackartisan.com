@@ -2087,9 +2087,12 @@
     const STATUS_FOLDER_ID = '1Wf1s0TJpUP3cSizuqLf33W4zwBMlzjUa';
     const ASSETS_FOLDER_ID = '1s34H7eQzypkSvlnv8tPCgb2U6uUib6hI';
     const LIVE_SCOPES = 'https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.file';
+    // Public lane-status sheet ("Jack Artisan — Lane Status", published as CSV). Needs no sign-in to Drive.
+    const LANE_STATUS_CSV = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQU31pM0hbIqc-uf3vbUm-mAPonyqJ-ICnBB9e7Ayp6Lj5zq9DopDIyF-UrF5-hjhVWpOL8KPeLA7tX/pub?output=csv';
+    const SHEET_POLL_MS = 60000;
     const POLL_MS = 30000;
-    const live = { token: null, exp: 0, client: null, events: {}, lastPoll: 0, lastEventAt: null, timer: null, ok: false, folders: {} };
-    const EMBLEM = { 'IronCanopy': 'ironcanopy', 'Kezline': 'kezline', 'Undertow App': 'undertow', 'FogWright': 'fogwright', 'Handgrain': 'handgrain', 'Jack Artisan': 'brand' };
+    const live = { token: null, exp: 0, client: null, events: {}, lastPoll: 0, lastEventAt: null, timer: null, ok: false, folders: {}, sheetRows: [], sheetOk: false, sheetAt: 0, sheetLatest: null };
+    const EMBLEM = { 'Studio': 'brand', 'IronCanopy': 'ironcanopy', 'Kezline': 'kezline', 'Undertow App': 'undertow', 'FogWright': 'fogwright', 'Handgrain': 'handgrain', 'Jack Artisan': 'brand' };
 
     // ---- start empty: no sample jobs, no sample assets -------------------
     state.inProgressJobs = [];
@@ -2120,9 +2123,11 @@
       document.getElementById('live-text').textContent = text;
     }
     function refreshPill() {
-      if (!live.token) return setPill('bg-slate-400', 'Live data off. Click to connect');
-      if (!live.ok) return setPill('bg-red-500', 'Drive not reachable. Click to retry');
-      setPill('bg-emeraldBright pip-pulse', 'Live • last report ' + ago(live.lastEventAt) + ' • checked ' + ago(new Date(live.lastPoll).toISOString()));
+      const latest = [live.lastEventAt, live.sheetLatest].filter(Boolean).sort().pop();
+      const checked = Math.max(live.lastPoll || 0, live.sheetAt || 0);
+      const drive = live.token ? (live.ok ? '' : ' • Drive not reachable, click to retry') : ' • Drive off, click to add';
+      if (!live.sheetOk && !(live.token && live.ok)) return setPill(live.sheetAt ? 'bg-red-500' : 'bg-slate-400', (live.sheetAt ? 'Status sheet not reachable' : 'Loading live data') + drive);
+      setPill('bg-emeraldBright pip-pulse', 'Live • last update ' + ago(latest) + ' • checked ' + ago(new Date(checked).toISOString()) + drive);
     }
 
     // ---- Google Drive access ----------------------------------------------
@@ -2184,6 +2189,53 @@
       live.timer = setInterval(() => { if (live.token) poll(); else refreshPill(); }, POLL_MS);
     }
 
+    // ---- lane status sheet (public CSV, no sign-in) -------------------------
+    function parseCSV(t) {
+      const rows = []; let row = [], f = '', q = false;
+      for (let i = 0; i < t.length; i++) {
+        const c = t[i];
+        if (q) { if (c === '"' && t[i + 1] === '"') { f += '"'; i++; } else if (c === '"') q = false; else f += c; }
+        else if (c === '"') q = true;
+        else if (c === ',') { row.push(f); f = ''; }
+        else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
+        else f += c;
+      }
+      if (f || row.length) { row.push(f); rows.push(row); }
+      return rows.filter(r => r.some(x => x.trim()));
+    }
+    function sheetTime(v) {
+      const m = String(v || '').trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})[ T](\d{1,2}):(\d{2})/);
+      if (m) return new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]).toISOString();
+      const d = new Date(v); return isNaN(d) ? null : d.toISOString();
+    }
+    async function pollSheet() {
+      try {
+        const res = await fetch(LANE_STATUS_CSV + '&t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) throw new Error('sheet ' + res.status);
+        const [head, ...rows] = parseCSV(await res.text());
+        const ix = Object.fromEntries(head.map((h, i) => [h.trim().toLowerCase(), i]));
+        if (!('status' in ix) || !('lane' in ix)) throw new Error('sheet columns');
+        live.sheetRows = rows.map(r => {
+          const g = k => (r[ix[k]] || '').trim();
+          return { project: g('project') || 'Jack Artisan', lane: g('lane'), agent: g('agent'), status: g('status').toLowerCase(), working: g('working_on'), lastDone: g('last_done'), waiting: g('waiting_on_jack'), at: sheetTime(g('updated')) };
+        }).filter(r => r.lane);
+        live.sheetLatest = live.sheetRows.map(r => r.at).filter(Boolean).sort().pop() || null;
+        live.sheetOk = true;
+      } catch (e) { live.sheetOk = false; }
+      live.sheetAt = Date.now();
+      applyEvents();
+      refreshPill();
+    }
+    function sheetJob(r) {
+      const steps = [];
+      if (r.lastDone) steps.push({ text: r.lastDone, status: 'done' });
+      if (r.working) steps.push({ text: r.working, status: r.status === 'completed' ? 'done' : 'active' });
+      if (!steps.length) steps.push({ text: 'No task listed yet', status: 'pending' });
+      return { id: 'sheet-' + r.project + '-' + r.lane, title: r.lane + (r.agent && r.agent !== r.lane ? ' (' + r.agent + ')' : ''), project: r.project, lane: r.lane, at: r.at,
+               status: r.status === 'needs_checkin' ? 'needs_jack' : 'working', waiting: !!r.waiting, reason: r.waiting ? 'Needs you: ' + r.waiting : '', steps };
+    }
+    const needsYou = j => j.status === 'needs_jack' || j.status === 'blocked' || j.waiting || (j.steps || []).some(s => s.status === 'error');
+
     // ---- fold events into the board --------------------------------------
     function applyEvents() {
       const evs = Object.values(live.events).filter(e => !e._bad).sort((a, b) => new Date(a._at) - new Date(b._at));
@@ -2198,6 +2250,10 @@
         Object.entries(ev.crew || {}).forEach(([k, v]) => { crew[k] = { ...(crew[k] || {}), ...v }; });
       });
       live.lastEventAt = evs.length ? evs[evs.length - 1]._at : null;
+      const rows = live.sheetRows || [];
+      rows.filter(r => r.status !== 'completed').forEach(r => { const j = sheetJob(r); jobs[j.id] = j; });
+      rows.filter(r => r.status === 'completed').forEach(r => { done['sheet-' + r.project + '-' + r.lane] = { id: 'sheet-' + r.project + '-' + r.lane, title: r.lane + ': ' + (r.lastDone || r.working || 'done'), project: r.project, lane: r.lane, at: r.at }; });
+      rows.forEach(r => { const n = r.project + ' · ' + r.lane; lanes[n] = { name: n, lastAt: r.at, summary: r.working || r.lastDone || r.waiting || 'No task listed' }; });
       live.jobs = Object.values(jobs); live.done = Object.values(done).sort((a, b) => new Date(b.at) - new Date(a.at)); live.lanes = Object.values(lanes);
 
       state.inProgressJobs = live.jobs.filter(j => j.status !== 'needs_jack' && j.status !== 'blocked').map(toBoardJob);
@@ -2218,7 +2274,7 @@
       PIP_MESSAGES.length = 0;
       live.lanes.filter(l => l.lastAt).sort((a, b) => new Date(b.lastAt) - new Date(a.lastAt))
         .forEach(l => PIP_MESSAGES.push(`${l.name} • ${ago(l.lastAt)} • ${l.summary || 'reported in'}`));
-      if (!PIP_MESSAGES.length) PIP_MESSAGES.push(live.ok ? 'Connected. No lane has reported yet.' : 'Live data off.');
+      if (!PIP_MESSAGES.length) PIP_MESSAGES.push('No lane has reported yet.');
 
       renderLanesStrip();
       updateNavBadges();
@@ -2233,7 +2289,7 @@
     function toBoardJob(j) {
       const steps = (j.steps && j.steps.length) ? j.steps : [{ text: j.status === 'queued' ? 'Waiting for a lane to pick this up' : 'In progress', status: j.status === 'queued' ? 'pending' : 'active' }];
       return { id: j.id, title: (j.project ? j.project + ' — ' : '') + j.title, project: j.project || 'Jack Artisan', emblem: EMBLEM[j.project] || 'brand',
-               estRemainingMin: j.estMinutes || '?', steps: steps.map(s => ({ ...s })), lane: j.lane, at: j.at, status: j.status };
+               estRemainingMin: j.estMinutes || '?', steps: steps.map(s => ({ ...s })), lane: j.lane, at: j.at, status: j.status, reason: j.reason };
     }
 
     // ---- live views (read-only: lanes change status, not the board) -------
@@ -2260,7 +2316,7 @@
       </div>`;
     }
     function emptyMsg(t) { return `<div class="bg-white border border-sandstone rounded-2xl p-6 text-center text-sm text-warmSlate">${t}</div>`; }
-    const offMsg = () => live.token ? '' : ' Connect live data at the top to load it.';
+    const offMsg = () => (live.token || live.sheetOk) ? '' : ' Live data is still loading.';
 
     renderInProgress = function () {
       const el = document.getElementById('inProgressList');
@@ -2273,11 +2329,11 @@
     };
     renderCheckIn = function () {
       const el = document.getElementById('checkInList');
-      const items = (live.jobs || []).filter(j => j.status === 'needs_jack' || j.status === 'blocked' || (j.steps || []).some(s => s.status === 'error')).map(toBoardJob);
-      el.innerHTML = items.length ? items.map(j => jobCard({ ...j, reason: (live.jobs.find(x => x.id === j.id) || {}).reason }, 'alert')).join('') : emptyMsg('Nothing needs you right now.' + offMsg());
+      const items = (live.jobs || []).filter(needsYou).map(toBoardJob);
+      el.innerHTML = items.length ? items.map(j => jobCard(j, 'alert')).join('') : emptyMsg('Nothing needs you right now.' + offMsg());
     };
     getErrorCount = function () {
-      return (live.jobs || []).filter(j => j.status === 'needs_jack' || j.status === 'blocked' || (j.steps || []).some(s => s.status === 'error')).length;
+      return (live.jobs || []).filter(needsYou).length;
     };
     async function loadVault() {
       const top = await listFolder(ASSETS_FOLDER_ID, 'id,name,mimeType');
@@ -2296,7 +2352,7 @@
     }
     renderVault = function () {
       const el = document.getElementById('vaultGrid');
-      if (!state.vaultAssets.length) { el.innerHTML = `<div class="md:col-span-3">${emptyMsg('No files in Studio Assets yet. Drop icons into 01_Brand_&_Game_Icons in Google Drive.' + offMsg())}</div>`; return; }
+      if (!state.vaultAssets.length) { el.innerHTML = `<div class="md:col-span-3">${emptyMsg('No files in Studio Assets yet. Drop icons into 01_Brand_&_Game_Icons in Google Drive.' + (live.token ? '' : ' Click the live pill at the top to connect Drive.'))}</div>`; return; }
       el.innerHTML = state.vaultAssets.map(a => `<a href="${escapeHtml(a.link || '#')}" target="_blank" rel="noopener" class="bg-white border border-sandstone rounded-2xl p-4 flex items-start gap-3 hover:border-warmSlate">
         <div class="w-11 h-11 rounded-xl bg-linen border border-sandstone flex items-center justify-center shrink-0">${getProjectEmblemSvg(a.emblem, 'w-7 h-7')}</div>
         <div class="min-w-0"><h3 class="font-mono font-bold text-xs sm:text-sm text-espresso break-all">${escapeHtml(a.name)}</h3><p class="text-xs text-warmSlate mt-0.5">${escapeHtml(a.project)} • ${escapeHtml(a.sourceTool)}</p></div></a>`).join('');
@@ -2306,7 +2362,7 @@
     function renderLanesStrip() {
       let el = document.getElementById('lanesStrip');
       if (!el) {
-        el = document.createElement('div'); el.id = 'lanesStrip'; el.className = 'grid grid-cols-1 sm:grid-cols-3 gap-3';
+        el = document.createElement('div'); el.id = 'lanesStrip'; el.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3';
         document.getElementById('inProgressList').before(el);
       }
       const ls = (live.lanes || []);
@@ -2314,7 +2370,7 @@
         const fresh = l.lastAt && (Date.now() - new Date(l.lastAt)) < 30 * 60000;
         return `<div class="bg-white border border-sandstone rounded-2xl p-3.5">
           <div class="flex items-center justify-between gap-2"><span class="font-bold text-sm text-espresso">${escapeHtml(l.name)}</span>
-          <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold ${fresh ? 'text-emeraldDeep' : 'text-warmSlate'}"><span class="w-2 h-2 rounded-full ${fresh ? 'bg-emeraldBright pip-pulse' : 'bg-slate-300'}"></span>${l.lastAt ? ago(l.lastAt) : 'no reports yet'}</span></div>
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold ${fresh ? 'text-emeraldDeep' : 'text-warmSlate'}"><span class="w-2 h-2 rounded-full ${fresh ? 'bg-emeraldBright pip-pulse' : 'bg-slate-300'}"></span>${l.lastAt ? ago(l.lastAt) + ((Date.now() - new Date(l.lastAt)) > 864e5 ? ' • stale' : '') : 'no reports yet'}</span></div>
           <p class="text-xs text-warmSlate mt-1 leading-snug">${escapeHtml(l.summary || l.owns || '')}</p></div>`;
       }).join('');
     }
@@ -2354,6 +2410,8 @@
       const saved = JSON.parse(sessionStorage.getItem('studio_live') || 'null');
       if (saved && saved.e > Date.now()) { live.token = saved.t; live.exp = saved.e; startPolling(); }
     } catch (e) {}
+    pollSheet();
+    setInterval(pollSheet, SHEET_POLL_MS);
     refreshPill();
     setInterval(refreshPill, 15000);
     updateNavBadges();
