@@ -2,4 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /logo-concepts/
 Disallow: /studio/
+Disallow: /IC/lab/
+Disallow: /ic/lab/
 Sitemap: https://jackartisan.com/sitemap.xml
