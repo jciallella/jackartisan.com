@@ -213,7 +213,7 @@
         <div class="flex items-center gap-3 text-xs">
           <div id="studioPulsePill" class="px-3 py-1 rounded-full bg-emeraldSoft/80 text-emeraldDeep font-semibold flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full bg-emeraldBright pip-pulse"></span>
-            <span id="studioPulseText">2 Active Runs • Next ~6m</span>
+            <span id="studioPulseText">Loading</span>
           </div>
           <button type="button" onclick="switchTab('pipeline')" class="font-semibold text-oceanTeal hover:underline cursor-pointer">
             Pipeline Map →
@@ -970,7 +970,7 @@
     const state = {
       activeTab: 'assign',
       projectFilter: 'ALL',
-      selectedQueue: ['card-sanitize-3d', 'card-undertow-bot'],
+      selectedQueue: [],
       draggedQueueId: null,
       cards: JSON.parse(JSON.stringify(DEFAULT_CARDS)),
       attachedImage: null,
@@ -1966,7 +1966,7 @@
                 <span class="font-bold text-sm text-espresso">${escapeHtml(m.name)}</span>
                 <span class="text-xs text-warmSlate">• ${escapeHtml(m.role)}</span>
               </div>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${badgeColor}">${escapeHtml(m.status)}</span>
+              ${m.status ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${badgeColor}">${escapeHtml(m.status)}</span>` : ''}
             </div>
             <p class="text-xs text-warmSlate leading-snug">${escapeHtml(m.lane)}</p>
             <div class="font-mono text-[10px] text-espresso/80 pt-1 border-t border-sandstone/50">${escapeHtml(m.room)} • ${escapeHtml(m.poweredBy)}</div>
@@ -2109,8 +2109,15 @@
       n.step = String(i + 1).padStart(2, '0');
       Object.assign(n, { connectionState: 'disconnected', statusLabel: 'No data yet', latency: '', usageLabel: 'Waiting for a lane report', workloadPct: 0, barColor: 'bg-sandstone', note: 'No lane has reported on this service yet.' });
     });
+    STUDIO_CREW.forEach(m => { m.status = ''; });   // crew status only shows when a lane reports it
+    const _updateNavBadges = updateNavBadges;
+    updateNavBadges = function () {
+      _updateNavBadges();
+      const need = getErrorCount();
+      document.getElementById('studioPulseText').textContent = `${state.inProgressJobs.length} in progress • ${need} need${need === 1 ? 's' : ''} you`;
+    };
     PIP_MESSAGES.length = 0;
-    PIP_MESSAGES.push('Live data off. Click "Live data off" at the top to connect Drive.');
+    PIP_MESSAGES.push('Loading live data.');
 
     function ago(iso) {
       if (!iso) return 'never';
