@@ -166,6 +166,17 @@ a{color:inherit}
 .pk:hover img{transform:translateY(-12px) rotate(-2deg) scale(1.04)}
 .pk img.swap{opacity:0}
 @keyframes bob{50%{translate:0 -8px}}
+.pbg{position:absolute;inset:0;z-index:-2;pointer-events:none}
+.pbg i{position:absolute;inset:-4%;background-size:cover;background-position:center 35%;opacity:0;filter:blur(2px) saturate(.9);transition:opacity 1.6s ease;transform:scale(1.04)}
+.pbg i.on{opacity:.24;animation:kb 12s ease-out forwards}
+.pbg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,17,25,.35),rgba(10,13,19,.75) 60%,#07090e)}
+@keyframes kb{from{transform:scale(1.04) translateX(0)}to{transform:scale(1.14) translateX(-2%)}}
+.prow .pk{transition:opacity .6s,filter .6s}
+.prow.auto .pk:not(.on){opacity:.55;filter:saturate(.6)}
+.prow.auto .pk.on img{transform:translateY(-14px) scale(1.06)}
+.prow.auto .pk.on::before{opacity:1}
+@media (prefers-reduced-motion:reduce){.pbg i.on{animation:none}}
+
 .pk h3{margin:0;font-size:22px}
 .pk span{font:700 12px RajdhaniIC,Rajdhani,sans-serif;letter-spacing:.14em;color:var(--c)}
 .pfacts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;justify-content:center}
@@ -184,7 +195,7 @@ a{color:inherit}
         <button data-n="7" aria-pressed="false"><b>EPIC</b>7 cards</button>
       </div>
     </div>
-    <div class="prow">
+    <div class="prow auto"><div class="pbg" aria-hidden="true"><i data-f="foundry" style="background-image:url(assets/img/keyart_ironwake.webp)"></i><i data-f="aurelian" style="background-image:url(assets/img/keyart_aurelian.webp)"></i><i data-f="choir" style="background-image:url(assets/img/keyart_choir.webp)"></i><i data-f="any" style="background-image:url(assets/img/calyx_ochre.webp)"></i></div>
       <div class="pk" style="--c:var(--amber)"><img data-f="foundry" src="assets/img/packs/pack_foundry_5.webp" alt="Ironwake Foundry card pack"><span>IRONWAKE</span><h3>Foundry pack</h3></div>
       <div class="pk" style="--c:var(--gold)"><img data-f="aurelian" src="assets/img/packs/pack_aurelian_5.webp" alt="Aurelian card pack"><span>AURELIAN</span><h3>Aurelian pack</h3></div>
       <div class="pk" style="--c:var(--choir)"><img data-f="choir" src="assets/img/packs/pack_choir_5.webp" alt="Choir card pack"><span>CHOIR</span><h3>Choir pack</h3></div>
@@ -198,6 +209,11 @@ a{color:inherit}
   </div>
 </section>
 <script>
+(()=>{const row=document.querySelector('#packs .prow');if(!row)return;const pks=[...row.querySelectorAll('.pk')],bgs=[...row.querySelectorAll('.pbg i')];let k=0,t,hold=false;
+const show=i=>{k=i;pks.forEach((p,j)=>p.classList.toggle('on',j===i));const f=pks[i].querySelector('img').dataset.f;bgs.forEach(b=>{const on=b.dataset.f===f;if(on&&!b.classList.contains('on')){b.classList.remove('on');void b.offsetWidth}b.classList.toggle('on',on)})};
+const tick=()=>{if(!hold)show((k+1)%pks.length)};show(0);
+const red=matchMedia('(prefers-reduced-motion:reduce)').matches;if(!red)t=setInterval(tick,5000);
+pks.forEach((p,i)=>{p.addEventListener('mouseenter',()=>{hold=true;show(i)});p.addEventListener('mouseleave',()=>{hold=false})});})();
 (()=>{const bs=document.querySelectorAll('#packs .tiers button');bs.forEach(b=>b.addEventListener('click',()=>{bs.forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));const n=b.dataset.n;document.querySelectorAll('#packs .pk img').forEach(im=>{im.classList.add('swap');setTimeout(()=>{im.src='assets/img/packs/pack_'+im.dataset.f+'_'+n+'.webp';im.onload=()=>im.classList.remove('swap')},180)})}));
 ['3','7'].forEach(n=>['foundry','aurelian','choir','any'].forEach(f=>{const i=new Image();i.loading='lazy';setTimeout(()=>{i.src='assets/img/packs/pack_'+f+'_'+n+'.webp'},2500)}))})();
 </script>
