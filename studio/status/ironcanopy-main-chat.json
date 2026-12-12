@@ -1,0 +1,240 @@
+{
+  "project": "IronCanopy",
+  "lane": "Main chat",
+  "agent": "CLD",
+  "at": "2026-12-12T10:55:00Z",
+  "summary": "Iron Canopy work in the main Claude chat (lane work done there, tracked by lane)",
+  "jobs": [
+    {
+      "id": "mc-renders",
+      "title": "Redo the renders and clean up the review deck",
+      "lane": "Asset builder",
+      "status": "working",
+      "steps": [
+        {
+          "text": "Clear old items from the review deck",
+          "status": "active"
+        },
+        {
+          "text": "Redo the renders at full resolution",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "mc-warden",
+      "title": "Warden, Steward program and reputation design",
+      "lane": "Admin",
+      "status": "needs_jack",
+      "steps": [
+        {
+          "text": "Design the Warden, Steward program and reputation",
+          "status": "active"
+        }
+      ],
+      "reason": "Needs you: waiting on you in the Warden design task"
+    },
+    {
+      "id": "mc-lane-catchup",
+      "title": "Catch up the lanes and do their open work",
+      "lane": "All lanes",
+      "status": "needs_jack",
+      "steps": [
+        {
+          "text": "Read every lane note",
+          "status": "active"
+        }
+      ],
+      "reason": "Needs you: waiting on you in the lane catch-up task"
+    },
+    {
+      "id": "mc-studio",
+      "title": "Studio board fix",
+      "lane": "Website",
+      "status": "working",
+      "steps": [
+        {
+          "text": "Find why the board read old data",
+          "status": "done"
+        },
+        {
+          "text": "Overall tab with the progress areas",
+          "status": "done"
+        },
+        {
+          "text": "Put it live on jackartisan.com",
+          "status": "done"
+        },
+        {
+          "text": "Lanes post fresh reports",
+          "status": "pending"
+        }
+      ]
+    }
+  ],
+  "done": [
+    {
+      "id": "mc-screens",
+      "title": "Rough screen mock-ups",
+      "lane": "UI",
+      "at": "2026-12-12T10:48:00Z"
+    },
+    {
+      "id": "mc-cards",
+      "title": "Card balance pass",
+      "lane": "Buildout",
+      "at": "2026-12-12T04:36:00Z"
+    },
+    {
+      "id": "mc-steam",
+      "title": "Steam page and trailer plan",
+      "lane": "Website",
+      "at": "2026-12-11T11:41:00Z"
+    }
+  ],
+  "remove": [],
+  "progress": {
+    "asOf": "2026-12-10",
+    "overall": 47,
+    "source": "From the Iron Canopy Asset Lab progress page (2026-12-10).",
+    "summary": "Playable as a solo-with-bots editor build. The match loop, menus, cards, audio and 5 maps are far along. Vehicles, online play, a packaged build and the Warden are barely started. The biggest blocker is the move off the editor-only Python script.",
+    "areas": [
+      {
+        "id": "match",
+        "name": "Match loop and bots",
+        "pct": 72,
+        "w": 3,
+        "todo": [
+          "Suit pick in the drop ship (15 s) and suit stations",
+          "Siege, War Table, gates and Transit",
+          "Bot difficulty and defend/attack in Siege"
+        ],
+        "running": []
+      },
+      {
+        "id": "weapons",
+        "name": "Weapons and gun feel",
+        "pct": 55,
+        "w": 2,
+        "todo": [
+          "Per-gun damage and specials",
+          "Bots' shots and grenade FX",
+          "4K gun textures"
+        ],
+        "running": []
+      },
+      {
+        "id": "maps",
+        "name": "Maps",
+        "pct": 58,
+        "w": 2,
+        "todo": [
+          "Flora, small props, movable props, decals",
+          "Skies and flying dropships",
+          "Fix spawn timing (JN, Hollow, ZR, Ochre C)"
+        ],
+        "running": []
+      },
+      {
+        "id": "ui",
+        "name": "Menus, HUD and screens",
+        "pct": 68,
+        "w": 3,
+        "todo": [
+          "Kit 5 rebuild of old screens (match end v2, Hab on kit 5)",
+          "Social, Cards screen, commend row",
+          "Many screens still 'super rough' (Jack)"
+        ],
+        "running": []
+      },
+      {
+        "id": "audio",
+        "name": "Audio",
+        "pct": 80,
+        "w": 1.5,
+        "todo": [
+          "Layered shots for rifles and shotguns",
+          "More Flow Music tracks approved and downloaded",
+          "Gate, tutorial and vehicle sounds"
+        ],
+        "running": []
+      },
+      {
+        "id": "chars",
+        "name": "Characters and power suits",
+        "pct": 40,
+        "w": 1.5,
+        "todo": [
+          "Aurelian finger rig for first-person arms",
+          "Suit stats and flow",
+          "Hab skin models in game"
+        ],
+        "running": []
+      },
+      {
+        "id": "cards",
+        "name": "Cards, shop and economy",
+        "pct": 55,
+        "w": 1.5,
+        "todo": [
+          "Card balance pass (card lab)",
+          "Most cards still 'SOON' in matches",
+          "Real-money Shards and Steam purchases (not before Jack's yes)"
+        ],
+        "running": []
+      },
+      {
+        "id": "veh",
+        "name": "Vehicles",
+        "pct": 12,
+        "w": 1,
+        "todo": [
+          "Driving and flying in Unreal",
+          "Seats, damage, weapons",
+          "Remaining models and Jack's 12 calls"
+        ],
+        "running": []
+      },
+      {
+        "id": "warden",
+        "name": "Warden and admin tools",
+        "pct": 12,
+        "w": 1,
+        "todo": [
+          "Warden ship and powers in game",
+          "Steward program",
+          "Reputation system"
+        ],
+        "running": [
+          "Warden, Steward and reputation design"
+        ]
+      },
+      {
+        "id": "online",
+        "name": "Online play, C++ port and build",
+        "pct": 4,
+        "w": 3,
+        "todo": [
+          "Split ic_buy.py (10k lines) and ic_menus2.py",
+          "Port to Blueprints/C++",
+          "Replication and Steam networking"
+        ],
+        "running": []
+      },
+      {
+        "id": "site",
+        "name": "Website, store page, marketing",
+        "pct": 25,
+        "w": 1,
+        "todo": [
+          "Steam store page and trailer",
+          "Screenshots and clips",
+          "Studio board feed (waiting on Jack)"
+        ],
+        "running": [
+          "Studio board fix"
+        ]
+      }
+    ]
+  }
+}

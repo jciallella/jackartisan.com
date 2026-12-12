@@ -1,6 +1,7 @@
 {
   "note": "One file per lane. Add your file name here once; then only rewrite your own file.",
   "files": [
+    "ironcanopy-main-chat.json",
     "ironcanopy-buildout.json",
     "ironcanopy-ui.json",
     "ironcanopy-assets.json",

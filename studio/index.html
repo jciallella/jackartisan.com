@@ -158,7 +158,12 @@
 
     <!-- Permanent Site Navigation Tabs -->
     <nav class="max-w-7xl mx-auto px-4 sm:px-6 pb-2.5 flex items-center gap-1.5 overflow-x-auto" aria-label="Studio sections">
-      <button id="tab-assign" type="button" onclick="switchTab('assign')" class="nav-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-espresso text-white whitespace-nowrap transition cursor-pointer">
+      <button id="tab-overall" type="button" onclick="switchTab('overall')" class="nav-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-espresso text-white whitespace-nowrap flex items-center gap-1.5 transition cursor-pointer">
+        <span>Overall</span>
+        <span id="badge-overall" class="px-1.5 py-0.2 rounded-full text-[11px] font-bold bg-emeraldSoft text-emeraldDeep">–</span>
+      </button>
+
+      <button id="tab-assign" type="button" onclick="switchTab('assign')" class="nav-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-warmSlate hover:text-espresso hover:bg-linen whitespace-nowrap transition cursor-pointer">
         Assign Work
       </button>
 
@@ -202,7 +207,7 @@
     <!-- ===================================================================== -->
     <!-- VIEW 1: ASSIGN WORK                                                   -->
     <!-- ===================================================================== -->
-    <section id="view-assign" class="space-y-5">
+    <section id="view-assign" class="hidden space-y-5">
       <!-- Project Focus Filter Strip -->
       <div class="bg-white border border-sandstone rounded-2xl p-3.5 sm:px-4 flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
@@ -327,6 +332,29 @@
     <!-- ===================================================================== -->
     <!-- VIEW 2: IN PROGRESS (STEP CHECKLISTS + STRIKETHROUGH + ✓ / ✕)       -->
     <!-- ===================================================================== -->
+    <section id="view-overall" class="space-y-4">
+      <div class="bg-white border border-sandstone rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="min-w-0">
+          <h2 class="font-serif font-bold text-lg text-espresso">Iron Canopy overall</h2>
+          <p id="overallBasis" class="text-xs text-warmSlate">Loading progress.</p>
+        </div>
+        <div class="text-right">
+          <div id="overallPct" class="font-serif font-bold text-4xl text-espresso">–</div>
+          <div id="overallAsOf" class="text-[11px] text-warmSlate"></div>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-linen overflow-hidden"><div id="overallBar" class="h-full bg-emeraldBright rounded-full" style="width:0%"></div></div>
+        <p id="overallSummary" class="w-full text-sm text-espresso"></p>
+      </div>
+      <div>
+        <h3 class="font-serif font-bold text-base text-espresso mb-2">Running now</h3>
+        <div id="overallRunning" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+      <div>
+        <h3 class="font-serif font-bold text-base text-espresso mb-2">Areas, lowest first</h3>
+        <div id="overallAreas" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
     <section id="view-progress" class="hidden space-y-4">
       <div class="bg-white border border-sandstone rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -968,7 +996,7 @@
     // 4. APPLICATION STATE
     // =========================================================================
     const state = {
-      activeTab: 'assign',
+      activeTab: 'overall',
       projectFilter: 'ALL',
       selectedQueue: [],
       draggedQueueId: null,
@@ -1158,7 +1186,7 @@
       playClickSound('tap');
       state.activeTab = tabName;
 
-      const views = ['assign', 'progress', 'completed', 'checkin', 'vault', 'pipeline'];
+      const views = ['overall', 'assign', 'progress', 'completed', 'checkin', 'vault', 'pipeline'];
       views.forEach(v => {
         const el = document.getElementById(`view-${v}`);
         if (el) el.classList.toggle('hidden', v !== tabName);
@@ -1175,6 +1203,7 @@
 
       updateNavBadges();
 
+      if (tabName === 'overall') renderOverall();
       if (tabName === 'assign') renderAssignView();
       if (tabName === 'progress') renderInProgress();
       if (tabName === 'completed') renderCompleted();
@@ -2085,7 +2114,7 @@
     // data: if no lane has reported something, the board says "No data yet".
     // =========================================================================
     const STATUS_FOLDER_ID = '1Wf1s0TJpUP3cSizuqLf33W4zwBMlzjUa';
-    const ASSETS_FOLDER_ID = '1s34H7eQzypkSvlnv8tPCgb2U6uUib6hI';
+    const ASSETS_FOLDER_ID = '1G6-NvryNC2fNnGQ7ZXNo53YfsgPIMA6_';   // the Studio Assets folder with the Lane Status sheet and uploads (an empty duplicate, 1s34H7..., was read before)
     const LIVE_SCOPES = 'https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.file';
     // Public lane-status sheet ("Jack Artisan — Lane Status", published as CSV). Needs no sign-in to Drive.
     const LANE_STATUS_CSV = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQU31pM0hbIqc-uf3vbUm-mAPonyqJ-ICnBB9e7Ayp6Lj5zq9DopDIyF-UrF5-hjhVWpOL8KPeLA7tX/pub?output=csv';
@@ -2095,7 +2124,8 @@
     const FILES_POLL_MS = 60000;
     const IDLE_MS = 10 * 60000;   // stop checking after 10 minutes with no activity
     const POLL_MS = 30000;
-    const live = { token: null, exp: 0, client: null, events: {}, lastPoll: 0, lastEventAt: null, timer: null, ok: false, folders: {}, sheetRows: [], sheetOk: false, sheetAt: 0, sheetLatest: null, fileEvents: [], filesOk: false, filesAt: 0, driveAt: 0, lastActive: Date.now() };
+    const PROGRESS_FILE = 'progress.json';
+    const live = { progress: null, token: null, exp: 0, client: null, events: {}, lastPoll: 0, lastEventAt: null, timer: null, ok: false, folders: {}, sheetRows: [], sheetOk: false, sheetAt: 0, sheetLatest: null, fileEvents: [], filesOk: false, filesAt: 0, driveAt: 0, lastActive: Date.now() };
     const EMBLEM = { 'Studio': 'brand', 'IronCanopy': 'ironcanopy', 'Kezline': 'kezline', 'Undertow App': 'undertow', 'FogWright': 'fogwright', 'Handgrain': 'handgrain', 'Jack Artisan': 'brand' };
 
     // ---- start empty: no sample jobs, no sample assets -------------------
@@ -2217,6 +2247,7 @@
             return ev;
           } catch (e) { return null; }
         }));
+        try { const pr = await (await fetch(STATUS_DIR + PROGRESS_FILE + '?t=' + t, { cache: 'no-store' })).json(); live.siteProgress = pr; } catch (e) {}
         live.fileEvents = out.filter(Boolean);
         live.filesOk = true;
       } catch (e) { live.filesOk = false; }
@@ -2303,6 +2334,8 @@
         Object.entries(ev.crew || {}).forEach(([k, v]) => { crew[k] = { ...(crew[k] || {}), ...v }; });
       });
       live.lastEventAt = evs.length ? evs[evs.length - 1]._at : null;
+      live.progress = [live.siteProgress].concat(evs.map(e => e.progress)).filter(p => p && p.areas)
+        .sort((a, b) => String(a.asOf || '').localeCompare(String(b.asOf || ''))).pop() || null;
       const covered = {}; (live.fileEvents || []).forEach(ev => { covered[ev._key] = ev._at; });
       const rows = (live.sheetRows || []).filter(r => { const c = covered[(r.project + ' · ' + r.lane).toLowerCase()]; return !c || (r.at && new Date(r.at) > new Date(c)); });
       rows.filter(r => r.status !== 'completed').forEach(r => { const j = sheetJob(r); jobs[j.id] = j; });
@@ -2333,6 +2366,7 @@
       renderLanesStrip();
       updateNavBadges();
       const tab = state.activeTab;
+      if (tab === 'overall') renderOverall();
       if (tab === 'progress') renderInProgress();
       if (tab === 'completed') renderCompleted();
       if (tab === 'checkin') renderCheckIn();
@@ -2411,6 +2445,44 @@
         <div class="w-11 h-11 rounded-xl bg-linen border border-sandstone flex items-center justify-center shrink-0">${getProjectEmblemSvg(a.emblem, 'w-7 h-7')}</div>
         <div class="min-w-0"><h3 class="font-mono font-bold text-xs sm:text-sm text-espresso break-all">${escapeHtml(a.name)}</h3><p class="text-xs text-warmSlate mt-0.5">${escapeHtml(a.project)} • ${escapeHtml(a.sourceTool)}</p></div></a>`).join('');
     };
+
+    // ---- Overall: progress areas + everything running now -----------------
+    function renderOverall() {
+      const p = live.progress;
+      const badge = document.getElementById('badge-overall');
+      if (!p) {
+        badge.textContent = '–';
+        document.getElementById('overallBasis').textContent = 'No progress estimate yet. It comes from status/progress.json or a lane report with a "progress" block.';
+      } else {
+        const pct = Math.round(p.overall);
+        badge.textContent = pct + '%';
+        document.getElementById('overallPct').textContent = pct + '%';
+        document.getElementById('overallBar').style.width = pct + '%';
+        document.getElementById('overallAsOf').textContent = 'as of ' + (p.asOf || '?');
+        document.getElementById('overallBasis').textContent = p.source || 'From the Asset Lab progress page.';
+        document.getElementById('overallSummary').textContent = p.summary || '';
+        const tone = v => v >= 65 ? 'bg-emeraldBright' : v >= 35 ? 'bg-amber-500' : 'bg-red-500';
+        document.getElementById('overallAreas').innerHTML = p.areas.slice().sort((a, b) => a.pct - b.pct).map(a => `
+          <div class="bg-white border border-sandstone rounded-2xl p-3.5 space-y-2">
+            <div class="flex items-center justify-between gap-2"><span class="font-bold text-sm text-espresso">${escapeHtml(a.name)}</span><span class="font-bold text-sm text-espresso">${a.pct}%</span></div>
+            <div class="w-full h-2 rounded-full bg-linen overflow-hidden"><div class="h-full ${tone(a.pct)} rounded-full" style="width:${a.pct}%"></div></div>
+            ${(a.todo || []).length ? `<ul class="text-xs text-warmSlate space-y-0.5">${a.todo.slice(0, 3).map(t => `<li>• ${escapeHtml(t)}</li>`).join('')}</ul>` : ''}
+            ${(a.running || []).length ? `<div class="text-[11px] font-semibold text-emeraldDeep">Running now: ${escapeHtml(a.running.join(', '))}</div>` : ''}
+          </div>`).join('');
+      }
+      const run = (live.jobs || []).filter(j => j.status !== 'done').map(toBoardJob)
+        .sort((a, b) => (needsYou(b) - needsYou(a)) || (new Date(b.at) - new Date(a.at)));
+      document.getElementById('overallRunning').innerHTML = run.length ? run.map(j => {
+        const stale = j.at && (Date.now() - new Date(j.at)) > 864e5;
+        const label = needsYou(j) ? 'Needs you' : ({ working: 'Working', queued: 'Queued', blocked: 'Blocked' })[j.status] || j.status || '';
+        const cur = (j.steps.find(s => s.status === 'active' || s.status === 'error') || j.steps[j.steps.length - 1] || {}).text || '';
+        return `<div class="bg-white border ${needsYou(j) ? 'border-red-200 bg-red-50/60' : 'border-sandstone'} rounded-2xl p-3.5">
+          <div class="flex items-center justify-between gap-2"><span class="font-bold text-sm text-espresso">${escapeHtml(j.title)}</span>
+          <span class="px-2 py-0.5 rounded-lg bg-linen border border-sandstone text-[11px] font-semibold text-espresso whitespace-nowrap">${escapeHtml(label)}</span></div>
+          <p class="text-xs text-warmSlate mt-1">${escapeHtml(j.reason || cur)}</p>
+          <p class="text-[11px] mt-1 ${stale ? 'text-amber-700 font-semibold' : 'text-warmSlate'}">${escapeHtml(j.lane || '')} lane • updated ${ago(j.at)}${stale ? ' • old report' : ''}</p></div>`;
+      }).join('') : `<div class="md:col-span-2">${emptyMsg('Nothing running right now.' + offMsg())}</div>`;
+    }
 
     // lanes strip at the top of In Progress
     function renderLanesStrip() {
