@@ -115,7 +115,7 @@ body{background:#07090d;color:#e9f6f3}
   <button class="x" id="iX" aria-label="Close">✕</button>
   <h3>Ochre Outpost</h3>
   <p style="font-size:13px;margin:4px 0;color:#cfe3df">Three lanes, one outpost pad, a fight over three uplinks. Dust2's lanes, Overwatch's safe spawns, and an 8-minute turn from gold day to teal crystal night.</p>
-  <img src="img/topdown.jpg" alt="Top-down engine shot of Ochre Outpost">
+  <img src="img/topdown2.jpg" alt="Top-down engine shot of Ochre Outpost, north up">
   <div class="facts" id="facts"></div>
   <div class="chips" id="chips"></div>
  </div>
@@ -137,7 +137,7 @@ const $=i=>document.getElementById(i), esc=s=>String(s??'').replace(/[&<>"']/g,c
 const LAYERS=[
  ['objective','Uplinks','#ffffff',1],['spawn','Spawns','#7fb2ff',1],['spawn_plan','Spawns (proposed)','#6dff9c',1],['pickup','Pickups and power-ups','#ffd24a',1],['vehicle','Vehicle pads','#ff7a59',1],
  ['building','Buildings','#b8a58e',1],['cover','Cover and walls','#8d7c69',1],['prop','Props','#7a6a58',0],['nature','Rocks, crystals, plants','#4fd1b5',0],
- ['new_prop','New props (planned)','#e8a2ff',0],['light_plan','Lights (plan)','#ffb85a',0],['light_now','Lights (in level now)','#9ff0e6',0],['zone','Zones (theme)','#d6a05a',0],['new_plan','New props (proposed)','#6dff9c',0],['vignette','Dressing clusters','#ffffff',0]];
+ ['new_prop','New props (planned)','#e8a2ff',0],['light_plan','Lights (plan)','#ffb85a',0],['light_now','Lights (in level now)','#9ff0e6',0],['zone','Zones (theme)','#d6a05a',0],['new_plan','New props (proposed)','#6dff9c',0],['vignette','Dressing clusters','#ffffff',0],['road','Roads and paths (proposed)','#f0c878',0],['wall_plan','Walls and gates (proposed)','#ffffff',0],['edge_plan','Map edge and corners (proposed)','#a8673a',0],['fix','Fixes and checks','#ff5f5f',0],['sight_now','Long views: now','#ff4040',0],['sight_plan','Long views: with the plan','#ff4040',0]];
 const PICK={gun:'Gun pad',cell:'Charge cell',crate:'Supply crate',med:'Med station',jump:'Jump pad',suit:'Suit bay',grenade:'Grenade',gear:'Gear'};
 const PARTS=[
  ['bases','Bases and spawns','South relay atrium, north rail depot, east flank group',[-108,-93,216,186],'spawn'],
@@ -148,6 +148,7 @@ const PARTS=[
  ['vehicles','Vehicles','Runner pads per gate and one neutral pad',[-108,-93,216,186],'vehicle'],
  ['lights','Light and sky','8-minute turn, double eclipse, crystal flare',[-108,-93,216,186],'light_plan'],
  ['theme','Theme and zones','Five zones, one story: Dig, Station, Bloom and two camps',[-108,-93,216,186],'zone'],
+ ['build','Build-out: roads, walls, edges','Roads and paths, lane walls, gates, corner mesas, fixes',[-108,-93,216,186],'road'],
  ['dressing','Dressing and new props','193 planned spots, 13 ready to place',[-108,-93,216,186],'new_prop']];
 let NIGHT=false,D=null,db=null,notes={},parts={},sel=null,tool='sel',vb=[-108,-93,216,186],pending=null,on={};
 try{on=JSON.parse(localStorage.getItem('ochreLayers2')||'{}')}catch(e){}
@@ -166,7 +167,9 @@ function icon(layer,kind,col,s=14){
  prop:`<rect x="4" y="4" width="6" height="6" fill="${c}"/>`,nature:`<path d="M7 1l4 5-4 7-4-7z" fill="${c}"/>`,
  new_prop:`<rect x="2" y="2" width="10" height="10" fill="none" stroke="${c}" stroke-width="2" stroke-dasharray="2 1.5"/>`,
  light_plan:`<circle cx="7" cy="7" r="5" fill="${c}"/><circle cx="7" cy="7" r="6.5" fill="none" stroke="${c}" stroke-opacity=".5"/>`,
- light_now:`<circle cx="7" cy="7" r="4" fill="${c}" stroke="#000"/>`}[layer];
+ light_now:`<circle cx="7" cy="7" r="4" fill="${c}" stroke="#000"/>`,
+ road:`<path d="M1 12C5 12 4 2 13 2" fill="none" stroke="${c}" stroke-width="3.5" stroke-linecap="round"/>`,wall_plan:`<path d="M1 7H13" stroke="${c}" stroke-width="3"/>`,edge_plan:`<path d="M1 13V5l5-4 7 3v9z" fill="${c}"/>`,
+ fix:`<circle cx="7" cy="7" r="6" fill="${c}" stroke="#000"/><path d="M7 3v5M7 10v1.4" stroke="#000" stroke-width="1.8"/>`,sight_now:`<rect x="1" y="1" width="12" height="12" fill="${c}" fill-opacity=".6"/>`,sight_plan:`<rect x="1" y="1" width="12" height="12" fill="${c}" fill-opacity=".3"/>`}[layer];
  const k={gun:`<circle cx="7" cy="7" r="5" fill="none" stroke="${c}" stroke-width="2"/><path d="M7 0v4M7 10v4M0 7h4M10 7h4" stroke="${c}" stroke-width="2"/>`,
  cell:`<path d="M8 1L3 8h4l-1 5 5-7H7z" fill="${c}" stroke="#000" stroke-width=".8"/>`,crate:`<rect x="2" y="3" width="10" height="9" fill="${c}" stroke="#000"/><path d="M2 6h10" stroke="#000"/>`,
  med:`<path d="M5 1h4v4h4v4H9v4H5V9H1V5h4z" fill="#ff5f5f" stroke="#000" stroke-width=".8"/>`,jump:`<path d="M2 9l5-5 5 5M2 13l5-5 5 5" fill="none" stroke="${c}" stroke-width="2"/>`,
@@ -180,21 +183,27 @@ function draw(){
  svg.innerHTML='';
  const night=NIGHT;
  el('rect',{x:-108,y:-93,width:216,height:186,fill:night?'#0d1022':'#2b1f14'},svg);
- const im=el('image',{href:'img/topdown.jpg',x:-102.4,y:-102.4,width:204.8,height:204.8,opacity:$('bgO').value/100*(night?.45:1),preserveAspectRatio:'none'},svg);
+ const im=el('image',{href:'img/topdown2.jpg',x:-83.175,y:-100,width:166.35,height:200,opacity:$('bgO').value/100*(night?.45:1),preserveAspectRatio:'none'},svg);
  im.style.pointerEvents='none';
  if(on.zone){const zi=el('image',{href:'img/zones.png',x:-108,y:-93,width:216,height:186,opacity:night?.2:.3,preserveAspectRatio:'none'},svg);zi.style.pointerEvents='none'}
+ for(const sk of ['sight_now','sight_plan'])if(on[sk]){const si=el('image',{href:'img/'+sk+'.png',x:-108,y:-93,width:216,height:186,opacity:.85,preserveAspectRatio:'none'},svg);si.style.pointerEvents='none'}
  const g=el('g',{},svg);
  on.zone_label=on.zone;
  for(let x=-100;x<=100;x+=25){el('line',{x1:x,y1:-93,x2:x,y2:93,stroke:'#ffffff14','stroke-width':.25},g);}
  for(let y=-75;y<=75;y+=25){el('line',{x1:-108,y1:y,x2:108,y2:y,stroke:'#ffffff14','stroke-width':.25},g);}
- const order=['nature','prop','cover','building','new_prop','light_now','light_plan','vehicle','pickup','spawn','spawn_plan','new_plan','vignette','zone_label','objective'];
+ const order=['edge_plan','road','nature','prop','cover','building','wall_plan','new_prop','light_now','light_plan','vehicle','pickup','spawn','spawn_plan','new_plan','vignette','zone_label','fix','objective'];
  const vis=D.items.filter(i=>on[i.layer]&&!(notes['remove__'+i.id]&&notes['remove__'+i.id].status!=='done'&&false));
  const u=vb[2]/Math.max(1,svg.clientWidth),sc=u*3.4;
  for(const L of order){ if(!on[L])continue; const lg=el('g',{'data-l':L},g);
   for(const it of vis.filter(i=>i.layer===L)){
    const [e,n]=pos(it),x=e,y=-n,col=it.col&&it.col!=='holder'?it.col:LAYERS.find(l=>l[0]==L)[2];
    const a=el('g',{'data-id':it.id,transform:`translate(${x} ${y})`,class:'it',tabindex:0},lg);a.style.cursor='pointer';
-   if(L==='light_plan'||L==='light_now'){
+   const rel=p=>`${(p[0]-e).toFixed(1)},${(-(p[1]-n)).toFixed(1)}`;
+   if(it.poly){el('polygon',{points:it.poly.map(rel).join(' '),fill:col,'fill-opacity':.8,stroke:'#000','stroke-width':u},a)}
+   else if(it.pts){const road=L==='road';if(!road)el('polyline',{points:it.pts.map(rel).join(' '),fill:'none',stroke:'#000','stroke-width':Math.max(it.w,3*u)+2*u,'stroke-linecap':'butt'},a);el('polyline',{points:it.pts.map(rel).join(' '),fill:'none',stroke:road?(it.kind==='path'?'#fff3d6':'#f0c878'):col,'stroke-opacity':road?(night?.35:.5):1,'stroke-width':road?it.w:Math.max(it.w,3*u),'stroke-linecap':road?'round':'butt','stroke-linejoin':'round','stroke-dasharray':road&&it.kind==='path'?`${2.5} ${1.5}`:''},a)}
+   else if(it.gate){el('path',{d:`M${-it.gate/2} 0H${it.gate/2}`,stroke:'#6dff9c','stroke-width':Math.max(1.2,4*u),'stroke-dasharray':`${1.2} ${.8}`},a)}
+   else if(L==='fix'){const s=el('g',{transform:`scale(${.55*sc}) translate(-7 -7)`},a);s.innerHTML=icon(L).replace(/<svg[^>]*>|<\/svg>/g,'')}
+   else if(L==='light_plan'||L==='light_now'){
      const r=it.r||(L==='light_now'?6:8);
      el('circle',{r,fill:col,'fill-opacity':night?.34:.16},a);
      el('circle',{r:1.1*sc,fill:col,stroke:'#000','stroke-width':.25*sc},a);
@@ -212,6 +221,7 @@ function draw(){
      if(L==='objective'){const t=el('text',{y:-7*sc,'text-anchor':'middle','font-size':5*sc,fill:'#fff','font-weight':700,stroke:'#000','stroke-width':.4*sc,'paint-order':'stroke'},a);t.textContent=it.tag}
    }
    if(u<.09&&['building','cover','prop','new_prop','vehicle','pickup','nature'].includes(L)){const t=el('text',{y:Math.max(it.d||0,1)/2+12*u,'text-anchor':'middle','font-size':11*u,fill:'#e9f6f3',stroke:'#000','stroke-width':3*u,'paint-order':'stroke'},a);t.style.pointerEvents='none';t.textContent=label(it)}
+   if(it.parked){a.setAttribute('opacity',.45);el('path',{d:'M-1.6-1.6L1.6 1.6M1.6-1.6L-1.6 1.6',stroke:'#ff5f5f','stroke-width':Math.max(.35,1.5*u),fill:'none'},a)}
    if(sel&&sel.id===it.id)el('circle',{r:Math.max(10*u,Math.max(it.w||0,it.d||0)/1.4+2*u),fill:'none',stroke:'#2fc4ad','stroke-width':2*u},a);
    if(notes['move__'+it.id]&&notes['move__'+it.id].status!=='done'){el('line',{x1:0,y1:0,x2:it.e-e,y2:-(it.n-n),stroke:'#2fc4ad','stroke-width':.4*sc,'stroke-dasharray':'1 .6'},a)}
    if(notes['remove__'+it.id]&&notes['remove__'+it.id].status!=='done'){el('path',{d:`M-2-2L2 2M2-2L-2 2`,stroke:'#ff5f5f','stroke-width':.7*sc},a)}
@@ -247,7 +257,8 @@ svg.addEventListener('pointerleave',()=>{$('tip').style.display='none'});
 const label=it=>it.layer==='pickup'?(PICK[it.kind]||'Pickup')+(it.kind==='gun'?': '+it.name.replace('Gun pad: ',''):''):clean(it.name);
 function select(it){sel=it;showPanel('pDet',true);const L=LAYERS.find(l=>l[0]==it.layer);const [e,n]=pos(it);
  const rows=[['Layer',L[1]],['Where',`E ${e}, N ${n}`+(pending&&pending.id===it.id?` → proposed E ${pending.e}, N ${pending.n}`:'')],
-  it.w?['Size',`${it.w} × ${it.d} × ${it.z||'?'} m`]:null,it.yaw!=null&&it.layer!=='light_plan'?['Turn',it.yaw+'°']:null,
+  it.parked?['In play','No. Below ground in the 12-15 export']:null,it.len?['Length',it.len+' m']:null,
+  it.w&&it.d?['Size',`${it.w} × ${it.d} × ${it.z||'?'} m`]:null,it.yaw!=null&&it.layer!=='light_plan'?['Turn',it.yaw+'°']:null,
   it.status?['Status',it.status==='ready'?'built, ready to place':'waiting for the build']:null,it.r?['Light',`radius ${it.r} m, ${it.h} m up, ${it.col}`]:null,
   it.price?['Price','$'+it.price]:null,it.vehicle?['Vehicle',it.vehicle]:null,it.why?['Why',it.why]:null,it.row?['Kit row',it.row]:null,['Source',it.src]].filter(Boolean);
  const nk='item__'+it.id,ex=notes[nk];
@@ -276,13 +287,13 @@ function renderNotes(){const L=Object.entries(notes).sort((a,b)=>(b[1].at||'').l
  $('nCount').textContent=L.filter(x=>x[1].status!=='done').length||'';$('notes').innerHTML=L.length?L.map(([k,v])=>`<div class="note${v.status==='done'?' done':''}" data-k="${esc(k)}" tabindex="0"><span class="k" style="background:${(kind[v.kind]||kind.pin)[1]};color:#1d150f">${(kind[v.kind]||kind.pin)[0]}</span><b>${esc(v.name||`E ${Math.round(v.e)}, N ${Math.round(v.n)}`)}</b>${v.kind==='move'?` → E ${v.e}, N ${v.n}`:''}<div>${esc(v.text||'')}</div>${v.reply?`<div class="rep">${esc(v.reply)}</div>`:''}${v.status==='done'?'<div class="stat">done</div>':''}</div>`).join(''):'<div class="stat">No notes yet. Pick a thing or pin a spot.</div>';
  for(const n of $('notes').children)if(n.dataset.k)n.onclick=()=>showNote(n.dataset.k)}
 function renderParts(){$('parts').innerHTML=PARTS.map(p=>{const st=(parts[p[0]]||{}).status||'todo';return `<button class="part" data-p="${p[0]}" title="${esc(p[2])}"><i class="${st}"></i>${esc(p[1])}</button>`}).join('');
- for(const b of $('parts').children)b.onclick=()=>{const p=PARTS.find(x=>x[0]===b.dataset.p),was=b.classList.contains('on');for(const x of $('parts').children)x.classList.toggle('on',!was&&x===b);if(was){setVB(fit());return}LAYERS.forEach(l=>on[l[0]]=['objective','spawn','spawn_plan'].includes(l[0])||l[0]===p[4]||(p[0]==='dressing'&&['building','cover'].includes(l[0]))||(p[0]==='theme'&&['new_plan','vignette','building'].includes(l[0]))||(['bases','mid','landing','grove'].includes(p[0])&&['building','cover','pickup'].includes(l[0])));renderLayers();setVB(p[3][2]>=216?fit():[p[3][0],p[3][1],p[3][2],p[3][3]])}}
+ for(const b of $('parts').children)b.onclick=()=>{const p=PARTS.find(x=>x[0]===b.dataset.p),was=b.classList.contains('on');for(const x of $('parts').children)x.classList.toggle('on',!was&&x===b);if(was){setVB(fit());return}LAYERS.forEach(l=>on[l[0]]=['objective','spawn','spawn_plan'].includes(l[0])||l[0]===p[4]||(p[0]==='dressing'&&['building','cover'].includes(l[0]))||(p[0]==='theme'&&['new_plan','vignette','building'].includes(l[0]))||(p[0]==='build'&&['wall_plan','edge_plan','building','cover','fix'].includes(l[0]))||(['bases','mid','landing','grove'].includes(p[0])&&['building','cover','pickup'].includes(l[0])));renderLayers();setVB(p[3][2]>=216?fit():[p[3][0],p[3][1],p[3][2],p[3][3]])}}
 function renderLayers(){const c={};D.items.forEach(i=>c[i.layer]=(c[i.layer]||0)+1);
  $('lays').innerHTML=LAYERS.map(l=>`<label class="lay"><input type="checkbox" data-l="${l[0]}" ${on[l[0]]?'checked':''}>${icon(l[0],l[0]==='pickup'?'crate':null,null,16)}${l[1]}<em>${c[l[0]]||0}</em><button class="only" data-o="${l[0]}" title="Show only this layer">only</button></label>`).join('');
  for(const o of $('lays').querySelectorAll('.only'))o.onclick=ev=>{ev.preventDefault();LAYERS.forEach(l=>on[l[0]]=l[0]===o.dataset.o||l[0]==='objective');renderLayers()};
  for(const i of $('lays').querySelectorAll('input'))i.onchange=()=>{on[i.dataset.l]=i.checked;try{localStorage.setItem('ochreLayers2',JSON.stringify(on))}catch(e){}draw()};draw()}
 function facts(){const c={};D.items.forEach(i=>c[i.layer]=(c[i.layer]||0)+1);const pk={};D.items.filter(i=>i.layer==='pickup').forEach(i=>pk[i.kind]=(pk[i.kind]||0)+1);
- const F=[['216 × 186 m','playable area'],['6 v 6','players'],['3','uplinks, A B C'],['8 min','day and night turn'],[c.building+c.cover,'buildings and cover'],[c.new_prop,'new prop spots'],[c.light_plan,'planned lights'],[c.vehicle,'vehicle pads']];
+ const F=[['216 × 186 m','playable area'],['6 v 6','players'],['3','uplinks, A B C'],['8 min','day and night turn'],[c.building+c.cover,'buildings and cover'],[c.new_prop,'new prop spots'],...(D.map.buildout?[[D.map.buildout.now.over80+' → '+D.map.buildout.plan.over80+' %','spots with an 80 m+ view, now → plan'],[D.map.buildout.now.median_longest+' → '+D.map.buildout.plan.median_longest+' m','middle longest view']]:[]),[c.light_plan,'planned lights'],[c.vehicle,'vehicle pads']];
  $('facts').innerHTML=F.map(f=>`<div><b>${f[0]}</b><span>${f[1]}</span></div>`).join('');
  $('chips').innerHTML=Object.entries(pk).map(([k,n])=>`<span>${n} ${(PICK[k]||k).toLowerCase()}${n>1?'s':''}</span>`).join('')+'<span>spawn walk to B: about 13 s</span><span>lamps teal-white, crystals rose</span>'}
 ['tSel','tMove','tPin'].forEach(id=>$(id).onclick=()=>{tool={tSel:'sel',tMove:'move',tPin:'pin'}[id];['tSel','tMove','tPin'].forEach(j=>$(j).setAttribute('aria-pressed',j===id));svg.classList.toggle('pin',tool==='pin')});
