@@ -1,8 +1,565 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Iron Canopy Asset Lab</title>
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
-<meta http-equiv="refresh" content="0; url=https://claude.ai/artifact/KL9ZR1osXJd2kbcWai1hRp">
-<script>location.replace('https://claude.ai/artifact/KL9ZR1osXJd2kbcWai1hRp'+location.hash)</script>
-<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#17110d;color:#f1e6d8;font:18px/1.5 system-ui,sans-serif}a{color:#33d6c6}</style>
-</head><body><p>Opening the Asset Lab… <a href="https://claude.ai/artifact/KL9ZR1osXJd2kbcWai1hRp">Open it</a></p></body></html>
+<title>Iron Canopy Asset Lab</title><link rel="artifact-thumbnail" href="thumb.png">
+<meta name="robots" content="noindex, nofollow"><meta name="claude:search" content="An asset lab for a three-faction shooter with a tab per asset type (vehicles, weapons, power suits, characters, gear). Each tab has a readiness grid of every asset against every system it needs, an editable spec sheet, a 3D viewer that measures each model, and design calls to approve; vehicles also have a drivable test range. Looks like a dark game-studio tool with ochre ground and teal accents. Also called an asset tracker, model viewer or game asset QA board.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a game studio's own asset tool, terse and readable at a glance
+   IDEA: the studio's bay board: every asset, every system, a lamp per cell, and a turntable to inspect it
+   PICTURE: the readiness grid, then the 3D turntable with a person for scale
+   COLOUR and TYPE: ochre dust ground, teal Seedglass accent, faction gold / amber / teal; Chakra Petch + Inter
+   LAYOUT: asset tabs, view tabs, one full-width working view; everything scales with the size control */
+:root{color-scheme:light dark;--bg:light-dark(#efe7dc,#17110d);--panel:light-dark(#fffaf3,#211913);--line:light-dark(#d9ccbb,#3a2c22);--ink:light-dark(#22160e,#f1e6d8);--mute:light-dark(#6f5b4b,#b39d89);--teal:light-dark(#0f8f84,#33d6c6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Chakra Petch",sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+.band{padding:18px max(2.5vw,12px) 30px}
+.scroll{overflow-x:auto}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.cimg{grid-column:1/-1;max-width:min(380px,100%);border-radius:8px;display:block;margin:2px 0 4px}.cfig{margin:0 0 14px}.cfig img{width:100%;max-width:1100px;border-radius:12px;display:block}.cfig figcaption{font-size:13px;color:var(--mute);margin-top:6px;max-width:900px}
+</style></head><body><div id="app"><div style="background:#e8b04a;color:#1b130d;font:600 13px Inter,system-ui,sans-serif;padding:6px 14px;text-align:center">Read-only review copy. Picks and notes are not saved here, and the 3D viewer is not on this copy yet (it stays in Claude).</div>
+
+<style>
+header{padding:14px max(2.5vw,12px) 0;border-bottom:1px solid var(--line)}
+.top{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+.top h1{font-size:28px}
+.size{margin-left:auto;display:flex;align-items:center;gap:4px;font-size:13px;color:var(--mute)}
+.size button{border:1px solid var(--line);background:var(--panel);border-radius:6px;min-width:34px;min-height:30px;cursor:pointer;font-weight:700}
+#save{font-size:12px;color:var(--mute);width:100%}
+.cats,.views{display:flex;gap:4px;flex-wrap:wrap}
+.cats{margin-top:8px}
+.cats a{padding:8px 14px;border-radius:8px 8px 0 0;text-decoration:none;color:var(--mute);font:600 16px "Chakra Petch"}
+.cats a.on{background:var(--panel);color:var(--ink);box-shadow:inset 0 3px 0 var(--teal)}
+.views{background:var(--panel);padding:6px max(2.5vw,12px);border-bottom:1px solid var(--line)}
+.views a{padding:6px 12px;border-radius:6px;text-decoration:none;color:var(--mute);font-weight:600;font-size:14px}
+.views a.on{background:var(--ink);color:var(--bg)}
+.views a small{opacity:.7}
+</style>
+<header>
+  <div class="top"><h1>Asset Lab</h1><span style="color:var(--mute);font-size:13px">Iron Canopy · every asset, every system, and a 3D look at it</span>
+    <div class="size">Text size <button id="zm" aria-label="Smaller" title="Smaller text">A−</button><b id="zv">2.2×</b><button id="zp" aria-label="Bigger" title="Bigger text">A+</button></div></div>
+  <div id="save">Loading…</div>
+  <nav class="cats" id="cats"></nav>
+<script>(function(){var c=document.getElementById('cats');if(!c)return;function add(){if(c.querySelector('a.ext'))return;var a=document.createElement('a');a.className='ext';a.href='../maps/ochre/';a.textContent='Maps';a.title='Maps lab: Ochre Outpost, layers, spawns, theme';a.style.marginLeft='12px';a.style.boxShadow='inset 0 3px 0 #e8b04a';c.appendChild(a)}new MutationObserver(add).observe(c,{childList:true});add()})()</script>
+</header>
+<nav class="views" id="views"></nav>
+<style>
+.th{display:block;object-fit:cover;background:#221a15;border:1px solid var(--line);border-radius:6px;flex:none;-webkit-user-drag:none}
+.th.xs{width:34px;height:24px;border-radius:5px}.th.sm{width:48px;height:33px}.th.md{width:96px;height:66px;border-radius:8px}
+.th.lg{width:100%;height:auto;aspect-ratio:320/220;border-radius:10px}
+.vrow{display:flex;gap:10px;align-items:center}.vrow .th{cursor:zoom-in}.vrow .th:hover{border-color:var(--teal)}
+.chip{display:inline-flex;align-items:center;gap:7px}.chip .th{margin-left:-6px}
+#mlist button::after{content:"";display:block;clear:both}#mlist .th{float:left;margin-right:8px}
+#tip{position:fixed;left:0;top:0;z-index:95;pointer-events:none;display:none;width:280px;transform-origin:0 0;background:#140e0af5;color:#f4ead9;border:1px solid #ffffff2a;border-radius:10px;padding:8px 10px;font:13px/1.35 Inter,system-ui,sans-serif;box-shadow:0 8px 28px #000a}
+#tip.on{display:block}#tip img{width:100%;aspect-ratio:320/220;object-fit:cover;border-radius:7px;margin-bottom:6px;display:block;background:#221a15}
+#tip b{font:700 15px "Chakra Petch",sans-serif;display:block}#tip small{display:block;opacity:.75}#tip .tx{margin-top:4px}
+#abox{position:fixed;inset:0;background:#0009;display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;z-index:60;overflow:auto}#abox.on{display:flex}
+#abox .in{background:var(--panel);border:1px solid var(--line);border-radius:14px;max-width:780px;width:100%;padding:16px}
+.ahead{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:16px;margin-top:10px}@media(max-width:700px){.ahead{grid-template-columns:1fr}}
+.achip{display:inline-block;border-radius:12px;padding:2px 10px;font:700 12px Inter;color:#1b130d}
+.arb{margin:10px 0 4px}.todo{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.todo span{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:2px 9px;font-size:12px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.btn:disabled{opacity:.45;cursor:default}
+.btn.go{background:var(--teal);color:#07211e;border-color:var(--teal)}
+.rvth{margin:8px 0}
+.ctools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.call.cleared{opacity:.6}.clr{background:var(--panel);border:1px dashed var(--line);border-radius:12px;padding:22px;text-align:center}.clr b{display:block;font:700 22px "Chakra Petch";color:var(--teal)}
+#rstart{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#140e0aa8;color:#f4ead9;font-family:"Chakra Petch";cursor:pointer;text-align:center;padding:12px;z-index:3}
+#rstart b{font-size:26px}#rstart .kk{font-size:15px;line-height:2.1}#rstart kbd{background:#ffffff1a;border-color:#ffffff55;color:#fff}
+#rangeWrap #rmap{width:136px;height:116px;position:absolute;left:14px;top:12px;border-radius:8px;border:1px solid #ffffff2a;pointer-events:none;z-index:1}
+#rpad{position:absolute;right:14px;top:12px;display:grid;grid-template-columns:repeat(3,44px);gap:5px;z-index:2}
+#rpad button{height:36px;border:1px solid #ffffff44;background:#140e0acc;color:#f4ead9;border-radius:8px;font:700 11px "Chakra Petch";cursor:pointer;touch-action:none;padding:0;user-select:none}
+#rpad button.on,#rpad button:active{background:var(--teal);color:#07211e}
+</style>
+
+<style>
+.view{display:none}.view.on{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 12px;font-size:13px;color:var(--mute)}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.dot{width:12px;height:12px;border-radius:3px;display:inline-block}
+table.g{border-collapse:separate;border-spacing:3px;font-size:13px}
+table.g th{font-weight:600;color:var(--mute);text-align:left;vertical-align:bottom;padding:2px 4px}
+table.g thead th.c{writing-mode:vertical-rl;transform:rotate(180deg);height:128px;white-space:nowrap;font-size:12px}
+table.g thead th.grp{writing-mode:horizontal-tb;transform:none;height:auto;font-size:11px;text-align:center;border-bottom:2px solid var(--line)}
+td.v{white-space:nowrap;padding:4px 10px 4px 8px;background:var(--panel);border-radius:6px;border-left:4px solid var(--f)}
+td.v b{font-family:"Chakra Petch";font-size:15px}td.v small{display:block;color:var(--mute);font-size:11px}
+.cell{width:38px;height:32px;border:0;border-radius:5px;cursor:pointer;font-size:10px;font-weight:700;color:#1b130d}
+.pct{width:86px}.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--teal)}
+.pct small{color:var(--mute);font-size:11px}
+.s0{background:light-dark(#e0d6ca,#33281f);color:var(--mute)}.sX{background:transparent;outline:1px dashed var(--line);color:var(--mute)}
+.s1{background:#8c7ae6}.s2{background:#e8b04a}.s3{background:#5fb0e8}.s4{background:#3fcf8e}.s5{background:#33d6c6;box-shadow:0 0 0 2px var(--ink) inset}
+.note{font-size:13px;color:var(--mute);margin-top:10px;max-width:900px}
+h2.t{font-size:24px;margin-bottom:6px}
+.rv{display:inline-block;margin-left:6px;border:0;border-radius:12px;background:#e8b04a;color:#1b130d;font:700 10px Inter;padding:3px 8px;cursor:pointer;vertical-align:middle;letter-spacing:.03em}
+.rv:hover{background:#f2c76a}
+.cats a .n{background:#e8b04a;color:#1b130d;border-radius:10px;padding:0 6px;font:700 11px Inter;margin-left:6px;vertical-align:middle}
+#rvbox{position:fixed;inset:0;background:#0009;display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;z-index:50;overflow:auto}
+#rvbox.on{display:flex}
+#rvbox .in{background:var(--panel);border:1px solid var(--line);border-radius:14px;max-width:640px;width:100%;padding:18px}
+#rvbox h3{font-size:22px;margin-bottom:4px}
+.rq{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.rq .from{font-size:12px;color:var(--mute)}.rq b{font-family:"Chakra Petch";font-size:17px;display:block;margin:2px 0 4px}
+.rq p{margin:0 0 8px;font-size:15px;white-space:pre-wrap}
+.rq img{max-width:100%;border-radius:8px;margin:4px 0 8px;display:block}
+.rq .opts{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.rq .opts button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 12px;cursor:pointer;min-height:36px;font-weight:600}
+.rq .opts button.on{background:var(--ink);color:var(--bg)}
+.rq textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px;min-height:38px;font-size:15px}
+.rq a.lk{display:inline-block;margin:0 0 8px;font-weight:600;color:var(--teal)}
+</style>
+<section class="view band" id="v-grid">
+  <h2 class="t" id="gridTitle"></h2>
+  <p class="note" style="margin:0 0 10px">Click a cell to step it forward, Shift-click to step back. Saved for everyone with this page.</p>
+  <div class="gflt"><input id="gq" placeholder="Search by name…" aria-label="Search"><select id="gf" aria-label="Side"><option value="">All sides</option><option value="au">Aurelian</option><option value="iw">Ironwake</option><option value="ch">Choir</option><option value="nt">Neutral</option></select><select id="gs" aria-label="Status"><option value="">Everything</option><option value="ng">Nothing in the game yet</option><option value="rv">Has an open review</option><option value="na">Not approved by me yet</option></select></div><div class="legend" id="legend"></div>
+  <div class="scroll"><table class="g" id="grid"></table></div>
+  <p class="note" id="gridNote"></p>
+</section>
+
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:20px;padding:6px 12px;cursor:pointer;min-height:34px;font-weight:600;border-left:5px solid var(--f);font-size:14px}
+.chip.on{background:var(--ink);color:var(--bg)}
+.spec{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px}
+@media(max-width:860px){.spec{grid-template-columns:1fr}}
+.form{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px 12px}
+.form label{display:flex;flex-direction:column;font-size:12px;color:var(--mute);gap:3px}
+.form input,.form select,.form textarea{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px;font-size:15px;min-height:38px}
+.form label.wide{grid-column:1/-1}.form .ch{outline:2px solid var(--teal)}
+.out{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.card h3{font-size:17px;margin-bottom:8px}
+.kv{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:14px}.kv b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big{font:700 40px/1 "Chakra Petch";color:var(--teal)}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 12px;cursor:pointer;min-height:38px;font-weight:600}
+.btn.on{background:var(--ink);color:var(--bg)}
+</style>
+<section class="view band" id="v-specs">
+  <h2 class="t">Spec sheet</h2>
+  <div class="chips" id="schips"></div>
+  <div class="spec"><div><div class="form" id="form"></div>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" id="reset" title="Undo your edits for this asset">Reset to base</button><button class="btn" id="copy" title="Copy every asset's numbers for a spreadsheet">Copy all as CSV</button><span id="copied" class="note" style="margin:auto 0"></span></div></div>
+  <div class="out" id="derived"></div></div>
+</section>
+
+<style>
+.v3{display:grid;grid-template-columns:230px minmax(0,1fr);gap:12px}
+@media(max-width:760px){.v3{grid-template-columns:1fr}}
+#mlist{background:var(--panel);border:1px solid var(--line);border-radius:12px;max-height:calc(74vh / var(--z,1));overflow:auto;padding:6px}
+#mlist button{display:block;width:100%;text-align:left;border:0;background:none;border-left:4px solid var(--f);border-radius:6px;padding:6px 8px;margin:2px 0;cursor:pointer}
+#mlist button.on{background:var(--ink);color:var(--bg)}#mlist button:disabled{opacity:.45;cursor:default}
+#mlist b{font-family:"Chakra Petch";font-size:14px;display:block}#mlist small{font-size:11px;opacity:.75}
+#mlist i{float:right;font-style:normal;font-size:11px;letter-spacing:1px}
+.stage{position:relative;height:calc(74vh / var(--z,1));min-height:300px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#1a1310}
+.stage canvas{display:block;width:100%;height:100%}
+.tbar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;align-items:center}
+.tbar select{border:1px solid var(--line);background:var(--panel);border-radius:8px;min-height:38px;padding:0 8px}
+.ov{position:absolute;color:#f4ead9;background:#140e0add;border-radius:10px;padding:10px 12px;font-size:13px;pointer-events:none}
+#info{right:10px;top:10px;width:250px}
+#info h3{font-size:18px;margin-bottom:6px;color:#fff}
+#info .kv{font-size:13px}
+.flag{display:block;margin-top:8px;padding:6px 8px;border-radius:6px;font-weight:600;font-size:12px}
+.flag.ok{background:#1f4d3a;color:#bff3d8}.flag.bad{background:#5a2416;color:#ffd2c2}
+#qa{left:10px;bottom:10px;pointer-events:auto;width:min(420px,calc(100% - 20px))}
+#qa .row{display:flex;gap:6px;align-items:center;margin-bottom:6px;flex-wrap:wrap}
+#qa .row span{width:64px;font-weight:600}
+#qa button{border:1px solid #ffffff33;background:#ffffff14;color:#f4ead9;border-radius:6px;padding:4px 10px;cursor:pointer;min-height:30px;font-size:12px}
+#qa button.y{background:#2f8f63;border-color:#2f8f63}#qa button.n{background:#b5432a;border-color:#b5432a}
+#qa textarea{width:100%;background:#ffffff10;border:1px solid #ffffff33;border-radius:6px;color:#f4ead9;padding:6px;font-size:13px;min-height:34px}
+#lbl{position:absolute;font:600 12px "Chakra Petch";color:#33d6c6;pointer-events:none;text-shadow:0 1px 2px #000}
+#mload{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#e8dccb;font:600 18px "Chakra Petch";pointer-events:none}
+</style>
+<section class="view band" id="v-3d">
+  <div class="tbar"><h2 class="t" style="margin:0 12px 0 0">3D view</h2>
+    <button class="btn on" id="tSpin" title="Spin the model slowly">Turntable</button><button class="btn" id="tWire" title="Show the triangle mesh">Wireframe</button><button class="btn on" id="tRef" title="Show a 1.8 m soldier beside the model">Person for scale</button>
+    <select id="tLight" aria-label="Lighting" title="Lighting: studio, Calyx dusk or night"><option value="studio">Studio light</option><option value="calyx">Calyx dusk</option><option value="night">Night</option></select>
+    <select id="tAnim" aria-label="Animation" title="Play one of the model's animation clips"><option value="">No animation</option></select>
+    <button class="btn" id="tFit" title="Fit the camera to the model">Reframe</button></div>
+  <div class="v3"><div id="mlist"></div>
+    <div class="stage" id="stage"><div id="mload">Pick a model</div><div id="lbl"></div>
+      <div class="ov" id="info"></div>
+      <div class="ov" id="qa"></div></div></div>
+  <p class="note">Drag to orbit, scroll to zoom, right-drag to pan. Sizes are measured from the delivered file in metres. Teal arrow = the game's front (+X). The 3D view uses light copies (textures cut to 1K); the originals are in the file path shown.</p>
+</section>
+
+<style>
+.look{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px}.look:disabled{cursor:default}.look:not(:disabled):hover b{text-decoration:underline;text-decoration-color:var(--teal)}.look:focus-visible{outline:2px solid var(--teal);outline-offset:2px}.look .eye{font-size:12px;opacity:.7}
+#rchips .chip small{font-size:10px;opacity:.7;margin-left:4px}#rchips .chip:disabled{opacity:.45;cursor:default}
+#rangeWrap{position:relative;height:calc(82vh / var(--z,1));min-height:340px;border-radius:12px;overflow:hidden;background:#2a1d14;border:1px solid var(--line)}
+#rangeWrap canvas{display:block;width:100%;height:100%}
+.hud{position:absolute;pointer-events:none;color:#f4ead9;font-family:"Chakra Petch";text-shadow:0 1px 3px #000a}
+#hudL{left:14px;bottom:12px;background:#140e0acc;border-radius:10px;padding:10px 14px;min-width:220px}
+#hudR{right:14px;bottom:12px;background:#140e0acc;border-radius:10px;padding:10px 14px;min-width:220px;font-size:14px}
+#hudT{left:50%;top:10px;max-width:calc(100% - 340px);transform:translateX(-50%);background:#140e0acc;border-radius:8px;padding:5px 12px;font-size:14px;text-align:center}
+#banner{left:50%;top:38%;transform:translate(-50%,-50%);font-size:26px;display:none;padding:8px 20px;border-radius:8px}
+#spd{font-size:44px;line-height:1}#hudL small{font-size:12px;opacity:.75}
+.mbar{height:7px;background:#ffffff22;border-radius:4px;margin:4px 0 8px;overflow:hidden}.mbar i{display:block;height:100%}
+#fpvFrame{position:absolute;inset:0;pointer-events:none;display:none;border:24px solid #0d0907;border-top-width:54px;border-bottom-width:100px;border-radius:40px}
+#fpvFrame span{position:absolute;top:-42px;left:50%;transform:translateX(-50%);color:#d9c9b4;font:600 13px Chakra Petch;white-space:nowrap}
+#rload{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#e8dccb;font:600 18px "Chakra Petch"}
+.keys{font-size:13px;color:var(--mute)}kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:1px 5px;font:600 12px Inter;background:var(--panel);color:var(--ink)}
+</style>
+<section class="view band" id="v-range">
+  <h2 class="t" id="rtitle">Test range: drive it at your numbers</h2>
+  <div class="chips" id="rchips"></div>
+  <p class="keys" id="rkeys" style="margin:0 0 10px"><kbd>W</kbd>/<kbd>↑</kbd> forward <kbd>S</kbd>/<kbd>↓</kbd> back <kbd>A</kbd> <kbd>D</kbd> or <kbd>←</kbd> <kbd>→</kbd> steer <kbd>Shift</kbd> boost <kbd>Space</kbd> leap <kbd>V</kbd> cockpit / chase <kbd>R</kbd> back to gate · or use the buttons in the corner</p>
+  <div id="rangeWrap" tabindex="0" aria-label="Vehicle test range">
+    <div id="rload">Starting the range…</div>
+    <canvas id="rmap" width="136" height="116" aria-label="Map of the range"></canvas>
+    <div id="rpad"><button data-k="shift" title="Boost: hold with forward (Shift)">BOOST</button><button data-k="w" title="Forward (W or up arrow)">▲</button><button data-k=" " title="Leap (Space)">LEAP</button><button data-k="a" title="Steer left (A or left arrow)">◀</button><button data-k="s" title="Back (S or down arrow)">▼</button><button data-k="d" title="Steer right (D or right arrow)">▶</button><button data-k="v" title="Cockpit or chase camera (V)">VIEW</button><button data-k="r" title="Back to the gold gate (R)">RESET</button></div>
+    <div id="rstart"><b>Click to drive</b><div class="kk"><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or arrows · <kbd>Shift</kbd> boost · <kbd>Space</kbd> leap<br><kbd>V</kbd> cockpit / chase · <kbd>R</kbd> back to the gate</div></div>
+    <div id="fpvFrame"><span>COCKPIT VIEW · NO COCKPIT MESH YET</span></div>
+    <div class="hud" id="hudT"></div><div class="hud" id="banner"></div><div class="hud" id="hudL"></div><div class="hud" id="hudR"></div>
+  </div>
+  <p class="note" id="rnote">200 × 170 m (Junction Nine's size) with cover every 20 m. Drive from the gold gate to a teal station: the clock compares you with a soldier on foot (6 m/s). Sit still 8 s and the anti-camp rule kicks in. Quick stand-in physics for feel and numbers, not Unreal's Chaos Vehicles. Ward, Ratchet and Carapace are boxes until they're made.</p>
+</section>
+
+<style>
+.r3{display:grid;grid-template-columns:110px repeat(3,minmax(0,1fr));gap:6px}
+.r3 div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:13px}
+.r3 .h{background:none;border:0;font:700 15px "Chakra Petch";padding:6px 4px}
+.r3 .t{border-top:4px solid var(--f)}.r3 b{font-family:"Chakra Petch";font-size:16px;display:block}
+.new{color:var(--teal);font-weight:700;font-size:11px}
+@media(max-width:640px){.r3{grid-template-columns:repeat(3,minmax(0,1fr))}.r3 .rl{grid-column:1/-1}.r3 .h.e{display:none}}
+.tl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:8px}
+.tl div{background:var(--panel);border-radius:8px;padding:10px;font-size:13px;border-bottom:4px solid var(--teal)}
+.tl b{display:block;font:700 18px "Chakra Petch"}
+@media(max-width:700px){.tl{grid-template-columns:1fr 1fr}}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:12px}
+.grid2 ul{margin:0;padding-left:18px;font-size:14px}
+.sec{margin-top:24px}.sec>h3{font-size:20px;margin-bottom:6px}
+#v-rules h2{font-size:24px}
+table.t{border-collapse:collapse;font-size:14px;width:100%}table.t td,table.t th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}table.t td.n{text-align:right;font-variant-numeric:tabular-nums}
+</style>
+<section class="view band" id="v-rules"><div id="rules"></div></section>
+
+<style>
+.call{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;margin-bottom:10px;border-left:5px solid var(--line)}
+.call.yes{border-left-color:#3fcf8e}.call.chg{border-left-color:#e8b04a}.call.no{border-left-color:#e2553f}
+.call p{margin:0;font-size:15px}.call .b{display:flex;gap:6px;flex-wrap:wrap}
+.call .b button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 12px;cursor:pointer;min-height:36px;font-weight:600}
+.call .b button.on{background:var(--ink);color:var(--bg)}
+.call textarea{grid-column:1/-1;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px;min-height:38px;font-size:15px;resize:vertical}
+@media(max-width:600px){.call{grid-template-columns:1fr}}
+
+.pg-top{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:6px 0 14px}
+.pg-big{font-size:56px;font-weight:800;line-height:1;color:var(--teal)}
+.pg-meter{flex:1;min-width:220px}.pg-meter .bar{height:16px;border-radius:8px}
+.pg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin:12px 0}
+.pg-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.pg-card h3{font-size:17px;margin:0 0 6px;display:flex;justify-content:space-between;gap:8px}
+.pg-card .bar{height:12px;margin:4px 0 8px}
+.pg-card ul{margin:2px 0 6px;padding-left:18px;font-size:13px}.pg-card li{margin:2px 0}
+.pg-card .dn li::marker{color:var(--teal)}.pg-card .td li::marker{color:#e0903a}
+.pg-card b.k{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+.pg-conf{font-size:11px;font-weight:700;border:1px solid var(--line);border-radius:10px;padding:1px 8px;color:var(--mute)}
+.pg-stack{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line)}
+.pg-stack i{display:block;height:100%}
+.pg-stack .s0{background:#6b5a4c}.pg-stack .s1{background:#9a7b3c}.pg-stack .s2{background:#4c86b8}.pg-stack .s3{background:#33a99d}.pg-stack .s4{background:#4cc27a}.pg-stack .s5{background:#e8c04a}
+.pg-lab{display:grid;grid-template-columns:150px 1fr 60px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.pg-lab a{color:inherit;font-weight:700}
+.pg-st{font-size:13px;color:var(--mute);margin-top:6px}
+#cats a.pgtab{border-style:dashed}
+
+.td-top{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:8px 0 14px}
+.td-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.td-card b{display:block;font-size:34px;line-height:1.1}.td-card span{font-size:13px;color:var(--mute)}
+.td-card.hot b{color:#e0903a}.td-card.ok b{color:var(--teal)}
+.td-sec{margin:18px 0 6px;font-size:18px}
+.td-row{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;flex-wrap:wrap}
+.td-row .th{flex:none}.td-row div{flex:1;min-width:180px;font-size:14px}.td-row small{color:var(--mute);display:block}
+.td-chip{font-size:12px;font-weight:700;border-radius:10px;padding:1px 8px;border:1px solid var(--line)}
+.td-chip.y{color:#4cc27a}.td-chip.c{color:#e0903a}.td-chip.n{color:#c0583a}
+.td-bar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.td-chg li{margin:3px 0;font-size:14px}
+.gflt{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.gflt input,.gflt select{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-height:38px;font-size:15px}
+.pg-hist{margin:8px 0 4px}.pg-hist svg{width:100%;max-width:520px;height:70px;display:block}
+.pg-grid-says{font-size:12px;color:var(--mute);margin:-4px 0 6px}
+#cats a.tdtab{font-weight:800}a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
+@media print{:root{color-scheme:light!important}header,#views,#save,.btn,.gflt,#rvbox,#abox,#tip,.size{display:none!important}.view{display:none!important}.view.on{display:block!important}#app{zoom:.55!important}.pg-card{break-inside:avoid}body{background:#fff!important}}
+</style>
+<section class="view band" id="v-calls">
+  <h2 class="t">Jack's calls</h2>
+  <p class="note" style="margin:0 0 12px">Pick Yes, Change or No. A note tells the lane what to change. Nothing gets built or bought until these are in.</p>
+  <div id="calls"></div>
+</section>
+<section class="view band" id="v-today">
+  <h2 class="t">Today: what needs you</h2>
+  <div class="td-top" id="tdTop"></div>
+  <div class="td-bar"><button class="btn go" id="tdDeck" title="Puts every open question and every answered-but-not-built call into the review deck, so you can finish them all in one place.">➜ Send all to review deck</button><button class="btn" id="tdSeen" title="Clears the 'what changed' list until something new happens.">✓ Mark as seen</button></div>
+  <div class="pg-st" id="tdDeckSt"></div>
+  <h3 class="td-sec">What changed since you last looked</h3><ul class="td-chg" id="tdChg"></ul>
+  <h3 class="td-sec">Open questions for you</h3><div id="tdRv"></div>
+  <h3 class="td-sec">Calls you answered, waiting for the lanes</h3><div id="tdCalls"></div>
+</section>
+<section class="view band" id="v-progress">
+  <h2 class="t">Progress: how far along is each part of the game?</h2>
+  <div class="pg-top"><div class="pg-big" id="pgBig">–</div><div class="pg-meter"><div class="bar"><i id="pgBar" style="width:0"></i></div><div class="pg-st" id="pgAsOf"></div></div>
+   <button class="btn" id="pgPdf" title="Opens the print box. Choose Save as PDF.">⬇ PDF</button><button class="btn go" id="pgRe" title="Asks Claude to re-check every area against the project notes and the lab, then update the numbers and text here.">↻ Re-estimate</button></div>
+  <div class="pg-st" id="pgReSt"></div><div class="pg-hist" id="pgHist"></div>
+  <p class="note" id="pgSum" style="font-size:16px;max-width:1000px"></p>
+  <div class="pg-grid" id="pgGrid"></div>
+  <h2 class="t" style="margin-top:22px;font-size:20px">Asset readiness, live from the Grid</h2>
+  <p class="note" style="margin:0 0 6px">Updates the moment you change a cell. Click a name to open its Grid.</p>
+  <div id="pgLab"></div>
+</section>
+<div id="rvbox" role="dialog" aria-modal="true" aria-label="Review"><div class="in"><div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><div><h3 id="rvt"></h3><span class="note" style="margin:0">Your answer is saved for the lane that asked.</span></div><button class="btn" id="rvx">Close</button></div><div id="rvl"></div></div></div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const NA="X";let LAB=null,cat=null,view="grid",db=null;
+const O={cells:{},specs:{},calls:{},qa:{},reviews:{},progress:{}};
+const key=(c,id)=>c+"__"+id;
+const api=window.__lab={on:{},emit(n,d){(this.on[n]||[]).forEach(f=>f(d));},sub(n,f){(this.on[n]=this.on[n]||[]).push(f);}};
+/* size */
+const ZS=[1,1.4,1.8,2.2,2.6,3];let Z=2.2;try{const z=+localStorage.getItem("lab_zoom");if(z)Z=z;}catch{}
+function applyZoom(){$("app").style.zoom=Z;$("app").style.setProperty("--z",Z);$("zv").textContent=Z+"×";try{localStorage.setItem("lab_zoom",Z);}catch{}api.zoom=Z;api.emit("zoom",Z);}
+$("zm").onclick=()=>{Z=ZS[Math.max(0,ZS.indexOf(Z)-1)]??1;applyZoom();};$("zp").onclick=()=>{Z=ZS[Math.min(ZS.length-1,ZS.indexOf(Z)+1)]??2.2;applyZoom();};
+applyZoom();
+/* helpers */
+const C=()=>LAB.categories.find(c=>c.id===cat);
+const F=f=>LAB.factions[f]?.[1]||"#999";
+const cellsOf=(c,i)=>({...i.cells,...(O.cells[key(c.id,i.id)]||{})});
+const specOf=(cid,id)=>{const c=LAB.categories.find(x=>x.id===cid);return {...(c.specs[id]||{}),...(O.specs[key(cid,id)]||{})};};
+Object.assign(api,{specOf,qaOf:(cid,id)=>O.qa[key(cid,id)]||{},putQa:(cid,id,v)=>{O.qa[key(cid,id)]=v;put("qa",key(cid,id),v);},F});
+/* reviews */
+const openRv=(cid,iid)=>Object.entries(O.reviews).filter(([k,r])=>r.cat===cid&&r.item===iid&&r.status!=="done").map(([k,r])=>({k,...r}));
+const catOpen=cid=>Object.values(O.reviews).filter(r=>r.cat===cid&&r.status!=="done").length;
+const rvBtn=(cid,iid)=>{const n=openRv(cid,iid).length;return n?`<span class="rv" role="button" tabindex="0" data-rc="${esc(cid)}" data-ri="${esc(iid)}" title="Open review">REVIEW${n>1?" "+n:""}</span>`:"";};
+api.rvBtn=rvBtn;
+let rvCur=null;
+function drawRv(){if(!rvCur)return;const {cid,iid}=rvCur,c=LAB.categories.find(x=>x.id===cid),it=c?.items.find(i=>i.id===iid);
+ const all=Object.entries(O.reviews).filter(([k,r])=>r.cat===cid&&r.item===iid).map(([k,r])=>({k,...r})).sort((a,b)=>(a.status==="done")-(b.status==="done"));
+ $("rvt").textContent=(it?.name||iid)+": review";
+ $("rvl").innerHTML=(it?`<div class="rvth">${th(cid,it,"md")}</div>`:"")+all.map(r=>{const opts=(Array.isArray(r.options)&&r.options.length?r.options:["Approve","Needs work","Reject"]).map(String);
+  const link=/^https:\/\//.test(r.link||"")?`<a class="lk" href="${esc(r.link)}" target="_blank" rel="noopener">${r.kind==="deck"?"Open in the review deck":"Open link"} ↗</a>`:"";
+  const img=/^(https:\/\/|\/_blob\/)/.test(r.image||"")?`<img src="${esc(r.image)}" alt="">`:"";
+  return `<div class="rq" data-k="${esc(r.k)}"><span class="from">${esc(r.from||"lane")} · ${r.kind==="deck"?"review deck pick":"open question"}${r.status==="done"?" · answered":""}</span><b>${esc(r.title||"")}</b>${img}<p>${esc(r.text||"")}</p>${link}
+  <div class="opts">${opts.map(o=>`<button data-o="${esc(o)}" class="${r.answer===o?"on":""}">${esc(o)}</button>`).join("")}</div><textarea placeholder="Note for the lane (optional)">${esc(r.note||"")}</textarea></div>`;}).join("")||`<p class="note">Nothing to review.</p>`;}
+function openRvBox(cid,iid){rvCur={cid,iid};drawRv();$("rvbox").classList.add("on");$("rvx").focus();}
+function closeRv(){$("rvbox").classList.remove("on");rvCur=null;route();api.emit("reviews");}
+$("rvx").onclick=closeRv;$("rvbox").addEventListener("click",e=>{if(e.target.id==="rvbox")closeRv();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&rvCur)closeRv();});
+document.addEventListener("click",e=>{const b=e.target.closest(".rv");if(!b)return;e.preventDefault();e.stopPropagation();openRvBox(b.dataset.rc,b.dataset.ri);},true);
+document.addEventListener("keydown",e=>{const b=e.target.closest?.(".rv");if(b&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openRvBox(b.dataset.rc,b.dataset.ri);}});
+$("rvl").addEventListener("click",e=>{const b=e.target.closest("button[data-o]");if(!b)return;const k=b.closest(".rq").dataset.k,r={...O.reviews[k]};
+ if(r.answer===b.dataset.o){r.answer="";r.status="open";}else{r.answer=b.dataset.o;r.status="done";r.answeredAt=new Date().toLocaleString();}O.reviews[k]=r;put("reviews",k,r);drawRv();});
+$("rvl").addEventListener("change",e=>{if(e.target.tagName!=="TEXTAREA")return;const k=e.target.closest(".rq").dataset.k;O.reviews[k]={...O.reviews[k],note:e.target.value};put("reviews",k,O.reviews[k]);});
+/* thumbnails: rendered from each model in the browser, cached */
+const THK="lab_th4:",THC={},THREQ=new Set();api.thq=[];
+const thId=(cid,id)=>cid+"__"+id;
+function phSvg(it){const col=F(it.fac),t=String(it.name||"?").replace(/[^A-Za-z0-9 ]/g,"").split(" ").filter(Boolean).map(w=>w[0]).join("").slice(0,2).toUpperCase();
+ return "data:image/svg+xml;utf8,"+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='320' height='220'><rect width='320' height='220' fill='#221a15'/><rect width='320' height='220' fill='${col}' opacity='.2'/><text x='160' y='130' font-family='sans-serif' font-size='84' font-weight='700' text-anchor='middle' fill='${col}'>${t}</text><text x='160' y='196' font-family='sans-serif' font-size='17' text-anchor='middle' fill='#f4ead9' opacity='.65'>${it.model?"loading picture…":"no 3D model yet"}</text></svg>`);}
+function thGet(cid,it){const id=thId(cid,it.id);if(THC[id])return THC[id];if(it.model){try{const v=localStorage.getItem(THK+it.model.url);if(v){THC[id]=v;return v;}}catch{}}return null;}
+function th(cid,it,cls){const got=thGet(cid,it),id=thId(cid,it.id);if(!got&&it.model&&!THREQ.has(id)){THREQ.add(id);api.thq.push([cid,it]);}
+ return `<img class="th ${cls||""}" data-th="${id}" src="${got||phSvg(it)}" alt="" draggable="false">`;}
+api.th=th;api.thGot=(cid,it)=>!!THC[thId(cid,it.id)];
+api.setThumb=(cid,it,url)=>{const id=thId(cid,it.id);THC[id]=url;try{localStorage.setItem(THK+it.model.url,url);}catch{}document.querySelectorAll(`img[data-th="${id}"]`).forEach(i=>{i.src=url;});};
+/* tooltips: every title becomes a styled pop-up; assets show their picture */
+const tipEl=document.createElement("div");tipEl.id="tip";document.body.appendChild(tipEl);let tipOn=null;
+const assetOf=el=>{const a=el.closest("[data-asset]");if(!a||!LAB)return null;const [cid,iid]=a.dataset.asset.split("__"),c=LAB.categories.find(x=>x.id===cid),it=c?.items.find(i=>i.id===iid);return it?{c,it}:null;};
+function showTip(el,x,y){const text=el.dataset.tip||"",a=assetOf(el);if(!text&&!a)return hideTip();
+ let h="";if(a){const {c,it}=a,m=it.model,sz=m?.size?m.size.map(v=>v<1?(v*100).toFixed(0)+" cm":v.toFixed(1)+" m").join(" × "):"no 3D model yet";
+  h=`<img src="${thGet(c.id,it)||phSvg(it)}" alt=""><b>${esc(it.name)}</b><small>${esc(it.sub||"")} · ${esc(LAB.factions[it.fac]?.[0]||"")}</small><small>${esc(sz)}${m?" · "+m.tris.toLocaleString()+" triangles":""}</small>`;}
+ if(text&&!(a&&text===a.it.name))h+=`<div class="tx">${esc(text)}</div>`;
+ tipEl.innerHTML=h;tipEl.style.transform=`scale(${api.zoom||1})`;tipEl.classList.add("on");tipOn=el;placeTip(x,y);}
+function placeTip(x,y){const r=tipEl.getBoundingClientRect();let L=x+16,T=y+18;if(L+r.width>innerWidth-8)L=x-r.width-14;if(L<8)L=8;if(T+r.height>innerHeight-8)T=y-r.height-12;if(T<8)T=8;tipEl.style.left=L+"px";tipEl.style.top=T+"px";}
+function hideTip(){tipEl.classList.remove("on");tipOn=null;}
+document.addEventListener("mouseover",e=>{const el=e.target.closest?.("[title],[data-tip],[data-asset]");if(!el||el.closest("#tip")){hideTip();return;}
+ if(el.hasAttribute("title")){const t=el.getAttribute("title");if(t){el.dataset.tip=t;if(!el.getAttribute("aria-label")&&!el.textContent.trim())el.setAttribute("aria-label",t);}el.removeAttribute("title");}
+ if(el!==tipOn)showTip(el,e.clientX,e.clientY);});
+document.addEventListener("mousemove",e=>{if(tipOn)placeTip(e.clientX,e.clientY);});
+document.addEventListener("mouseout",e=>{if(tipOn&&!tipOn.contains(e.relatedTarget))hideTip();});
+document.addEventListener("focusin",e=>{const el=e.target;if(!el.closest)return;const t=el.closest("[title],[data-tip],[data-asset]");if(!t)return;if(t.hasAttribute("title")){t.dataset.tip=t.getAttribute("title");t.removeAttribute("title");}const r=t.getBoundingClientRect();showTip(t,r.left,r.bottom);});
+document.addEventListener("focusout",hideTip);document.addEventListener("scroll",hideTip,true);
+/* asset card */
+const abox=document.createElement("div");abox.id="abox";abox.setAttribute("role","dialog");abox.setAttribute("aria-modal","true");
+abox.innerHTML=`<div class="in"><div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><h3 id="at" style="font-size:26px"></h3><button class="btn" id="ax">Close</button></div><div id="ab"></div></div>`;$("app").appendChild(abox);
+const gotoHash=h=>{if(location.hash==="#"+h)route();else location.hash=h;};
+let aCur=null;
+function openAsset(cid,iid){const c=LAB.categories.find(x=>x.id===cid),it=c?.items.find(i=>i.id===iid);if(!it)return;aCur={cid,iid};hideTip();
+ const ST=LAB.statuses,cl=cellsOf(c,it);let pts=0,max=0;const todo=[];
+ for(const sy of c.systems){const st=cl[sy[1]]||"s0";if(st===NA)continue;const i=Math.max(0,ST.findIndex(x=>x[0]===st));pts+=i;max+=5;if(i<3)todo.push(sy[2]);}
+ const p=max?Math.round(pts/max*100):0,m=it.model,drive=cid==="vehicles"&&it.drive&&c.specs[it.id];
+ const sz=m?.size?m.size.map(v=>v<1?(v*100).toFixed(0)+" cm":v.toFixed(1)+" m").join(" × "):"";
+ $("at").textContent=it.name;
+ $("ab").innerHTML=`<div class="ahead"><div>${th(cid,it,"lg")}</div><div><span class="achip" style="background:${F(it.fac)}">${esc(LAB.factions[it.fac]?.[0]||"")}</span> <span class="note">${esc(it.sub||"")}</span>
+  <div class="arb"><div class="bar"><i style="width:${p}%"></i></div><small class="note" style="margin:0">${p} % ready</small></div>
+  ${todo.length?`<div class="note" style="margin:6px 0 2px">Still to do</div><div class="todo">${todo.slice(0,10).map(x=>`<span>${esc(x)}</span>`).join("")}${todo.length>10?`<span>+${todo.length-10} more</span>`:""}</div>`:`<div class="note">Everything it needs is in the game.</div>`}
+  ${m?`<div class="kv" style="margin-top:8px"><span>Size in file</span><b>${esc(sz)}</b><span>Triangles</span><b>${m.tris.toLocaleString()}</b><span>Textures</span><b>${m.tex} px</b><span>File</span><b>${m.mb} MB</b></div>`:`<p class="note">No 3D model yet.</p>`}</div></div>
+  <div class="acts"><button class="btn go" data-go="3d" ${m?"":"disabled"} title="Turn it around and measure it">3D view</button><button class="btn" data-go="range" ${m?"":"disabled"} title="${drive?"Drive it on the test range":"Stand it next to a soldier on the range"}">${drive?"Drive it":"See it at real size"}</button><button class="btn" data-go="specs" ${c.specs[it.id]?"":"disabled"} title="Edit its numbers">Specs</button><button class="btn" data-go="grid" title="Back to the grid">Grid</button>${rvBtn(cid,iid)}</div>`;
+ abox.classList.add("on");$("ax").focus();}
+function closeAsset(){abox.classList.remove("on");aCur=null;}
+$("ax").onclick=closeAsset;abox.addEventListener("click",e=>{if(e.target===abox)closeAsset();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&aCur)closeAsset();});
+$("ab").addEventListener("click",e=>{const b=e.target.closest("button[data-go]");if(!b||b.disabled||!aCur)return;const {cid,iid}=aCur,g=b.dataset.go;closeAsset();
+ if(g==="3d")api.pending={cat:cid,id:iid};if(g==="range")api.pendingRange={cat:cid,id:iid};if(g==="specs")sel[cid]=iid;gotoHash(cid+"-"+g);});
+document.addEventListener("click",e=>{const i=e.target.closest?.("img.th[data-th]");if(!i||i.closest("#abox")||i.closest("#rvbox"))return;const a=i.closest("[data-asset]");if(!a)return;if(i.closest(".chip,#mlist"))return;const [cid,iid]=a.dataset.asset.split("__");openAsset(cid,iid);});
+/* progress */
+const PGC=p=>p>=70?"#4cc27a":p>=40?"#33a99d":p>=20?"#e0903a":"#c0583a";
+function pgData(){const l=O.progress.latest;return (l&&l.areas&&l.areas.length)?l:LAB.progress;}
+function drawProgress(){const P=pgData();if(!P)return;const A=P.areas,tw=A.reduce((s,a)=>s+(a.w||1),0),ov=Math.round(A.reduce((s,a)=>s+a.pct*(a.w||1),0)/tw);
+ $("pgBig").textContent=ov+"%";$("pgBar").style.width=ov+"%";$("pgBar").style.background=PGC(ov);
+ $("pgAsOf").textContent="Weighted across "+A.length+" areas · estimated "+P.asOf+" · "+(P.basis||"");
+ $("pgSum").textContent=P.summary||"";drawHist(ov,P.asOf);
+ const rq=O.progress.request;$("pgReSt").textContent=rq&&rq.status==="requested"?"↻ Re-estimate asked "+new Date(rq.at).toLocaleString()+". Waiting for Claude: say \"re-estimate\" in the chat and the numbers here update.":"";
+ $("pgGrid").innerHTML=A.map(a=>`<div class="pg-card"><h3><span>${esc(a.name)}</span><span style="color:${PGC(a.pct)}">${a.pct}%</span></h3><div class="bar"><i style="width:${a.pct}%;background:${PGC(a.pct)}"></i></div>${a.cats?`<div class="pg-grid-says">Grid says ${gridPct(a.cats)}% of its checklist</div>`:""}
+  <div class="pg-conf" style="display:block;width:max-content;margin-bottom:6px" title="How sure the estimate is">${esc(a.conf||"medium")} confidence</div>
+  <b class="k">Done</b><ul class="dn">${(a.done||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+  <b class="k">Not done</b><ul class="td">${(a.todo||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`).join("");
+ const ST=LAB.statuses;$("pgLab").innerHTML=LAB.categories.map(c=>{const n={};ST.forEach(s=>n[s[0]]=0);let pts=0,max=0;for(const it of c.items){const cl=cellsOf(c,it);for(const s of c.systems){const st=cl[s[1]]||"s0";if(st===NA)continue;const i=Math.max(0,ST.findIndex(x=>x[0]===st));n[ST[i][0]]++;pts+=i;max+=5;}}
+  const tot=Object.values(n).reduce((a,b)=>a+b,0)||1,p=max?Math.round(pts/max*100):0;
+  return `<div class="pg-lab"><a href="#${c.id}-grid">${esc(c.name)}<br><small style="font-weight:400;color:var(--mute)">${c.items.length} assets</small></a><div class="pg-stack" title="${ST.map(s=>s[2]+": "+n[s[0]]).join(" · ")}">${ST.map(s=>`<i class="${s[0]}" style="width:${n[s[0]]/tot*100}%"></i>`).join("")}</div><b>${p}%</b></div>`;}).join("")+`<div class="legend" style="margin-top:6px">${ST.map(s=>`<span><i class="dot ${s[0]}"></i>${s[2]}</span>`).join("")}</div>`;}
+$("pgRe").addEventListener("click",()=>{const r={status:"requested",at:new Date().toISOString()};O.progress.request=r;put("progress","request",r);drawProgress();});
+
+const TODAYTAB=on=>`<a href="#today" class="${on?"on ":""}tdtab" title="What needs you right now">Today${openCount()?`<span class="n">${openCount()}</span>`:""}</a>`;
+const openCount=()=>Object.values(O.reviews).filter(r=>r.status!=="done").length;
+function readyOf(c,it){const ST=LAB.statuses,cl=cellsOf(c,it);let p=0,m=0;for(const s of c.systems){const st=cl[s[1]]||"s0";if(st===NA)continue;p+=Math.max(0,ST.findIndex(x=>x[0]===st));m+=5;}return m?Math.round(p/m*100):0;}
+function gridPct(ids){let p=0,m=0;const ST=LAB.statuses;for(const c of LAB.categories.filter(x=>ids.includes(x.id)))for(const it of c.items){const cl=cellsOf(c,it);for(const s of c.systems){const st=cl[s[1]]||"s0";if(st===NA)continue;p+=Math.max(0,ST.findIndex(x=>x[0]===st));m+=5;}}return m?Math.round(p/m*100):0;}
+const itName=(cid,iid)=>{const c=LAB.categories.find(x=>x.id===cid),it=c?.items.find(i=>i.id===iid);return {c,it,name:it?it.name:iid,cname:c?c.name:cid};};
+/* grid filter */
+let gQ="",gF="",gS="";
+function gFilt(it){const c=C(),ST=LAB.statuses;if(gQ&&!(it.name+" "+it.sub+" "+it.id).toLowerCase().includes(gQ))return false;if(gF&&it.fac!==gF)return false;
+ if(gS){const cl=cellsOf(c,it),vals=c.systems.map(s=>cl[s[1]]||"s0").filter(v=>v!==NA);
+  if(gS==="ng"&&vals.some(v=>["s3","s4","s5"].includes(v)))return false;
+  if(gS==="rv"&&!openRv(c.id,it.id).length)return false;
+  if(gS==="na"&&vals.includes("s5"))return false;}
+ return true;}
+for(const [id,fn] of [["gq",e=>{gQ=e.target.value.trim().toLowerCase();}],["gf",e=>{gF=e.target.value;}],["gs",e=>{gS=e.target.value;}]])$(id).addEventListener("input",e=>{fn(e);drawGrid();});
+/* today */
+const SEEN="lab_seen5";
+function snap(){const ready={};for(const c of LAB.categories)for(const it of c.items)ready[c.id+"__"+it.id]=readyOf(c,it);
+ const pr=pgData(),A=pr.areas,tw=A.reduce((s,a)=>s+(a.w||1),0);
+ return {t:new Date().toISOString(),ready,rvOpen:Object.entries(O.reviews).filter(([k,r])=>r.status!=="done").map(x=>x[0]),rvDone:Object.entries(O.reviews).filter(([k,r])=>r.status==="done").map(x=>x[0]),
+  callsDone:Object.keys(O.calls).filter(k=>O.calls[k].done),callsPick:Object.keys(O.calls).filter(k=>O.calls[k].pick),ov:Math.round(A.reduce((s,a)=>s+a.pct*(a.w||1),0)/tw),asOf:pr.asOf};}
+const getSeen=()=>{try{return JSON.parse(localStorage.getItem(SEEN)||"null");}catch{return null;}};
+const setSeen=s=>{try{localStorage.setItem(SEEN,JSON.stringify(s));return true;}catch{return false;}};
+function changes(){const o=getSeen(),n=snap(),out=[];if(!o)return {first:true,out,n};
+ for(const k of n.rvOpen)if(!o.rvOpen.includes(k)&&!o.rvDone.includes(k)){const r=O.reviews[k];out.push("New question: "+esc(r.title||k)+" ("+esc(itName(r.cat,r.item).name)+")");}
+ for(const k of n.rvDone)if(o.rvOpen.includes(k)){const r=O.reviews[k];out.push("Answered: "+esc(r.title||k)+" → "+esc(r.answer||"done"));}
+ for(const k of n.callsPick)if(!o.callsPick.includes(k))out.push("Call answered: "+esc(k.split("__")[1]));
+ for(const k of n.callsDone)if(!o.callsDone.includes(k))out.push("Call cleared: "+esc(k.split("__")[1]));
+ const ch=[];for(const k in n.ready){const d=n.ready[k]-(o.ready[k]??n.ready[k]);if(d){const [cid,iid]=k.split("__");ch.push(esc(itName(cid,iid).name)+" "+(d>0?"+":"")+d+"%");}}
+ if(ch.length)out.push("Readiness moved: "+ch.slice(0,12).join(" · ")+(ch.length>12?" …":""));
+ if(n.asOf!==o.asOf||n.ov!==o.ov)out.push("Progress re-estimated: "+o.ov+"% → "+n.ov+"% ("+esc(n.asOf)+")");
+ return {out,n};}
+function drawToday(){const ST=LAB.statuses;
+ const rvs=Object.entries(O.reviews).filter(([k,r])=>r.status!=="done"),ca=[],un=[];
+ for(const c of LAB.categories)for(const q of c.calls){const o=O.calls[key(c.id,q[0])]||{};if(o.done)continue;(o.pick?ca:un).push({c,q,o});}
+ const pr=pgData(),A=pr.areas,tw=A.reduce((s,a)=>s+(a.w||1),0),ov=Math.round(A.reduce((s,a)=>s+a.pct*(a.w||1),0)/tw);
+ $("tdTop").innerHTML=`<a class="td-card ${rvs.length?"hot":"ok"}" href="#today" style="text-decoration:none;color:inherit"><b>${rvs.length}</b><span>open questions</span></a><div class="td-card ${un.length?"hot":"ok"}"><b>${un.length}</b><span>calls without an answer</span></div><div class="td-card ${ca.length?"hot":"ok"}"><b>${ca.length}</b><span>answered, not built or cleared</span></div><a class="td-card" href="#progress" style="text-decoration:none;color:inherit"><b style="color:var(--teal)">${ov}%</b><span>game overall (${esc(pr.asOf)})</span></a>`;
+ $("tdRv").innerHTML=rvs.length?rvs.map(([k,r])=>{const x=itName(r.cat,r.item);return `<div class="td-row" data-asset="${esc(r.cat)}__${esc(r.item)}">${x.it?th(r.cat,x.it,"sm"):""}<div><b>${esc(r.title||k)}</b><small>${esc(x.cname)} · ${esc(x.name)} · from ${esc(r.from||"a lane")}</small></div><button class="btn" data-rc="${esc(r.cat)}" data-ri="${esc(r.item)}">Answer</button></div>`;}).join(""):`<p class="note">Nothing open. 🎉</p>`;
+ const all=[...un,...ca];$("tdCalls").innerHTML=all.length?all.map(({c,q,o})=>`<div class="td-row"><div><b>${esc(q[1].slice(0,150))}${q[1].length>150?"…":""}</b><small>${esc(c.name)}</small></div>${o.pick?`<span class="td-chip ${o.pick==="yes"?"y":o.pick==="chg"?"c":"n"}">${o.pick==="yes"?"YES":o.pick==="chg"?"CHANGE":"NO"}</span>`:`<span class="td-chip c">NO ANSWER</span>`}<a class="btn" href="#${c.id}-calls">Open</a></div>`).join(""):`<p class="note">All cleared.</p>`;
+ const ch=changes();
+ if(ch.first&&!api.dbDone){$("tdChg").innerHTML="<li>Loading…</li>";}else if(ch.first){setSeen(ch.n);$("tdChg").innerHTML=`<li>First visit on this device: I'll list what changes from now on.</li>`;}
+ else $("tdChg").innerHTML=ch.out.length?ch.out.map(x=>`<li>${x}</li>`).join(""):`<li>Nothing new since ${new Date(getSeen().t).toLocaleString()}.</li>`;
+ const dq=O.progress.deckRequest;$("tdDeckSt").textContent=dq&&dq.status==="requested"?"➜ Asked "+new Date(dq.at).toLocaleString()+" ("+(dq.items||[]).length+" items). Say \"send to deck\" in the chat and Claude puts them in the review deck.":dq&&dq.status==="done"?"✓ Sent to the review deck "+esc(dq.doneAt||"")+" ("+(dq.deck||"")+").":"";}
+$("tdSeen").addEventListener("click",()=>{if(!setSeen(snap()))$("tdChg").innerHTML="<li>Can't remember this on this device.</li>";else drawToday();});
+$("tdDeck").addEventListener("click",()=>{const items=[];for(const [k,r] of Object.entries(O.reviews))if(r.status!=="done")items.push({t:"review",id:k,title:r.title});
+ for(const c of LAB.categories)for(const q of c.calls){const o=O.calls[key(c.id,q[0])]||{};if(!o.done)items.push({t:"call",id:key(c.id,q[0]),pick:o.pick||null});}
+ const r={status:"requested",at:new Date().toISOString(),items};O.progress.deckRequest=r;put("progress","deckRequest",r);drawToday();});
+$("tdRv").addEventListener("click",e=>{const b=e.target.closest("button[data-rc]");if(b)openRvBox(b.dataset.rc,b.dataset.ri);});
+/* history + pdf */
+function drawHist(ov,asOf){const pts=Object.entries(O.progress).filter(([k,v])=>k.startsWith("h_")&&v.overall!=null).map(([k,v])=>({d:v.asOf||k.slice(2),v:v.overall}));
+ if(!pts.some(p=>p.d===asOf))pts.push({d:asOf,v:ov});pts.sort((a,b)=>a.d<b.d?-1:1);
+ if(pts.length<2){$("pgHist").innerHTML=`<span class="pg-st">Trend: first estimate ${ov}% on ${esc(asOf)}. The line starts after the next re-estimate.</span>`;return;}
+ const W=520,H=70,mx=Math.max(...pts.map(p=>p.v),50),xs=i=>10+i*(W-20)/(pts.length-1),ys=v=>H-8-(v/mx)*(H-16);
+ $("pgHist").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Progress over time"><polyline fill="none" stroke="var(--teal)" stroke-width="3" points="${pts.map((p,i)=>xs(i)+","+ys(p.v)).join(" ")}"/>${pts.map((p,i)=>`<circle cx="${xs(i)}" cy="${ys(p.v)}" r="4" fill="var(--teal)"><title>${esc(p.d)}: ${p.v}%</title></circle>`).join("")}</svg><span class="pg-st">${pts[0].d}: ${pts[0].v}% → ${pts.at(-1).d}: ${pts.at(-1).v}%</span>`;}
+$("pgPdf").addEventListener("click",()=>{try{window.print();}catch{$("pgReSt").textContent="Printing is blocked in this view. Open the lab in its own tab and try again.";}});
+/* routing */
+const VTIP={grid:"Every asset against every system it needs. Click a cell to move it up a step, Shift-click to move it back. Click a name to see it in 3D.",specs:"Edit the numbers; the maths on the right updates as you type.",["3d"]:"Turn the model, measure it, and mark Size, Facing and Look.",range:"Try it in the range: drive the vehicles, or see any item at real size next to a soldier.",rules:"The design rules for this asset type.",calls:"Design calls waiting for your yes, change or no. Press Done to clear the list."};
+function viewsOf(c){const v=[["grid","Grid"],["specs","Specs"],["3d","3D view"]];v.push(["range","Test range"]);if(c.rules)v.push(["rules","Rules"]);if(c.calls.length)v.push(["calls","Jack's calls"]);return v;}
+function route(){const h=location.hash.slice(1).split("-");if(h[0]==="progress"||h[0]==="today"){if(!cat)cat=LAB.categories[0].id;view=h[0];
+ $("cats").innerHTML=TODAYTAB(view==="today")+LAB.categories.map(x=>`<a href="#${x.id}-grid" title="${esc(x.name)}">${esc(x.name)}${catOpen(x.id)?`<span class="n">${catOpen(x.id)}</span>`:""}</a>`).join("")+`<a href="#progress" class="${view==="progress"?"on ":""}pgtab" title="Estimated progress per area">Progress</a>`;
+ $("views").innerHTML="";for(const v of ["grid","specs","3d","range","rules","calls"])$("v-"+v).classList.remove("on");$("v-progress").classList.toggle("on",view==="progress");$("v-today").classList.toggle("on",view==="today");if(view==="today")drawToday();else drawProgress();api.cat=cat;api.view=view;api.emit("route",{cat,view});return;}
+ $("v-progress").classList.remove("on");$("v-today").classList.remove("on");const c=LAB.categories.find(x=>x.id===h[0])||LAB.categories[0];cat=c.id;
+ const vs=viewsOf(c).map(v=>v[0]);view=vs.includes(h[1])?h[1]:"grid";
+ $("cats").innerHTML=TODAYTAB(false)+LAB.categories.map(x=>`<a href="#${x.id}-${view==="calls"||view==="rules"?"grid":view}" class="${x.id===cat?"on":""}" title="${esc(x.name)}: ${x.items.length} assets">${esc(x.name)}${catOpen(x.id)?`<span class="n">${catOpen(x.id)}</span>`:""}</a>`).join("")+`<a href="#progress" class="pgtab" title="Estimated progress per area">Progress</a>`;
+ $("views").innerHTML=viewsOf(c).map(([k,l])=>{const open=k==="calls"?c.calls.filter(q=>!(O.calls[key(cat,q[0])]||{}).done).length:0;return `<a href="#${cat}-${k}" class="${k===view?"on":""}" title="${esc(VTIP[k]||l)}">${l}${open?` <small>(${open} open)</small>`:""}${k==="calls"&&!open?` <small>✓ clear</small>`:""}</a>`;}).join("");
+ for(const v of ["grid","specs","3d","range","rules","calls"])$("v-"+v).classList.toggle("on",v===view);
+ draw();api.cat=cat;api.view=view;api.emit("route",{cat,view});api.emit("thumbs");}
+window.addEventListener("hashchange",route);
+function draw(){if(view==="grid")drawGrid();else if(view==="specs")drawSpecs();else if(view==="rules")$("rules").innerHTML=C().rules;else if(view==="calls")drawCalls();}
+const STIP={s0:"Nothing done yet",s1:"Designed: the plan or numbers exist",s2:"Asset made: the file exists",s3:"In the game: imported and hooked up",s4:"Tested in a match",s5:"Approved by Jack (only Jack sets this)"};
+/* grid */
+function drawGrid(){const c=C(),ST=LAB.statuses;$("gridTitle").textContent=c.name+": what each one has";$("gridNote").textContent=c.note||"";
+ $("legend").innerHTML=ST.map(s=>`<span title="${esc(STIP[s[0]]||s[2])}"><i class="dot ${s[0]}"></i>${s[2]}</span>`).join("")+`<span title="This asset doesn't need this system"><i class="dot sX"></i>Not needed</span>`;
+ const groups=[];for(const s of c.systems){const g=groups.at(-1);if(g&&g[0]===s[0])g[1]++;else groups.push([s[0],1]);}
+ let h=`<thead><tr><th></th>${groups.map(g=>`<th class="c grp" colspan="${g[1]}" title="${esc(g[0])}">${g[0]}</th>`).join("")}<th></th></tr><tr><th>${esc(c.name)}</th>${c.systems.map(s=>`<th class="c" title="${esc(s[0]+": "+s[2])}">${s[2]}</th>`).join("")}<th title="How far along it is, across every system it needs">Ready</th></tr></thead><tbody>`;
+ for(const it of c.items.filter(gFilt)){const cl=cellsOf(c,it);let pts=0,max=0;
+  h+=`<tr><td class="v" data-asset="${c.id}__${it.id}" style="--f:${F(it.fac)}"><div class="vrow">${th(c.id,it,"sm")}<div><button class="look" data-look="${it.id}" title="${it.model?"See "+esc(it.name)+" in 3D. Click the picture for the full card.":esc(it.name)+": no 3D model yet"}" ${it.model?"":"disabled"}><b>${esc(it.name)}</b>${it.model?'<span class="eye" aria-hidden="true">👁</span>':""}</button>${rvBtn(c.id,it.id)}<small>${esc(it.sub)}</small></div></div></td>`;
+  for(const s of c.systems){const st=cl[s[1]]||"s0";if(st===NA){h+=`<td><button class="cell sX" data-asset="${c.id}__${it.id}" data-i="${it.id}" data-s="${s[1]}" title="${esc(s[2])}: not needed for this one. Click to turn it back on.">n/a</button></td>`;continue;}
+   const i=Math.max(0,ST.findIndex(x=>x[0]===st));pts+=i;max+=5;h+=`<td><button class="cell ${ST[i][0]}" data-i="${it.id}" data-s="${s[1]}" data-asset="${c.id}__${it.id}" title="${esc(s[2])} — ${esc(STIP[ST[i][0]]||ST[i][2])}. Click to step forward, Shift-click to step back.">${ST[i][1]}</button></td>`;}
+  const p=max?Math.round(pts/max*100):0;h+=`<td class="pct"><div class="bar"><i style="width:${p}%"></i></div><small>${p} %</small></td></tr>`;}
+ $("grid").innerHTML=h+"</tbody>";}
+$("grid").addEventListener("click",e=>{const lk=e.target.closest(".look");if(lk&&!lk.disabled){api.pending={cat,id:lk.dataset.look};location.hash=cat+"-3d";return;}const b=e.target.closest(".cell");if(!b)return;const c=C(),it=c.items.find(x=>x.id===b.dataset.i),k=b.dataset.s,ST=LAB.statuses;
+ const cur=cellsOf(c,it)[k]||"s0";let next;if(cur===NA)next="s0";else{const i=ST.findIndex(x=>x[0]===cur)+(e.shiftKey?-1:1);next=i<0?NA:i>5?"s5":ST[i][0];}
+ const kk=key(c.id,it.id),o={...(O.cells[kk]||{})};if(next===(it.cells[k]||"s0"))delete o[k];else o[k]=next;O.cells[kk]=o;drawGrid();put("cells",kk,{v:o});});
+/* specs */
+const sel={};
+function chips(el,items,cur,fn,cid){el.innerHTML=items.map(i=>`<button class="chip ${i.id===cur?"on":""}" style="--f:${F(i.fac)}" data-id="${i.id}" ${cid?`data-asset="${cid}__${i.id}"`:""} title="${esc(i.name)}">${cid?th(cid,i,"xs"):""}${esc(i.name)}${cid?rvBtn(cid,i.id):""}</button>`).join("");el.onclick=e=>{const b=e.target.closest(".chip");if(b)fn(b.dataset.id);};}
+api.chips=chips;
+const specItems=c=>c.items.filter(i=>c.specs[i.id]);
+function drawSpecs(){const c=C(),its=specItems(c);if(!sel[c.id]||!its.find(i=>i.id===sel[c.id]))sel[c.id]=its[0]?.id;const id=sel[c.id];
+ chips($("schips"),its,id,x=>{sel[c.id]=x;drawSpecs();},c.id);
+ const s=specOf(c.id,id),ov=O.specs[key(c.id,id)]||{};
+ $("form").innerHTML=c.fields.map(([k,l,t])=>{const ch=k in ov?"ch":"";
+  if(t==="w")return `<label class="wide" title="${esc(l)}">${l}<textarea data-k="${k}" class="${ch}">${esc(s[k])}</textarea></label>`;
+  if(t.startsWith("s:"))return `<label title="${esc(l)}: pick one">${l}<select data-k="${k}" class="${ch}">${t.slice(2).split("|").map(o=>`<option ${o===s[k]?"selected":""}>${o}</option>`).join("")}</select></label>`;
+  return `<label title="${esc(l)}${ch?" (you changed this)":""}">${l}<input data-k="${k}" class="${ch}" ${t==="n"?'type="number" step="any" inputmode="decimal"':""} value="${esc(s[k])}"></label>`;}).join("");
+ drawDerived();}
+function drawDerived(){const c=C(),id=sel[c.id],s=specOf(c.id,id),it=c.items.find(i=>i.id===id);let h="";
+ if(c.derived==="vehicle"){const ms=s.top/3.6,t=d=>(d/ms+s.accel/2).toFixed(1),hits=(d,m)=>Math.ceil(s.hull/(d*m));
+  h=`<div class="card"><h3>Gate to station B (98 m)</h3><div class="big">${t(98)} s</div><div class="kv"><span>On foot (6 m/s)</span><b>${(98/6).toFixed(1)} s</b><span>Top speed</span><b>${ms.toFixed(1)} m/s</b><span>Crosses a 200 m map</span><b>${(200/ms).toFixed(1)} s</b></div></div>
+  <div class="card"><h3>Hits to destroy (${s.hull} hull)</h3><div class="kv"><span>Rivet SMG (19 × 0.2)</span><b>${hits(19,.2)}</b><span>Hammerdown (31 × 0.2)</span><b>${hits(31,.2)}</b><span>Smelter stream (72 a second)</span><b>${(s.hull/72).toFixed(1)} s</b><span>Breacher charge (85 × 2)</span><b>${hits(85,2)}</b><span>Parhelion orb (60 × 2)</span><b>${hits(60,2)}</b><span>Frag (≈100)</span><b>${hits(100,1)}</b></div></div>
+  <div class="card"><h3>Riding and ramming</h3><div class="kv"><span>Rider spread at top speed</span><b>× 2.5</b><span>Ram damage at top speed</span><b>${s.top>25?Math.round((s.top-25)*4):0}</b><span>Parked bleed</span><b>${Math.round(s.hull*.015)} / s</b></div></div>`;}
+ else if(c.derived==="weapon"){const per=(s.dmg||0)*(s.pellets||1),shots=per?Math.ceil(100/per):0,ttk=shots&&s.rpm?((shots-1)*60/s.rpm):0,hs=s.dmg&&s.head?Math.ceil(100/(s.dmg*s.head*(s.pellets||1))):0;
+  h=`<div class="card"><h3>Time to kill (100 health, body)</h3><div class="big">${shots?ttk.toFixed(2)+" s":"—"}</div><div class="kv"><span>Shots to kill, body</span><b>${shots||"—"}</b><span>Shots to kill, head</span><b>${hs||"—"}</b><span>Damage a second</span><b>${s.rpm&&per?Math.round(per*s.rpm/60):"—"}</b><span>Mag lasts</span><b>${s.mag&&s.rpm?(s.mag*60/s.rpm).toFixed(1)+" s":"—"}</b></div></div>
+  <div class="card"><h3>Against vehicles</h3><div class="kv"><span>× to vehicles</span><b>${s.slot==="Special"?2:s.slot==="Heavy"?.6:s.slot==="Marksman"?.5:.2}</b><span>Hits on a Kestrel (450)</span><b>${per?Math.ceil(450/(per*(s.slot==="Special"?2:s.slot==="Heavy"?.6:s.slot==="Marksman"?.5:.2))):"—"}</b></div></div>`;}
+ if(it?.model){const m=it.model;h+=`<div class="card"><h3>Model file</h3><div class="kv"><span>Triangles</span><b>${m.tris.toLocaleString()}</b><span>Materials</span><b>${m.mats}</b><span>Largest texture</span><b>${m.tex} px</b><span>Joints</span><b>${m.joints||"—"}</b><span>File</span><b>${m.mb} MB</b></div><p class="note" style="margin:8px 0 0;word-break:break-all">D:\\IronCanopy\\${esc(it.file||"handoff")}</p></div>`;}
+ $("derived").innerHTML=h||`<div class="card"><h3>No model yet</h3><p class="note" style="margin:0">Nothing to measure until it's made.</p></div>`;}
+$("form").addEventListener("change",e=>{const el=e.target.closest("[data-k]");if(!el)return;const c=C(),id=sel[c.id],k=el.dataset.k,f=c.fields.find(x=>x[0]===k);
+ let val=el.value;if(f[2]==="n")val=val===""?0:Number(val);const kk=key(c.id,id),o={...(O.specs[kk]||{})};if(val===c.specs[id][k])delete o[k];else o[k]=val;O.specs[kk]=o;
+ el.classList.toggle("ch",k in o);drawDerived();put("specs",kk,{v:o});api.emit("spec",{cat:c.id,id});});
+$("reset").onclick=()=>{const c=C(),kk=key(c.id,sel[c.id]);O.specs[kk]={};drawSpecs();put("specs",kk,{v:{}});api.emit("spec",{cat:c.id,id:sel[c.id]});};
+$("copy").onclick=async()=>{const c=C(),rows=[["id",...c.fields.map(f=>f[0])]];for(const i of specItems(c)){const s=specOf(c.id,i.id);rows.push([i.id,...c.fields.map(f=>s[f[0]])]);}
+ const csv=rows.map(r=>r.map(x=>/[",\n]/.test(String(x??""))?`"${String(x).replace(/"/g,'""')}"`:(x??"")).join(",")).join("\n");
+ try{await navigator.clipboard.writeText(csv);$("copied").textContent="Copied.";}catch{$("copied").textContent="Copy was blocked here.";}};
+/* calls */
+let showCleared=false;
+const callsOf=c=>c.calls.map(([id,t,img])=>({id,t,img,q:O.calls[key(c.id,id)]||{}}));
+function drawCalls(){const c=C(),all=callsOf(c),open=all.filter(x=>!x.q.done),cleared=all.length-open.length;
+ const card=x=>`<div class="call ${x.q.pick||""} ${x.q.done?"cleared":""}" data-id="${x.id}"><p>${esc(x.t)}</p>${x.img&&!x.q.done&&/^\/_blob\//.test(x.img)?`<img class="cimg" src="${esc(x.img)}" alt="" loading="lazy">`:""}<div class="b">${x.q.done?`<button data-p="undo" title="Put this call back on the list">Bring back</button>`
+  :[["yes","Yes","Approve this call"],["chg","Change","Approve with changes: say what in the note"],["no","No","Reject this call"]].map(([k,l,tt])=>`<button data-p="${k}" class="${x.q.pick===k?"on":""}" title="${tt}">${l}</button>`).join("")+`<button data-p="done" title="Done with this one: clear it from the list">Done ✓</button>`}</div>${x.q.done?"":`<textarea placeholder="Note (optional)">${esc(x.q.note||"")}</textarea>`}</div>`;
+ $("calls").innerHTML=(c.callsImg&&/^\/_blob\//.test(c.callsImg)?`<figure class="cfig"><img src="${esc(c.callsImg)}" alt="Every vehicle at real size"><figcaption>${esc(c.callsImgNote||"")}</figcaption></figure>`:"")+`<div class="ctools"><button class="btn go" data-all="done" ${open.length?"":"disabled"} title="Mark every call on this list done and clear it">✓ Done: clear ${open.length?"all "+open.length:"list"}</button><button class="btn ${showCleared?"on":""}" data-all="show" ${cleared?"":"disabled"} title="See the calls you cleared, and bring any back">Show cleared (${cleared})</button></div>`
+  +(open.length?open.map(card).join(""):`<div class="clr"><b>All clear ✓</b>Nothing waiting on you here.</div>`)
+  +(showCleared&&cleared?`<h3 style="margin:18px 0 8px">Cleared</h3>`+all.filter(x=>x.q.done).map(card).join(""):"");}
+$("calls").addEventListener("click",e=>{const ab=e.target.closest("button[data-all]");
+ if(ab){if(ab.disabled)return;const c=C();if(ab.dataset.all==="show"){showCleared=!showCleared;drawCalls();return;}
+  const now=new Date().toISOString();for(const x of callsOf(c))if(!x.q.done){const kk=key(c.id,x.id),q={...x.q,done:true,doneAt:now};O.calls[kk]=q;put("calls",kk,q);}route();return;}
+ const b=e.target.closest("button[data-p]");if(!b)return;const kk=key(cat,b.closest(".call").dataset.id),q={...(O.calls[kk]||{})};
+ if(b.dataset.p==="done"){q.done=true;q.doneAt=new Date().toISOString();}else if(b.dataset.p==="undo"){delete q.done;delete q.doneAt;}else q.pick=q.pick===b.dataset.p?"":b.dataset.p;
+ O.calls[kk]=q;put("calls",kk,q);route();});
+$("calls").addEventListener("change",e=>{if(e.target.tagName!=="TEXTAREA")return;const kk=key(cat,e.target.closest(".call").dataset.id),q={...(O.calls[kk]||{}),note:e.target.value};O.calls[kk]=q;put("calls",kk,q);});
+/* db */
+async function put(col,id,data){if(!db){$("save").textContent="Not saved: this view can't reach the lab's storage.";return;}
+ try{$("save").textContent="Saving…";await db.doc(col+"/"+id).set(data);$("save").textContent="Saved.";}catch(err){$("save").textContent="Save failed: "+String(err?.message||err).slice(0,80);}}
+async function loadDb(){const timer=setTimeout(()=>{$("save").textContent="Saved edits are slow to load; showing base values.";},10000);
+ try{db=window.claude?.use?await window.claude.use("db"):null;}catch{db=null;}
+ if(!db){clearTimeout(timer);api.dbDone=true;$("save").textContent="Showing base values (storage not available in this view).";route();return;}
+ try{for(const col of ["cells","specs","calls","qa","reviews","progress"]){const snap=await db.collection(col).get();for(const d of snap.docs){const x=d.data();O[col][d.id]=(col==="cells"||col==="specs")?{...(x.v||{})}:{...x};}}
+  clearTimeout(timer);$("save").textContent="Edits are saved for everyone with this page.";api.dbDone=true;route();api.emit("spec",{});}
+ catch(err){clearTimeout(timer);api.dbDone=true;$("save").textContent="Couldn't load saved edits: "+String(err?.message||err).slice(0,80);}}
+fetch("lab.json").then(r=>r.json()).then(j=>{LAB=j;api.lab=j;if(!location.hash)history.replaceState(null,"","#today");route();api.emit("ready");loadDb();})
+ .catch(err=>{$("save").textContent="Couldn't load lab.json: "+err;});
+setTimeout(()=>{if(!api.three){const msg="The 3D engine didn't load. Reload the page. If it keeps happening, something is blocking the page's script file.";if($("mload")&&$("mload").textContent==="Pick a model")$("mload").textContent=msg;if($("rload"))$("rload").textContent=msg;}},9000);
+}
+</script>
+
+<script type="module" src="lab3d.js"></script>
+</body></html>
