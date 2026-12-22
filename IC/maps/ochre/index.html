@@ -87,7 +87,7 @@ body{background:#07090d;color:#e9f6f3}
  <div class="mapwrap" id="wrap"><svg id="map" viewBox="-108 -93 216 186" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Top-down board of Ochre Outpost"></svg><div class="tip" id="tip"></div></div>
 
  <div class="fl top">
-  <div class="ttl"><h1>Ochre Outpost</h1><span>216 × 186 m · 6 v 6 · 3 uplinks</span></div>
+  <div class="ttl"><h1>Ochre Outpost</h1><span>216 × 186 m · 6 v 6 · 3 uplinks</span><select id="mapSel" aria-label="Choose the map" style="margin-left:10px;font:600 13px Inter,system-ui,sans-serif;color:#eaf4f1;background:#1b2622;border:1px solid #ffffff3a;border-radius:8px;padding:7px 8px;min-height:36px"><option value="ochre">Ochre Outpost</option><option value="hollow">The Hollow</option></select></div>
   <div class="tg">
    <button id="bLay" aria-pressed="true">Layers</button>
    <button id="bInfo" aria-pressed="false">Map info</button>
@@ -139,7 +139,7 @@ const LAYERS=[
  ['building','Buildings','#b8a58e',1],['cover','Cover and walls','#8d7c69',1],['prop','Props','#7a6a58',0],['nature','Rocks, crystals, plants','#4fd1b5',0],
  ['new_prop','New props (planned)','#e8a2ff',0],['light_plan','Lights (plan)','#ffb85a',0],['light_now','Lights (in level now)','#9ff0e6',0],['zone','Zones (theme)','#d6a05a',0],['new_plan','New props (proposed)','#6dff9c',0],['vignette','Dressing clusters','#ffffff',0],['road','Roads and paths (proposed)','#f0c878',0],['wall_plan','Walls and gates (proposed)','#ffffff',0],['edge_plan','Map edge and corners (proposed)','#a8673a',0],['fix','Fixes and checks','#ff5f5f',0],['sight_now','Long views: now','#ff4040',0],['sight_plan','Long views: with the plan','#ff4040',0]];
 const PICK={gun:'Gun pad',cell:'Charge cell',crate:'Supply crate',med:'Med station',jump:'Jump pad',suit:'Suit bay',grenade:'Grenade',gear:'Gear'};
-const PARTS=[
+let BW=216,BH=186,MAP='ochre',PARTS0=null,PARTS=[
  ['bases','Bases and spawns','South relay atrium, north rail depot, east flank group',[-108,-93,216,186],'spawn'],
  ['mid','Mid and uplink B','The outpost pad, 12 gun pads, crystals',[-35,-35,70,70],'objective'],
  ['landing','Landing lane, uplink A','West lane, long sightlines, ore plant at the end',[-108,-50,70,100],'objective'],
@@ -182,15 +182,15 @@ const pos=it=>{const m=notes['move__'+it.id];return m&&m.status!=='done'?[m.e,m.
 function draw(){
  svg.innerHTML='';
  const night=NIGHT;
- el('rect',{x:-108,y:-93,width:216,height:186,fill:night?'#0d1022':'#2b1f14'},svg);
- const im=el('image',{href:'img/topdown2.jpg',x:-83.175,y:-100,width:166.35,height:200,opacity:$('bgO').value/100*(night?.45:1),preserveAspectRatio:'none'},svg);
+ el('rect',{x:-BW/2,y:-BH/2,width:BW,height:BH,fill:night?'#0d1022':(D.map.ground||'#2b1f14')},svg);
+ const ph=D.map.photo||{href:'img/topdown2.jpg',x:-83.175,y:-100,w:166.35,h:200};const im=el('image',{href:ph.href,x:ph.x,y:ph.y,width:ph.w,height:ph.h,opacity:$('bgO').value/100*(night?.45:1),preserveAspectRatio:'none'},svg);
  im.style.pointerEvents='none';
- if(on.zone){const zi=el('image',{href:'img/zones.png',x:-108,y:-93,width:216,height:186,opacity:night?.2:.3,preserveAspectRatio:'none'},svg);zi.style.pointerEvents='none'}
- for(const sk of ['sight_now','sight_plan'])if(on[sk]){const si=el('image',{href:'img/'+sk+'.png',x:-108,y:-93,width:216,height:186,opacity:.85,preserveAspectRatio:'none'},svg);si.style.pointerEvents='none'}
+ if(on.zone){const zi=el('image',{href:'img/'+(D.map.img||'')+'zones.png',x:-BW/2,y:-BH/2,width:BW,height:BH,opacity:night?.2:.3,preserveAspectRatio:'none'},svg);zi.style.pointerEvents='none'}
+ for(const sk of ['sight_now','sight_plan'])if(on[sk]){const si=el('image',{href:'img/'+(D.map.img||'')+sk+'.png',x:-BW/2,y:-BH/2,width:BW,height:BH,opacity:.85,preserveAspectRatio:'none'},svg);si.style.pointerEvents='none'}
  const g=el('g',{},svg);
  on.zone_label=on.zone;
- for(let x=-100;x<=100;x+=25){el('line',{x1:x,y1:-93,x2:x,y2:93,stroke:'#ffffff14','stroke-width':.25},g);}
- for(let y=-75;y<=75;y+=25){el('line',{x1:-108,y1:y,x2:108,y2:y,stroke:'#ffffff14','stroke-width':.25},g);}
+ for(let x=-100;x<=100;x+=25){el('line',{x1:x,y1:-BH/2,x2:x,y2:BH/2,stroke:'#ffffff14','stroke-width':.25},g);}
+ for(let y=-75;y<=75;y+=25){el('line',{x1:-BW/2,y1:y,x2:BW/2,y2:y,stroke:'#ffffff14','stroke-width':.25},g);}
  const order=['edge_plan','road','nature','prop','cover','building','wall_plan','new_prop','light_now','light_plan','vehicle','pickup','spawn','spawn_plan','new_plan','vignette','zone_label','fix','objective'];
  const vis=D.items.filter(i=>on[i.layer]&&!(notes['remove__'+i.id]&&notes['remove__'+i.id].status!=='done'&&false));
  const u=vb[2]/Math.max(1,svg.clientWidth),sc=u*3.4;
@@ -234,8 +234,8 @@ function draw(){
  $('stat').textContent=`${vis.length} shown · grid 25 m · north up · ${Math.round(svg.clientWidth/vb[2]*10)/10} px per metre`;
 }
 const AR=()=>Math.max(.2,svg.clientHeight/Math.max(1,svg.clientWidth));
-function fit(){const ar=AR();let w=216*1.06,h=w*ar;if(h<186*1.12){h=186*1.12;w=h/ar}return [-w/2,-h/2,w,h]}
-function setVB(v){const F=fit(),w=Math.min(F[2],Math.max(12,v[2])),h=w*AR();const cx=Math.min(110,Math.max(-110,v[0]+v[2]/2)),cy=Math.min(95,Math.max(-95,v[1]+v[3]/2));vb=[cx-w/2,cy-h/2,w,h];draw()}
+function fit(){const ar=AR();let w=BW*1.06,h=w*ar;if(h<BH*1.12){h=BH*1.12;w=h/ar}return [-w/2,-h/2,w,h]}
+function setVB(v){const F=fit(),w=Math.min(F[2],Math.max(12,v[2])),h=w*AR();const cx=Math.min(BW/2+2,Math.max(-BW/2-2,v[0]+v[2]/2)),cy=Math.min(BH/2+2,Math.max(-BH/2-2,v[1]+v[3]/2));vb=[cx-w/2,cy-h/2,w,h];draw()}
 function zoom(f,cx,cy){cx??=vb[0]+vb[2]/2;cy??=vb[1]+vb[3]/2;const w=vb[2]*f,h=w*AR();setVB([cx-(cx-vb[0])*f,cy-(cy-vb[1])*f,w,h])}
 const toW=ev=>{const r=svg.getBoundingClientRect();return [vb[0]+(ev.clientX-r.left)/r.width*vb[2],vb[1]+(ev.clientY-r.top)/r.height*vb[3]]};
 svg.addEventListener('wheel',ev=>{ev.preventDefault();const [x,y]=toW(ev);zoom(ev.deltaY>0?1.15:1/1.15,x,y)},{passive:false});
@@ -287,15 +287,15 @@ function renderNotes(){const L=Object.entries(notes).sort((a,b)=>(b[1].at||'').l
  $('nCount').textContent=L.filter(x=>x[1].status!=='done').length||'';$('notes').innerHTML=L.length?L.map(([k,v])=>`<div class="note${v.status==='done'?' done':''}" data-k="${esc(k)}" tabindex="0"><span class="k" style="background:${(kind[v.kind]||kind.pin)[1]};color:#1d150f">${(kind[v.kind]||kind.pin)[0]}</span><b>${esc(v.name||`E ${Math.round(v.e)}, N ${Math.round(v.n)}`)}</b>${v.kind==='move'?` → E ${v.e}, N ${v.n}`:''}<div>${esc(v.text||'')}</div>${v.reply?`<div class="rep">${esc(v.reply)}</div>`:''}${v.status==='done'?'<div class="stat">done</div>':''}</div>`).join(''):'<div class="stat">No notes yet. Pick a thing or pin a spot.</div>';
  for(const n of $('notes').children)if(n.dataset.k)n.onclick=()=>showNote(n.dataset.k)}
 function renderParts(){$('parts').innerHTML=PARTS.map(p=>{const st=(parts[p[0]]||{}).status||'todo';return `<button class="part" data-p="${p[0]}" title="${esc(p[2])}"><i class="${st}"></i>${esc(p[1])}</button>`}).join('');
- for(const b of $('parts').children)b.onclick=()=>{const p=PARTS.find(x=>x[0]===b.dataset.p),was=b.classList.contains('on');for(const x of $('parts').children)x.classList.toggle('on',!was&&x===b);if(was){setVB(fit());return}LAYERS.forEach(l=>on[l[0]]=['objective','spawn','spawn_plan'].includes(l[0])||l[0]===p[4]||(p[0]==='dressing'&&['building','cover'].includes(l[0]))||(p[0]==='theme'&&['new_plan','vignette','building'].includes(l[0]))||(p[0]==='build'&&['wall_plan','edge_plan','building','cover','fix'].includes(l[0]))||(['bases','mid','landing','grove'].includes(p[0])&&['building','cover','pickup'].includes(l[0])));renderLayers();setVB(p[3][2]>=216?fit():[p[3][0],p[3][1],p[3][2],p[3][3]])}}
+ for(const b of $('parts').children)b.onclick=()=>{const p=PARTS.find(x=>x[0]===b.dataset.p),was=b.classList.contains('on');for(const x of $('parts').children)x.classList.toggle('on',!was&&x===b);if(was){setVB(fit());return}LAYERS.forEach(l=>on[l[0]]=['objective','spawn','spawn_plan'].includes(l[0])||l[0]===p[4]||(p[0]==='dressing'&&['building','cover'].includes(l[0]))||(p[0]==='theme'&&['new_plan','vignette','building'].includes(l[0]))||(p[0]==='build'&&['wall_plan','edge_plan','building','cover','fix'].includes(l[0]))||(['bases','mid','landing','grove'].includes(p[0])&&['building','cover','pickup'].includes(l[0])));renderLayers();setVB(p[3][2]>=BW?fit():[p[3][0],p[3][1],p[3][2],p[3][3]])}}
 function renderLayers(){const c={};D.items.forEach(i=>c[i.layer]=(c[i.layer]||0)+1);
  $('lays').innerHTML=LAYERS.map(l=>`<label class="lay"><input type="checkbox" data-l="${l[0]}" ${on[l[0]]?'checked':''}>${icon(l[0],l[0]==='pickup'?'crate':null,null,16)}${l[1]}<em>${c[l[0]]||0}</em><button class="only" data-o="${l[0]}" title="Show only this layer">only</button></label>`).join('');
  for(const o of $('lays').querySelectorAll('.only'))o.onclick=ev=>{ev.preventDefault();LAYERS.forEach(l=>on[l[0]]=l[0]===o.dataset.o||l[0]==='objective');renderLayers()};
  for(const i of $('lays').querySelectorAll('input'))i.onchange=()=>{on[i.dataset.l]=i.checked;try{localStorage.setItem('ochreLayers2',JSON.stringify(on))}catch(e){}draw()};draw()}
 function facts(){const c={};D.items.forEach(i=>c[i.layer]=(c[i.layer]||0)+1);const pk={};D.items.filter(i=>i.layer==='pickup').forEach(i=>pk[i.kind]=(pk[i.kind]||0)+1);
- const F=[['216 × 186 m','playable area'],['6 v 6','players'],['3','uplinks, A B C'],['8 min','day and night turn'],[c.building+c.cover,'buildings and cover'],[c.new_prop,'new prop spots'],...(D.map.buildout?[[D.map.buildout.now.over80+' → '+D.map.buildout.plan.over80+' %','spots with an 80 m+ view, now → plan'],[D.map.buildout.now.median_longest+' → '+D.map.buildout.plan.median_longest+' m','middle longest view']]:[]),[c.light_plan,'planned lights'],[c.vehicle,'vehicle pads']];
+ const F=[...(D.map.facts||[['216 × 186 m','playable area'],['6 v 6','players'],['3','uplinks, A B C'],['8 min','day and night turn']]),[c.building+c.cover,'buildings and cover'],[c.new_prop,'new prop spots'],...(D.map.buildout?[[D.map.buildout.now.over80+' → '+D.map.buildout.plan.over80+' %','spots with an 80 m+ view, now → plan'],[D.map.buildout.now.median_longest+' → '+D.map.buildout.plan.median_longest+' m','middle longest view']]:[]),[c.light_plan,'planned lights'],[c.vehicle,'vehicle pads']];
  $('facts').innerHTML=F.map(f=>`<div><b>${f[0]}</b><span>${f[1]}</span></div>`).join('');
- $('chips').innerHTML=Object.entries(pk).map(([k,n])=>`<span>${n} ${(PICK[k]||k).toLowerCase()}${n>1?'s':''}</span>`).join('')+'<span>spawn walk to B: about 13 s</span><span>lamps teal-white, crystals rose</span>'}
+ $('chips').innerHTML=Object.entries(pk).map(([k,n])=>`<span>${n} ${(PICK[k]||k).toLowerCase()}${n>1?'s':''}</span>`).join('')+(D.map.chips||['spawn walk to B: about 13 s','lamps teal-white, crystals rose']).map(c=>`<span>${esc(c)}</span>`).join('')}
 ['tSel','tMove','tPin'].forEach(id=>$(id).onclick=()=>{tool={tSel:'sel',tMove:'move',tPin:'pin'}[id];['tSel','tMove','tPin'].forEach(j=>$(j).setAttribute('aria-pressed',j===id));svg.classList.toggle('pin',tool==='pin')});
 $('zIn').onclick=()=>zoom(1/1.4);$('zOut').onclick=()=>zoom(1.4);$('zFit').onclick=()=>setVB(fit());$('bgO').oninput=draw;$('night').onclick=()=>{NIGHT=!NIGHT;$('night').setAttribute('aria-pressed',NIGHT);draw()};
 const panels={bLay:'pLay',bInfo:'pInfo',bNotes:'pNotes'};
@@ -303,7 +303,16 @@ function showPanel(p,force){const el=$(p),open=force??el.hidden;if(p!=='pLay'&&o
 for(const b in panels)$(b).onclick=()=>showPanel(panels[b]);
 $('dX').onclick=()=>{$('pDet').hidden=true;sel=null;pending=null;draw()};$('iX').onclick=()=>showPanel('pInfo',false);$('nX').onclick=()=>showPanel('pNotes',false);
 new ResizeObserver(()=>{if(D)setVB(vb[2]>=fit()[2]*.99?fit():vb)}).observe(svg);
-fetch('ochre.json').then(r=>r.json()).then(d=>{D=d;vb=fit();facts();renderParts();renderLayers();renderNotes()});
+PARTS0=PARTS;
+function loadMap(m){MAP=m;fetch(m+'.json').then(r=>r.json()).then(d=>{D=d;sel=null;pending=null;$('pDet').hidden=true;
+ BW=(D.map.size||[216,186])[0];BH=(D.map.size||[216,186])[1];PARTS=D.map.parts||PARTS0;
+ const nm=D.map.name||'Ochre Outpost';document.title='Maps lab: '+nm;document.querySelector('.ttl h1').textContent=nm;if(D.map.sub)document.querySelector('.ttl span').textContent=D.map.sub;
+ const pi=$('pInfo');pi.querySelector('h3').textContent=nm;if(D.map.blurb)pi.querySelector('p').textContent=D.map.blurb;const im=pi.querySelector('img');const ph=D.map.photo;if(m!=='ochre'){if(ph&&ph.href){im.src=ph.href;im.hidden=false}else im.hidden=true}else{im.src='img/topdown2.jpg';im.hidden=false}
+ $('mapSel').value=m;try{localStorage.setItem('mapsLabMap',m)}catch(e){}
+ vb=fit();facts();renderParts();renderLayers();renderNotes()})}
+$('mapSel').onchange=()=>loadMap($('mapSel').value);
+let m0='ochre';try{m0=localStorage.getItem('mapsLabMap')||'ochre'}catch(e){}
+loadMap(['ochre','hollow'].includes(m0)?m0:'ochre');
 (async()=>{const t=setTimeout(()=>{$('conn').textContent='Saving is not connected yet; notes stay on this screen'},10000);
  let h=null;for(let i=0;i<50&&!h;i++){if(window.claude&&typeof window.claude.use==='function')h=window.claude;else await new Promise(r=>setTimeout(r,200))}
  try{db=h?await h.use('db'):null}catch(e){db=null}
