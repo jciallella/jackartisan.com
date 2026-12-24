@@ -71,7 +71,7 @@ const S = {
 $('#tri').innerHTML = Object.entries(S).map(([k, s]) => `<a class="sd" href="#arsenal" data-f="${k}" style="--c:${s.c};--px:${s.px}"><img class="p" src="${D}side_${k}.webp" alt="${s.n} soldier" loading="lazy"><span class="c"><img class="mk" src="assets/img/faction_${k}.svg" alt=""><h3>${s.n}</h3><p>${s.p}</p><span class="m"><img src="${D}${s.m}.webp" alt="${s.ml}" loading="lazy"></span></span></a>`).join('');
 
 /* ---------- armory (names, prices and lines as in the game's own Armory) ---------- */
-const NEW = new Set(['Candle', 'Lance', 'Hammerdown', 'Smelter', 'Gilded knife', 'Trench shovel', 'Thorn claw']);
+const NEW = new Set(['Candle', 'Lance', 'Parhelion', 'Hammerdown', 'Smelter', 'Gilded knife', 'Trench shovel', 'Thorn claw']);
 const G = {
   aurelian: [['Candle', 'Sidearm', 0, 'Ten shots, then it vents.'], ['Vesper', 'SMG', 1250, 'Sprays fast up close. Light on your feet.'], ['Lattice', 'Shotgun', 1100, 'One blast clears a doorway. Short reach.'], ['Glint', 'Rifle', 1800, 'Accurate bursts at any range. The all-rounder.'], ['Bastion', 'Heavy', 2900, 'Holds a lane for a long time. Slow to move.'], ['Lance', 'Marksman', 3100, 'Beam rifle. Double damage to power suits.'], ['Parhelion', 'Special', 2400, 'Lobs a burst of light that blinds.']],
   ironwake: [['Patcher', 'Sidearm', 0, 'A rivet gun with ambitions.'], ['Rivet', 'SMG', 1050, 'Drum-fed. Cheap, loud, wide spread.'], ['Nailer', 'Shotgun', 1300, 'Brutal up close.'], ['Hammerdown', 'Heavy rifle', 2200, 'Hits hard, kicks hard.'], ['Smelter', 'Heavy', 2700, 'Short stream of slag. Leaves the ground burning.'], ['Longbore', 'Marksman', 3800, 'One heavy shot. Double damage to power suits.'], ['Breacher', 'Special', 2300, 'Sticky charges. Twice as hard on power suits.']],
@@ -134,7 +134,7 @@ $('#gear').innerHTML = [['frag', 'Frag', 'Fire and shrapnel', 'frag'], ['flash',
 near($('#bay3d'), async () => {
   const bar = $('#ld b'), ld = $('#ld'), hint = $('#hint');
   try {
-    const { mount } = await import('./bay.js?v=1'), ul = $('#bl');
+    const { mount } = await import('./bay.js?v=2'), ul = $('#bl');
     const bay = mount($('#bay3d'), { progress: (p) => { ld.style.opacity = 1; bar.style.width = p * 100 + '%'; }, done: () => { ld.style.opacity = 0; hint.textContent = 'Drag to turn'; }, fail: () => { ld.style.opacity = 0; hint.textContent = 'This model did not load. Try another.'; }, select: (i) => [...ul.children].forEach((l, j) => l.firstChild.setAttribute('aria-pressed', j === i)) });
     ul.innerHTML = bay.items.map((m) => `<li><button style="--c:${m.c}">${m.n}<small>${m.s}</small></button></li>`).join(''); ul.onclick = (e) => { const l = e.target.closest('li'); if (l) bay.pick([...ul.children].indexOf(l)); }; bay.pick(0);
   } catch (e) { ld.style.opacity = 0; hint.textContent = '3D needs a browser with WebGL.'; }
@@ -144,7 +144,15 @@ near($('#bay3d'), async () => {
 {
   const url = (window.IC_CONFIG || {}).signupEndpoint;
   if (url) {
-    $('#signup').innerHTML = `<p class="lead" style="margin-inline:auto">Playtest invites go to the list first.</p><form class="sign"><input type="hidden" name="source" value="dawnline"><input type="email" name="email" required autocomplete="email" placeholder="Your email" aria-label="Email"><button class="btn">Join the list</button><span class="ok" role="status"></span></form>`;
-    $('.sign').onsubmit = async (e) => { e.preventDefault(); const f = e.target, ok = $('.ok', f); try { const r = await fetch(url, { method: 'POST', body: new URLSearchParams(new FormData(f)), headers: { Accept: 'application/json' } }); if (!r.ok) throw 0; ok.textContent = "You're on the list."; f.reset(); } catch (_) { ok.textContent = 'That did not go through. Try again in a minute.'; } };
+    $('#signup').innerHTML = `<p class="lead" style="margin-inline:auto">Playtest invites go to the list first.</p><form class="sign"><input type="email" name="email" required autocomplete="email" placeholder="Your email" aria-label="Your email"><input type="hidden" name="_subject" value="Dawnline playtest sign-up"><input type="hidden" name="_template" value="table"><input type="hidden" name="_captcha" value="false"><input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="btn">Join the list</button><span class="ok" role="status"></span></form>`;
+    $('.sign').onsubmit = async (e) => {
+      e.preventDefault(); const f = e.target, ok = $('.ok', f), b = $('button', f); b.disabled = true; ok.textContent = 'Sending…';
+      try {
+        const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(f))) });
+        const d = await r.json().catch(() => ({})); if (!r.ok || String(d.success) !== 'true') throw 0;
+        f.reset(); ok.textContent = "You're on the list. We'll write when the playtest opens.";
+      } catch (_) { ok.textContent = 'That did not go through. Try again in a minute.'; }
+      b.disabled = false;
+    };
   }
 }
