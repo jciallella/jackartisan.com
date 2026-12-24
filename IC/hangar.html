@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hangar · Iron Canopy</title>
-<meta name="description" content="Walk the Iron Canopy hangar: every power suit, trooper, gun, grenade, vehicle and structure from the game, live in 3D.">
-<meta name="theme-color" content="#0a0d14">
+<title>Hangar · Dawnline</title>
+<meta name="description" content="Walk the Dawnline hangar: 132 power suits, soldiers, guns, blades, pods and map pieces from the game, live in 3D.">
+<meta name="theme-color" content="#07080d">
 <meta property="og:type" content="website">
-<meta property="og:title" content="The Iron Canopy hangar">
-<meta property="og:description" content="Every suit, trooper and gun from the game, live in 3D.">
-<meta property="og:image" content="https://jackartisan.com/IC/og-image.jpg"><meta property="og:url" content="https://jackartisan.com/IC/hangar.html"><link rel="canonical" href="https://jackartisan.com/IC/hangar.html">
+<meta property="og:title" content="The Dawnline hangar">
+<meta property="og:description" content="Every suit, soldier and gun from the game, live in 3D.">
+<meta property="og:image" content="https://jackartisan.com/IC/og-dawnline.jpg"><meta property="og:url" content="https://jackartisan.com/IC/hangar.html"><link rel="canonical" href="https://jackartisan.com/IC/hangar.html">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -23,10 +23,10 @@
    COLOUR and TYPE: dusk ground, glass #0F1B27 at .62, white rim, faction accent line; teal #3fe0c8 for live states. Rajdhani, as in the game.
    LAYOUT: HUD boxes: compass top centre, module under it, radar and category window top left, item feed top right, vitals bottom left, name and strip bottom centre, info and ability slots bottom right. */
 @font-face{font-family:RajdhaniIC;src:url(assets/fonts/Rajdhani-Bold.ttf);font-weight:700}
-:root{color-scheme:dark;--glass:rgba(15,27,39,.62);--rim:rgba(255,255,255,.2);--ink:#ece7e1;--dim:#a7a2a0;--teal:#3fe0c8;--acc:#3fe0c8;--m:44px}
+:root{color-scheme:dark;--glass:rgba(14,16,24,.66);--rim:rgba(255,255,255,.2);--ink:#ece7e1;--dim:#a7a2a0;--teal:#ffc46b;--acc:#ffc46b;--m:44px}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:#0a0d14;color:var(--ink);font:15px/1.5 Saira,system-ui,sans-serif;overflow:hidden}
+body{margin:0;background:#07080d;color:var(--ink);font:15px/1.5 Saira,system-ui,sans-serif;overflow:hidden}
 .hd{font-family:RajdhaniIC,Rajdhani,sans-serif;font-weight:700;line-height:1.05}
 .lbl{font:600 12px Rajdhani,sans-serif;letter-spacing:.12em;color:var(--dim)}
 button{font:inherit;color:inherit}
@@ -37,14 +37,14 @@ button{font:inherit;color:inherit}
 <body>
 
 <style>
-.sky{position:fixed;inset:0;overflow:hidden;background:radial-gradient(60% 50% at 50% 74%,rgba(63,224,200,.14),transparent 70%),radial-gradient(90% 70% at 50% 0%,#18222f,#0d121b 55%,#080b11)}
+.sky{position:fixed;inset:0;overflow:hidden;background:radial-gradient(60% 50% at 50% 74%,rgba(255,180,90,.16),transparent 70%),radial-gradient(90% 70% at 50% 0%,#1c1d28,#0d0f17 55%,#07080d)}
 .sky .rig{position:absolute;left:0;right:0;top:0;height:16vh;background:repeating-linear-gradient(90deg,transparent 0 118px,rgba(255,255,255,.05) 118px 120px);-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent)}
 .sky .wl,.sky .wr{position:absolute;top:0;bottom:0;width:22vw;background:repeating-linear-gradient(0deg,transparent 0 46px,rgba(255,255,255,.03) 46px 48px),linear-gradient(90deg,#0b1018,#111925)}
 .sky .wl{left:0;-webkit-mask:linear-gradient(90deg,#000 30%,transparent);mask:linear-gradient(90deg,#000 30%,transparent)}
 .sky .wr{right:0;-webkit-mask:linear-gradient(270deg,#000 30%,transparent);mask:linear-gradient(270deg,#000 30%,transparent)}
 .sky .wl::before,.sky .wr::before{content:"";position:absolute;top:20%;bottom:20%;width:3px;background:linear-gradient(transparent,rgba(238,138,60,.5),transparent);box-shadow:0 0 14px rgba(238,138,60,.45)}
 .sky .wl::before{right:40%}.sky .wr::before{left:40%}
-.sky .fl{position:absolute;left:-30%;right:-30%;bottom:-4%;height:55%;transform:perspective(700px) rotateX(64deg);transform-origin:50% 100%;background:repeating-linear-gradient(90deg,rgba(63,224,200,.14) 0 1px,transparent 1px 90px),repeating-linear-gradient(0deg,rgba(63,224,200,.14) 0 1px,transparent 1px 90px);-webkit-mask:radial-gradient(55% 75% at 50% 70%,#000,transparent 75%);mask:radial-gradient(55% 75% at 50% 70%,#000,transparent 75%)}
+.sky .fl{position:absolute;left:-30%;right:-30%;bottom:-4%;height:55%;transform:perspective(700px) rotateX(64deg);transform-origin:50% 100%;background:repeating-linear-gradient(90deg,rgba(255,190,110,.13) 0 1px,transparent 1px 90px),repeating-linear-gradient(0deg,rgba(255,190,110,.13) 0 1px,transparent 1px 90px);-webkit-mask:radial-gradient(55% 75% at 50% 70%,#000,transparent 75%);mask:radial-gradient(55% 75% at 50% 70%,#000,transparent 75%)}
 #c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 #c:active{cursor:grabbing}
 .xh{position:fixed;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;opacity:.28;pointer-events:none}
@@ -69,7 +69,7 @@ button{font:inherit;color:inherit}
 .pips i.on{background:var(--acc);box-shadow:0 0 8px var(--acc)}
 .chips{position:fixed;left:50%;top:184px;transform:translateX(-50%);display:flex;gap:9px}
 .chips button{min-width:44px;height:30px;padding:0 10px;border-radius:6px;border:1px solid var(--rim);background:var(--glass);backdrop-filter:blur(8px);font:700 14px RajdhaniIC,Rajdhani,sans-serif;cursor:pointer;color:var(--dim)}
-.chips button[aria-pressed=true]{color:#06231f;background:var(--c,var(--teal));border-color:transparent;box-shadow:0 0 14px var(--c,var(--teal))}
+.chips button[aria-pressed=true]{color:#1c0f02;background:var(--c,var(--teal));border-color:transparent;box-shadow:0 0 14px var(--c,var(--teal))}
 </style>
 <div class="compass" id="compass" aria-hidden="true"></div>
 <div class="heading" id="heading" aria-hidden="true">000</div>
@@ -100,7 +100,7 @@ button{font:inherit;color:inherit}
   <img class="disc" src="assets/img/hud/radar_disc.png" alt=""><img src="assets/img/hud/radar_rings.png" alt=""><img class="cone" id="rCone" src="assets/img/hud/radar_cone.png" alt=""><img id="rBezel" src="assets/img/hud/radar_bezel.png" alt=""><img class="pl" src="assets/img/hud/radar_player.png" alt=""><span id="rBlips"></span>
 </div>
 <nav class="win cats" id="cats" aria-label="Categories">
-  <a class="back" href="./"><img src="assets/img/logo2_crest.webp" alt="">Back to Iron Canopy</a>
+  <a class="back" href="./"><img src="assets/img/dl/emblem.webp" alt="">Back to Dawnline</a>
   <div id="catList"></div>
 </nav>
 
@@ -180,6 +180,8 @@ button{font:inherit;color:inherit}
 <noscript><p style="position:fixed;inset:45% 0 auto;text-align:center">Turn on JavaScript to walk the hangar.</p></noscript>
 
 <style>
+.strip{display:none!important}
+@media (max-height:1000px){.radar{display:none}.cats{top:var(--m)}}
 @media (max-width:1180px){.strip{display:none}.radar{display:none}.cats{top:var(--m)}.feed{max-height:calc(100vh - 360px)}}
 @media (max-width:900px),(max-height:620px){
   body{overflow:auto;display:flex;flex-direction:column}
@@ -203,6 +205,6 @@ button{font:inherit;color:inherit}
 }
 </style>
 <script src="config.js"></script>
-<script type="module" src="assets/hangar.js"></script>
+<script type="module" src="assets/hangar.js?v=3"></script>
 </body>
 </html>

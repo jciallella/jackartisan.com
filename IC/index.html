@@ -3,753 +3,166 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Iron Canopy</title>
-<meta name="description" content="Iron Canopy is a free-to-play first-person shooter for PC. Three factions fight each other in every match, 6 v 6 v 6: pick Assault, Heal or Tank, earn a power suit and hold the uplink. Join the list for the first playtest drop.">
-<meta name="theme-color" content="#0a0d14">
+<title>Dawnline: three armies, one moving dawn</title>
+<meta name="description" content="Dawnline is a three-way first-person shooter on a small, fast planet where a full day and night passes every 12 minutes. Coming to PC on Steam, free to play.">
+<meta name="theme-color" content="#07080d">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Iron Canopy">
-<meta property="og:description" content="Three factions. One match. Hold the signal. A free-to-play first-person shooter for PC, 6 v 6 v 6. Join the list for the first playtest drop.">
-<meta property="og:image" content="https://jackartisan.com/IC/og-image.jpg"><meta property="og:url" content="https://jackartisan.com/IC/"><link rel="canonical" href="https://jackartisan.com/IC/">
+<meta property="og:site_name" content="Dawnline">
+<meta property="og:title" content="Dawnline">
+<meta property="og:description" content="Three armies. One moving dawn. A three-way shooter for PC, in development.">
+<meta property="og:image" content="https://jackartisan.com/IC/og-dawnline.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://jackartisan.com/IC/">
+<link rel="canonical" href="https://jackartisan.com/IC/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<link rel="preload" as="image" href="assets/img/keyart_ironwake.webp">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Saira:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-/* VOICE: a frontier war trailer, dusk-lit, serious and premium.
-   IDEA: the game's own glass HUD laid over a cinematic key-art poster; the page is a drop bay.
-   PICTURE: full-bleed faction key art up top; a live 3D hangar where real game suits drop in on a call-in beam.
-   COLOUR and TYPE: dusk rose and ochre ground, glass #0F1B27, teal #3FE0C8 call-in accent; faction gold, amber, teal. Rajdhani (the HUD font) + Saira.
-   LAYOUT: hero poster, hangar, factions triptych, faction arsenal reel, uplink mode, enlist band, footer.
-   HUD LAYER (v2): the match HUD v3 rides along: floating compass that turns as you scroll, a kill feed in the hero, section pips on the right edge, accent lines on every glass window. */
-@font-face{font-family:RajdhaniIC;src:url(assets/fonts/Rajdhani-Bold.ttf);font-weight:700}
-:root{color-scheme:dark;--bg:#0a0d14;--glass:rgba(15,27,39,.62);--rim:rgba(255,255,255,.14);--ink:#ece7e1;--dim:#a9a3a0;--teal:#3fe0c8;--gold:#d9a441;--amber:#ee8a3c;--choir:#33d6c6;--rose:#e2788a}
-*{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:80px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Saira,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.hd{font-family:RajdhaniIC,Rajdhani,sans-serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0}
-h2{font-size:clamp(34px,4.4vw,52px)}
-p{margin:0}
-a{color:inherit}
-.band{padding:clamp(56px,7vw,110px) max(5vw,18px);position:relative}
-.wrap{max-width:1240px;margin:0 auto}
-.glass{background:var(--glass);border:1px solid var(--rim);border-radius:14px;backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08)}
-.glass:not(.card):not(.feedw){position:relative}
-.glass::before{content:"";position:absolute;left:14px;top:-1px;height:3px;width:min(33%,120px);border-radius:2px;background:var(--c,var(--teal));box-shadow:0 0 10px var(--c,var(--teal));pointer-events:none}
-.btn.ghost{background:rgba(15,27,39,.55);border-color:var(--rim);box-shadow:none;backdrop-filter:blur(8px)}
-.btn.ghost:hover{border-color:rgba(63,224,200,.6);box-shadow:0 0 24px rgba(63,224,200,.3)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 26px;border-radius:10px;border:1px solid rgba(63,224,200,.6);background:linear-gradient(180deg,rgba(63,224,200,.28),rgba(63,224,200,.08));color:#eafffb;font:700 18px RajdhaniIC,Rajdhani,sans-serif;letter-spacing:.04em;cursor:pointer;text-decoration:none;box-shadow:0 0 24px rgba(63,224,200,.25);transition:box-shadow .2s,transform .2s}
-.btn:hover{box-shadow:0 0 38px rgba(63,224,200,.5);transform:translateY(-1px)}
-.btn:focus-visible,button:focus-visible,input:focus-visible,.shot:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
-.lede{color:var(--dim);font-size:17px;max-width:62ch}
-.chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
-.chips li{padding:5px 12px;border-radius:999px;border:1px solid var(--rim);background:rgba(15,27,39,.55);font:600 14px Rajdhani,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#e6dfd8;backdrop-filter:blur(8px)}
-/* Sections that wait for Jack's OK: hidden unless the script at the end of the page lets them through (see config.js). */
-[data-gate]{display:none!important}
-[data-needs-jack]{outline:2px dashed #ffb347;outline-offset:-10px;padding-top:max(104px,7vw)}
-[data-needs-jack]::after{content:"DRAFT · NEEDS JACK'S OK · hidden on the public site until approved in config.js";position:absolute;top:18px;left:18px;right:18px;width:fit-content;z-index:5;padding:6px 12px;border-radius:8px;background:#ffb347;color:#1a1206;font:700 14px Rajdhani,sans-serif;letter-spacing:.06em}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@700&family=Saira:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css?v=1">
 </head>
 <body>
-
-<style>
-.nav{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;gap:22px;padding:12px max(4vw,16px);transition:background .3s}
-.nav.solid{background:rgba(10,13,20,.78);backdrop-filter:blur(12px);border-bottom:1px solid var(--rim)}
-.nav img{height:50px;width:auto;display:block}
-.nav .links{display:flex;gap:22px;margin-left:auto;font:600 17px Rajdhani,sans-serif}
-.nav .links a{text-decoration:none;opacity:.8}.nav .links a:hover{opacity:1;color:var(--teal)}
-.nav .btn{min-height:42px;padding:0 18px;font-size:16px}
-.nav .links a.hl{color:var(--teal);opacity:1;padding:0 10px;border:1px solid rgba(63,224,200,.45);border-radius:7px;box-shadow:0 0 14px rgba(63,224,200,.18)}
-.snd{width:42px;height:42px;border-radius:10px;border:1px solid var(--rim);background:rgba(15,27,39,.55);color:var(--dim);cursor:pointer;display:grid;place-items:center}
-.snd svg{width:20px;height:20px}.snd .w{opacity:.25}
-.snd[aria-pressed=true]{color:var(--teal);border-color:rgba(63,224,200,.55);box-shadow:0 0 14px rgba(63,224,200,.25)}.snd[aria-pressed=true] .w{opacity:1}
-@media(max-width:1180px){.nav .links{display:none}.nav .snd{margin-left:auto}}
-</style>
-<nav class="nav" id="nav">
-  <a href="#top" aria-label="Iron Canopy home"><img src="assets/img/ironcanopy_web_header_72h.png" srcset="assets/img/ironcanopy_web_header_72h.png 1x, assets/img/ironcanopy_web_header_144h_2x.png 2x" width="212" height="72" alt="Iron Canopy"></a>
-  <div class="links"><a href="#packs">Packs</a><a href="#world">World</a><a href="#match">Match</a><a href="#hangar">Drop bay</a><a href="#factions">Factions</a><a href="#maps">Maps</a><a href="#arsenal">Arsenal</a><a href="#field">Screens</a><a href="#faq">FAQ</a><a href="#warden" data-gate>Warden</a><a class="hl" href="hangar.html">Hangar 3D</a></div>
-  <button class="snd" id="snd" aria-pressed="false" aria-label="Sound" title="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11"/></svg></button>
-  <a class="btn" href="#enlist">Enlist</a>
+<nav class="nav" id="nav" aria-label="Main">
+  <a class="home" href="#top" aria-label="Dawnline, top of page"><img src="assets/img/dl/emblem.webp" alt="" width="640" height="385"><img src="assets/img/dl/name.webp" alt="Dawnline" width="640" height="78"></a>
+  <a class="t" href="#factions">Sides</a><a class="t" href="#arsenal">Armory</a><a class="t" href="#skins">Skins</a><a class="t" href="#maps">Maps</a><a class="t" href="#field">Screens</a><a class="t" href="#warden">Warden</a><a class="t" href="#roadmap">Progress</a>
+  <a class="btn" href="hangar.html">3D hangar</a><button id="menu" aria-expanded="false">Menu</button>
 </nav>
 
-<style>
-.hudc{position:fixed;z-index:19;left:50%;top:80px;transform:translateX(-50%);width:520px;pointer-events:none;opacity:0;transition:opacity .4s}
-.hudc.on{opacity:1}
-.hudc .strip{height:22px;background:url(assets/img/hud/compass_strip.png) 0 0/1500px 22px repeat-x;-webkit-mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);opacity:.85}
-.hudc .hdg{text-align:center;font:700 14px RajdhaniIC,Rajdhani,sans-serif;color:var(--teal);margin-top:2px}
-.hudc .sec{text-align:center;font:600 12px Rajdhani,sans-serif;letter-spacing:.14em;color:var(--dim)}
-.rail{position:fixed;z-index:19;right:22px;top:50%;transform:translateY(-50%);display:grid;gap:14px}
-.rail a{position:relative;display:block;width:12px;height:12px;transform:rotate(45deg);background:rgba(255,255,255,.18);transition:background .25s,box-shadow .25s}
-.rail a.on{background:var(--teal);box-shadow:0 0 10px var(--teal)}
-.rail a span{position:absolute;right:22px;top:50%;transform:rotate(-45deg) translate(0,-50%);transform-origin:right center;white-space:nowrap;font:600 13px Rajdhani,sans-serif;letter-spacing:.1em;color:var(--ink);opacity:0;transition:opacity .2s;pointer-events:none}
-.rail a:hover span,.rail a:focus-visible span{opacity:1}
-@media(max-width:1000px){.hudc,.rail{display:none}}
-</style>
-<div class="hudc" id="hudc" aria-hidden="true"><div class="strip" id="hstrip"></div><div class="hdg" id="hhdg">000</div><div class="sec" id="hsec">CALYX</div></div>
-<nav class="rail" id="rail" aria-label="Sections"></nav>
-
-<style>
-.hero{position:relative;min-height:100svh;display:grid;align-items:end;overflow:hidden;padding:120px max(5vw,18px) clamp(40px,6vw,80px)}
-.hero .art{position:absolute;inset:0;background-size:cover;background-position:center 30%;opacity:0;transform:scale(1.06);transition:opacity 1.6s ease,transform 9s linear}
-.hero .art.on{opacity:1;transform:scale(1.0)}
-.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,13,20,.92) 0%,rgba(10,13,20,.55) 38%,rgba(10,13,20,0) 66%),linear-gradient(0deg,var(--bg) 0%,rgba(10,13,20,0) 34%);pointer-events:none}
-#dust{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
-.hero .in{position:relative;z-index:2;max-width:1240px;width:100%;margin:0 auto;display:grid;gap:26px}
-.hero .logo{width:min(520px,82vw);filter:drop-shadow(0 12px 40px rgba(0,0,0,.6))}
-.hero h1{font-size:clamp(30px,3.6vw,46px);max-width:18ch}
-.hero .lede{color:#d6cfc9}
-.sign{display:flex;gap:10px;flex-wrap:wrap;padding:10px;max-width:560px}
-.sign input{flex:1 1 220px;min-height:48px;border-radius:10px;border:1px solid var(--rim);background:rgba(0,0,0,.35);color:var(--ink);padding:0 16px;font:16px Saira,sans-serif}
-.sign .ok{flex-basis:100%;color:var(--teal);font:600 16px Rajdhani,sans-serif;padding:2px 6px;display:none}.sign .ok.err{color:#ff9b8a}.sign .fine{flex-basis:100%;font-size:13px;color:var(--dim);padding:0 6px}.sign .fine a{color:var(--dim)}
-.pick{display:flex;gap:10px;flex-wrap:wrap}
-.pick button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 8px;border-radius:999px;border:1px solid var(--rim);background:rgba(15,27,39,.55);color:var(--ink);font:600 16px Rajdhani,sans-serif;cursor:pointer;backdrop-filter:blur(8px)}
-.pick button img{width:28px;height:28px}
-.pick button[aria-pressed=true]{border-color:var(--c);box-shadow:0 0 18px color-mix(in srgb,var(--c) 45%,transparent);background:color-mix(in srgb,var(--c) 18%,rgba(15,27,39,.6))}
-.feedw{position:absolute;z-index:3;right:max(5vw,18px);top:118px;width:330px;padding:12px 14px;display:grid;gap:2px}
-.feedw .row{display:grid;grid-template-columns:auto 56px auto;align-items:center;justify-content:space-between;gap:10px;height:34px;font:700 15px RajdhaniIC,Rajdhani,sans-serif;animation:feedin .5s ease both}
-.feedw .row img{width:56px;height:28px;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
-.feedw .row b{color:var(--a)}.feedw .row em{font-style:normal;color:var(--v);text-align:right}
-.pop{position:absolute;z-index:3;right:max(5vw,18px);top:300px;width:330px;text-align:center;font:700 16px RajdhaniIC,Rajdhani,sans-serif;letter-spacing:.14em;color:var(--teal);text-shadow:0 0 14px rgba(63,224,200,.5);animation:feedin .5s ease both}
-.pop small{display:block;font-size:22px;letter-spacing:.02em;color:#fff}
-@keyframes feedin{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
-@media(max-width:1000px){.feedw,.pop{display:none}}
-.hero .ctas{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.scrollcue{position:absolute;z-index:2;left:50%;bottom:18px;width:2px;height:40px;background:linear-gradient(var(--teal),transparent);animation:cue 2s infinite}
-@keyframes cue{0%{opacity:0;transform:translateY(-10px)}50%{opacity:1}100%{opacity:0;transform:translateY(10px)}}
-</style>
-<header class="hero" id="top">
-  <div class="art" style="background-image:url(assets/img/keyart_ironwake.webp)" data-f="ironwake"></div>
-  <div class="art" style="background-image:url(assets/img/keyart_aurelian.webp)" data-f="aurelian"></div>
-  <div class="art" style="background-image:url(assets/img/keyart_choir.webp)" data-f="choir"></div>
-  <canvas id="dust"></canvas>
-  <div class="feedw glass" id="feedw" aria-hidden="true"></div>
-  <div class="pop" id="pop" aria-hidden="true"></div>
-  <div class="in">
-    <img class="logo" src="assets/img/logo2_main.webp" alt="Iron Canopy">
-    <h1>Three factions. One match. Hold the signal.</h1>
-    <p class="lede">A free-to-play first-person shooter for PC. Three factions fight each other in every match, 6 v 6 v 6. Pick Assault, Heal or Tank, earn your power suit, and hold the uplink that tells the home worlds who owns Calyx.</p>
-    <ul class="chips" aria-label="At a glance"><li>Free to play</li><li>PC · Steam</li><li>First person</li><li>6 v 6 v 6</li></ul>
-    <form class="sign glass" id="sign1" name="enlist" method="POST" data-netlify="true" netlify-honeypot="bot-field"><input type="hidden" name="form-name" value="enlist"><input type="hidden" name="source" value="enlist-hero"><p hidden><label>Leave empty <input name="bot-field"></label></p><input type="email" name="email" required autocomplete="email" placeholder="Your email" aria-label="Email"><button class="btn">Join the first drop</button><span class="ok" role="status"></span><span class="fine">One email per drop, no spam. <a href="privacy.html">Privacy</a></span></form>
-    <div class="pick" role="group" aria-label="Choose a faction">
-      <button data-f="ironwake" style="--c:var(--amber)" aria-pressed="true"><img src="assets/img/faction_ironwake.svg" alt="">Ironwake</button>
-      <button data-f="aurelian" style="--c:var(--gold)" aria-pressed="false"><img src="assets/img/faction_aurelian.svg" alt="">Aurelian</button>
-      <button data-f="choir" style="--c:var(--choir)" aria-pressed="false"><img src="assets/img/faction_choir.svg" alt="">Verdant Choir</button>
-      <a class="btn ghost" href="hangar.html">Walk the hangar · 136 models in 3D</a>
-    </div>
-  </div>
-  <div class="scrollcue"></div>
-</header>
-
-<style>
-.packs{background:radial-gradient(70% 60% at 50% 70%,rgba(63,224,200,.10),transparent 70%),linear-gradient(#0a0d14,#0d1018);overflow:hidden}
-.packs .hd{display:flex;align-items:end;justify-content:space-between;gap:20px;flex-wrap:wrap}
-.tiers{display:flex;gap:6px;padding:4px;border-radius:12px;border:1px solid var(--rim);background:rgba(0,0,0,.3)}
-.tiers button{font:700 15px Rajdhani,sans-serif;letter-spacing:.06em;padding:8px 14px;border-radius:9px;border:0;background:none;color:var(--dim);cursor:pointer}
-.tiers button b{display:block;font:700 11px RajdhaniIC,Rajdhani,sans-serif;letter-spacing:.14em;opacity:.8}
-.tiers button[aria-pressed=true]{background:rgba(63,224,200,.14);color:var(--ink);box-shadow:inset 0 0 0 1px var(--teal)}
-.prow{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:26px;padding:54px 18px 26px;border-radius:20px;isolation:isolate;overflow:hidden;
- background:radial-gradient(90% 60% at 50% 0%,rgba(255,255,255,.07),transparent 60%),linear-gradient(180deg,#141a24 0%,#0d1119 58%,#07090e 100%);border:1px solid rgba(255,255,255,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 30px 60px rgba(0,0,0,.45)}
-.prow::before{display:none}
-.prow::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 90% at 50% 50%,transparent 55%,rgba(0,0,0,.55))}
-.pk{position:relative;display:grid;justify-items:center;text-align:center;gap:4px}
-.pk::before{content:"";position:absolute;top:-60px;left:0;width:100%;height:100%;z-index:-1;background:linear-gradient(180deg,color-mix(in srgb,var(--sl) 75%,transparent),color-mix(in srgb,var(--sl) 38%,transparent) 60%,color-mix(in srgb,var(--sl) 22%,transparent) 88%,transparent);-webkit-mask:conic-gradient(from 166deg at 50% -38%,transparent 0deg,#000 8deg,#000 20deg,transparent 28deg);mask:conic-gradient(from 166deg at 50% -38%,transparent 0deg,#000 8deg,#000 20deg,transparent 28deg);filter:blur(12px);opacity:.5;transition:opacity .6s;mix-blend-mode:screen}
-.pk::after{content:"";position:absolute;left:50%;top:calc(min(100%,300px)*0 + 66%);width:78%;max-width:240px;aspect-ratio:4/1;transform:translateX(-50%);z-index:-1;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 55%,transparent),color-mix(in srgb,var(--c) 12%,transparent) 55%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 30%,transparent) inset;transition:opacity .4s,transform .4s}
-.pk:hover::before{opacity:.9}.pk:hover::after{transform:translateX(-50%) scale(1.08)}
-.pk img{position:relative;width:100%;max-width:300px;aspect-ratio:3/4;object-fit:contain;filter:drop-shadow(0 22px 18px rgba(0,0,0,.75)) saturate(.95);transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .25s;animation:bob 5s ease-in-out infinite}
-.pk:nth-child(2) img{animation-delay:-1.2s}.pk:nth-child(3) img{animation-delay:-2.4s}.pk:nth-child(4) img{animation-delay:-3.6s}
-.pk:hover img{transform:translateY(-12px) rotate(-2deg) scale(1.04)}
-.pk img.swap{opacity:0}
-@keyframes bob{50%{translate:0 -8px}}
-.pbg{position:absolute;inset:0;z-index:-2;pointer-events:none}
-.pbg i{position:absolute;inset:-4%;background-size:cover;background-position:center 35%;opacity:0;filter:blur(2px) saturate(.9);transition:opacity 1.6s ease;transform:scale(1.04)}
-.pbg i.on{opacity:.24;animation:kb 12s ease-out forwards}
-.pbg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,17,25,.35),rgba(10,13,19,.75) 60%,#07090e)}
-@keyframes kb{from{transform:scale(1.04) translateX(0)}to{transform:scale(1.14) translateX(-2%)}}
-.prow .pk{transition:opacity .6s,filter .6s}
-.prow.auto .pk:not(.on){opacity:.55;filter:saturate(.6)}
-.prow.auto .pk.on img{transform:translateY(-14px) scale(1.06)}
-.prow.auto .pk.on::before{opacity:1}
-@media (prefers-reduced-motion:reduce){.pbg i.on{animation:none}}
-
-.pk h3{margin:0;font-size:22px}
-.pk span{font:700 12px RajdhaniIC,Rajdhani,sans-serif;letter-spacing:.14em;color:var(--c)}
-.pfacts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;justify-content:center}
-.pfacts div{padding:10px 16px;border-radius:10px;border:1px solid var(--rim);background:rgba(15,27,39,.5);font-size:15px;color:#d8d2cc}
-.pfacts b{color:var(--teal)}
-@media(max-width:820px){.prow{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (prefers-reduced-motion:reduce){.pk img{animation:none}}
-</style>
-<section class="band packs" id="packs">
-  <div class="wrap">
-    <div class="hd">
-      <div><h2>Card packs</h2><p class="lede" style="margin-top:12px">72 cards to collect. Rip a pack, flip the cards, play them in the fight.</p></div>
-      <div class="tiers" role="group" aria-label="Pack size">
-        <button data-n="3" aria-pressed="false"><b>STANDARD</b>3 cards</button>
-        <button data-n="5" aria-pressed="true"><b>RARE</b>5 cards</button>
-        <button data-n="7" aria-pressed="false"><b>EPIC</b>7 cards</button>
-      </div>
-    </div>
-    <div class="prow auto"><div class="pbg" aria-hidden="true"><i data-f="foundry" style="background-image:url(assets/img/keyart_ironwake.webp)"></i><i data-f="aurelian" style="background-image:url(assets/img/keyart_aurelian.webp)"></i><i data-f="choir" style="background-image:url(assets/img/keyart_choir.webp)"></i><i data-f="any" style="background-image:url(assets/img/calyx_ochre.webp)"></i></div>
-      <div class="pk" style="--c:var(--amber);--sl:#ff8a3c"><img data-f="foundry" src="assets/img/packs/pack_foundry_5.webp" alt="Ironwake Foundry card pack"><span>IRONWAKE</span><h3>Foundry pack</h3></div>
-      <div class="pk" style="--c:var(--gold);--sl:#f4f1ea"><img data-f="aurelian" src="assets/img/packs/pack_aurelian_5.webp" alt="Aurelian card pack"><span>AURELIAN</span><h3>Aurelian pack</h3></div>
-      <div class="pk" style="--c:var(--choir);--sl:#46c8ff"><img data-f="choir" src="assets/img/packs/pack_choir_5.webp" alt="Choir card pack"><span>CHOIR</span><h3>Choir pack</h3></div>
-      <div class="pk" style="--c:#c9a46a;--sl:#ffd23c"><img data-f="any" src="assets/img/packs/pack_any_5.webp" alt="Any-faction card pack"><span>ANY SIDE</span><h3>Open pack</h3></div>
-    </div>
-    <div class="pfacts">
-      <div><b>Rare</b> packs hold one rare, <b>Epic</b> packs one epic</div>
-      <div>Earned by playing: match loot boxes and the battle pass</div>
-      <div>Bought with <b>Duty Scrip</b>, the free currency you earn every match</div>
-    </div>
-  </div>
-</section>
-<script>
-(()=>{const row=document.querySelector('#packs .prow');if(!row)return;const pks=[...row.querySelectorAll('.pk')],bgs=[...row.querySelectorAll('.pbg i')];let k=0,t,hold=false;
-const show=i=>{k=i;pks.forEach((p,j)=>p.classList.toggle('on',j===i));const f=pks[i].querySelector('img').dataset.f;bgs.forEach(b=>{const on=b.dataset.f===f;if(on&&!b.classList.contains('on')){b.classList.remove('on');void b.offsetWidth}b.classList.toggle('on',on)})};
-const tick=()=>{if(!hold)show((k+1)%pks.length)};show(0);
-const red=matchMedia('(prefers-reduced-motion:reduce)').matches;if(!red)t=setInterval(tick,5000);
-pks.forEach((p,i)=>{p.addEventListener('mouseenter',()=>{hold=true;show(i)});p.addEventListener('mouseleave',()=>{hold=false})});})();
-(()=>{const bs=document.querySelectorAll('#packs .tiers button');bs.forEach(b=>b.addEventListener('click',()=>{bs.forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));const n=b.dataset.n;document.querySelectorAll('#packs .pk img').forEach(im=>{im.classList.add('swap');setTimeout(()=>{im.src='assets/img/packs/pack_'+im.dataset.f+'_'+n+'.webp';im.onload=()=>im.classList.remove('swap')},180)})}));
-['3','7'].forEach(n=>['foundry','aurelian','choir','any'].forEach(f=>{const i=new Image();i.loading='lazy';setTimeout(()=>{i.src='assets/img/packs/pack_'+f+'_'+n+'.webp'},2500)}))})();
-</script>
-
-<style>
-.world{background:linear-gradient(var(--bg),#0f0d15)}
-.world .g{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,5vw,70px);align-items:center}
-.world .pic{position:relative;aspect-ratio:4/3;border-radius:16px;overflow:hidden;border:1px solid var(--rim);background:radial-gradient(90% 70% at 60% 30%,#2a2340,#0b0c14)}
-.world .pic img.env{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:drift 24s ease-in-out infinite alternate}
-.world .pic::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(8,10,16,.55),rgba(8,10,16,0) 40%);pointer-events:none}
-.world .pic .cap{position:absolute;z-index:1;left:14px;bottom:12px;font:600 13px Rajdhani,sans-serif;letter-spacing:.08em;color:#e8e1da}
-@keyframes drift{from{transform:scale(1.02)}to{transform:scale(1.1) translateX(-2%)}}
-.facts{display:grid;gap:18px;margin-top:26px}
-.facts div{padding-left:16px;border-left:2px solid var(--teal)}
-.facts b{display:block;font:700 22px RajdhaniIC,Rajdhani,sans-serif}
-.facts span{color:var(--dim);font-size:15px}
-@media(max-width:820px){.world .g{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="band world" id="world">
-  <div class="wrap g">
+<main>
+<section class="hero" id="top">
+  <div class="nightside"><picture><source media="(max-width:900px)" srcset="assets/img/dl/hero_m.webp"><img class="bg" src="assets/img/dl/hero.webp" srcset="assets/img/dl/hero_1280.webp 1280w,assets/img/dl/hero.webp 2560w" sizes="100vw" alt="" fetchpriority="high"></picture></div>
+  <div class="lit" id="lit"><picture><source media="(max-width:900px)" srcset="assets/img/dl/hero_m.webp"><img class="bg" src="assets/img/dl/hero.webp" srcset="assets/img/dl/hero_1280.webp 1280w,assets/img/dl/hero.webp 2560w" sizes="100vw" alt="A soldier in worn white armor at first light. The battle and the line of dawn are mirrored in the visor."></picture></div>
+  <canvas id="embers" aria-hidden="true"></canvas>
+  <div class="in w">
     <div>
-      <h2>Welcome to Calyx</h2>
-      <p class="lede" style="margin-top:14px">A dusk-red mesa world under a ringed giant, rich in teal crystal and claimed three times over. The weapons-industrial houses got here first; the rails, relays and drop pods came with them.</p>
-      <div class="facts">
-        <div><b>Buy round, every life</b><span>Earn cash on kills and bounties, then spend it in the Armory before you redeploy.</span></div>
-        <div><b>Supply drops from the sky</b><span>Buy in the middle of a fight and your order falls in a pod a few steps ahead of you. Ammo, armor and charge cells come down the same way.</span></div>
-        <div><b>Power suits you earn</b><span>Kills, assists and uplink time fill your Suit Charge. At full, a frame drops from orbit.</span></div>
-        <div><b>Free to play, first person</b><span>Coming to PC on Steam. Few keys, deep matches: knowing the enemy's tools matters as much as knowing your own.</span></div>
+      <h1>Fight for the light</h1>
+      <p class="lead">A three-way shooter on a small, fast planet. A whole day and night goes by every 12 minutes, and three armies want the same ground.</p>
+      <div class="act"><a class="btn" href="hangar.html">Walk the 3D hangar</a><a class="lnk" href="#turn">See a day go by</a></div>
+    </div>
+    <dl class="fx"><div><dt>Match</dt><dd>6 v 6 v 6</dd></div><div><dt>View</dt><dd>First person</dd></div><div><dt>On</dt><dd>PC, Steam</dd></div><div><dt>Price</dt><dd>Free to play</dd></div></dl>
+  </div>
+</section>
+<div class="dawn" aria-hidden="true"></div>
+
+<section class="turn" id="turn" aria-label="A day in 12 minutes">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div class="in w">
+    <div><h2>One day,<br>12 minutes</h2></div>
+    <div>
+      <div class="now" aria-live="off"><b id="phN">Dawnline</b><span id="phT">0:00</span><p id="phP"></p></div>
+      <div class="dial"><input id="dial" type="range" min="0" max="11.99" step="0.01" value="0" aria-label="Time of day, in minutes"><div class="ph" id="ph"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sides" id="factions">
+  <div class="w hds"><h2>Three armies</h2><p class="lead" style="margin:0">All three are in every match, each with its own guns.</p></div>
+  <div class="tri" id="tri"></div>
+</section>
+
+<section id="match">
+  <div class="w">
+    <h2>How you win</h2>
+    <div class="modes">
+      <div class="mode">
+        <h3>Uplink, 6 v 6 v 6</h3><p>Three stations, one live at a time. First side to 75 points takes it.</p>
+        <div class="race" id="race" role="img" aria-label="A race to 75 points between Choir, Ironwake and Aurelian"><div style="--c:var(--ch);--v:41"><span>Choir</span><i></i><b>41</b></div><div style="--c:var(--iw);--v:36"><span>Ironwake</span><i></i><b>36</b></div><div style="--c:var(--au);--v:28"><span>Aurelian</span><i></i><b>28</b></div></div>
+        <ol class="stp"><li><b>Take it</b><span>Grab the live station and start sending. The whole map hears it.</span></li><li><b>Cut it</b><span>The other two have seconds to break in and shut it off.</span></li><li><b>Move</b><span>It goes dark, another lights up, and nobody knows which.</span></li></ol>
+      </div>
+      <div class="mode">
+        <h3>Free-for-all <span class="new">Next</span></h3><p>Fifteen players, any skin, no friends. First to 30.</p>
+        <ol class="stp"><li><b>Kill</b><span>3 points for the last shot.</span></li><li><b>Assist</b><span>1 point for helping.</span></li><li><b>Where</b><span>Sporefall, a rainforest in a hole in a mountain.</span></li></ol>
+        <h3 style="margin-top:56px">Power suits</h3><p>Fill your suit charge with kills, assists and uplink time. Press T, and your suit falls out of the sky.</p>
       </div>
     </div>
-    <div class="pic"><img class="env" src="assets/img/calyx_ochre.webp" width="1280" height="717" loading="lazy" alt="The Ochre outpost on Calyx: white survey modules stacked against red canyon walls, teal crystals and crimson growths along a rail line"><span class="cap">Ochre Outpost · concept art</span></div>
   </div>
 </section>
 
-<style>
-.match{background:linear-gradient(#0f0d15,#16131f)}
-.sides{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:24px;font:700 clamp(20px,2.4vw,28px) RajdhaniIC,Rajdhani,sans-serif}
-.sides span{display:inline-flex;align-items:center;gap:10px}
-.sides img{width:40px;height:40px}
-.sides i{font-style:normal;color:var(--dim);font-size:.7em}
-.roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:34px}
-.role{padding:24px;display:grid;gap:10px;align-content:start}
-.role .ri{width:46px;height:46px;background:var(--teal);-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat;filter:drop-shadow(0 0 8px rgba(63,224,200,.5))}
-.role .seats{font:600 14px Rajdhani,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}
-.role h3{font-size:34px}
-.role p{font-size:15px;color:var(--dim)}
-.role .calls{font:600 15px Rajdhani,sans-serif;border-top:1px solid var(--rim);padding-top:10px}
-@media(max-width:820px){.roles{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="band match" id="match">
-  <div class="wrap">
-    <h2>6 v 6 v 6. Every match.</h2>
-    <p class="lede" style="margin-top:12px">Aurelian, Ironwake and the Verdant Choir all drop into the same fight, six soldiers a side. Your whole squad wears your faction's colours, and every squad fields two of each role.</p>
-    <div class="sides" role="img" aria-label="Aurelian against Ironwake against the Verdant Choir">
-      <span style="color:var(--gold)"><img src="assets/img/faction_aurelian.svg" alt="">Aurelian</span><i>v</i>
-      <span style="color:var(--amber)"><img src="assets/img/faction_ironwake.svg" alt="">Ironwake</span><i>v</i>
-      <span style="color:var(--choir)"><img src="assets/img/faction_choir.svg" alt="">Verdant Choir</span>
-    </div>
-    <div class="roles">
-      <article class="role glass"><span class="ri" style="--i:url(assets/img/roles/ui_icon_role_assault.svg)" aria-hidden="true"></span><span class="seats">2 per squad</span><h3>Assault</h3><p>Fast on foot and first into the fight. Break the line, take the station, start the send.</p><span class="calls">Calls in a Skirmisher frame</span></article>
-      <article class="role glass"><span class="ri" style="--i:url(assets/img/roles/ui_icon_role_heal.svg)" aria-hidden="true"></span><span class="seats">2 per squad</span><h3>Heal</h3><p>Squadmates who stay close to you mend. Keep the push alive long enough to finish the job.</p><span class="calls">Calls in a Support frame</span></article>
-      <article class="role glass"><span class="ri" style="--i:url(assets/img/roles/ui_icon_role_tank.svg)" aria-hidden="true"></span><span class="seats">2 per squad</span><h3>Tank</h3><p>Soaks the hits that would drop anyone else, and holds the ground the squad needs.</p><span class="calls">Calls in a Tank frame</span></article>
-    </div>
+<section class="arm" id="arsenal" data-f="aurelian">
+  <div class="w"><div class="hrow"><h2>The Armory</h2><div class="pick" id="apick" role="group" aria-label="Side"></div></div>
+    <div class="g"><ul class="gl" id="gl"></ul><div class="st" id="st" aria-live="polite"></div></div>
+  </div>
+  <div class="gear" id="gear" tabindex="0" aria-label="Gear and drops"></div>
+</section>
+
+<section class="skins" id="skins">
+  <div class="w hrow"><div><h2>Pick a skin</h2><p class="lead">Tap one to see it full size, next to the power suit it calls down.</p></div><div class="pick" id="spick" role="group" aria-label="Side"></div></div>
+  <div class="line" id="line"><div class="floor"></div><button class="arrow l" aria-label="Back">‹</button><div class="row" id="row" tabindex="0" aria-label="Skins and power suits"></div><button class="arrow r" aria-label="More">›</button><div class="dawn" aria-hidden="true"></div></div>
+</section>
+
+<section class="maps" id="maps">
+  <div class="w"><h2>Five places to fight</h2></div>
+  <div class="cmp" id="cmp"><img src="assets/img/dl/sf_day.webp" alt="Sporefall by day: giant glowing mushrooms in a green cave" loading="lazy"><img class="n" src="assets/img/dl/sf_night.webp" alt="The same spot at night, lit teal by the plants" loading="lazy"><i></i><b class="a">Day</b><b class="z">Night</b><input type="range" min="2" max="98" value="50" aria-label="Slide between day and night"></div>
+  <div class="w sf">
+    <div><h3>Sporefall <span class="new">New</span></h3><p style="margin-top:14px">A rainforest in a hole in a mountain. The plants make the light here: gold by day, teal by night. In between, every mushroom lets go at once and you can see about 115 feet.</p></div>
+    <div class="nums"><div><b>15</b>players, no sides</div><div><b>15</b>jump pads</div><div><b>16,750</b>plants</div></div>
+  </div>
+  <div class="w"><div class="mps" id="mps"></div></div>
+</section>
+
+<section class="field" id="field">
+  <div class="w"><div class="hrow"><h2>On your screen</h2><div class="tabs" id="tabs" role="tablist" aria-label="Screens"></div></div><div class="scr" id="scr"></div><p class="cap" id="cap"></p></div>
+</section>
+
+<section class="bay" id="hangar">
+  <div class="w"><div class="hrow"><div><h2>Turn it over</h2><p class="lead">Real models from the game, live in your browser.</p></div><a class="btn" href="hangar.html">All 132 in the hangar</a></div>
+    <div class="g"><div class="cv"><canvas id="bay3d" aria-label="3D model, drag to turn"></canvas><div class="ld" id="ld"><b></b></div><p class="hint" id="hint">Drag to turn</p></div><ul id="bl"></ul></div>
   </div>
 </section>
 
-<style>
-.hangar{background:radial-gradient(60% 55% at 50% 78%,rgba(63,224,200,.16) 0%,rgba(63,224,200,0) 70%),radial-gradient(90% 70% at 50% 0%,#18222f 0%,#0d121b 55%,#080b11 100%);overflow:hidden;padding-bottom:0;isolation:isolate}
-.hangar .bay{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.hangar .bay .rig{position:absolute;left:0;right:0;top:0;height:120px;background:linear-gradient(180deg,rgba(255,255,255,.05),transparent),repeating-linear-gradient(90deg,transparent 0 118px,rgba(255,255,255,.06) 118px 120px);border-bottom:1px solid rgba(255,255,255,.06);-webkit-mask:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent);mask:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent)}
-.hangar .bay .rig::after{content:"";position:absolute;left:50%;bottom:-1px;width:min(560px,60vw);height:3px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,var(--teal),transparent);box-shadow:0 0 22px var(--teal);opacity:.7}
-.hangar .bay .wall{position:absolute;top:0;bottom:0;width:22vw;max-width:340px;background:repeating-linear-gradient(0deg,transparent 0 46px,rgba(255,255,255,.035) 46px 48px),linear-gradient(90deg,#0b1018,#111925);opacity:.9}
-.hangar .bay .wall.l{left:0;-webkit-mask:linear-gradient(90deg,#000 40%,transparent);mask:linear-gradient(90deg,#000 40%,transparent)}
-.hangar .bay .wall.r{right:0;-webkit-mask:linear-gradient(270deg,#000 40%,transparent);mask:linear-gradient(270deg,#000 40%,transparent)}
-.hangar .bay .wall::before{content:"";position:absolute;top:18%;bottom:18%;width:3px;background:linear-gradient(transparent,rgba(238,138,60,.55),transparent);box-shadow:0 0 14px rgba(238,138,60,.5)}
-.hangar .bay .wall.l::before{right:34%}.hangar .bay .wall.r::before{left:34%}
-.hangar .bay .shaft{position:absolute;left:50%;top:-6%;width:min(260px,34vw);height:92%;transform:translateX(-50%);background:url(assets/img/beam.webp) center/100% 100%;opacity:.22;mix-blend-mode:screen;animation:breathe 5s ease-in-out infinite}
-.hangar .bay .floor{position:absolute;left:-30%;right:-30%;bottom:-6%;height:62%;transform:perspective(700px) rotateX(64deg);transform-origin:50% 100%;background:repeating-linear-gradient(90deg,rgba(63,224,200,.16) 0 1px,transparent 1px 90px),repeating-linear-gradient(0deg,rgba(63,224,200,.16) 0 1px,transparent 1px 90px);-webkit-mask:radial-gradient(55% 75% at 50% 70%,#000,transparent 75%);mask:radial-gradient(55% 75% at 50% 70%,#000,transparent 75%)}
-.hangar .bay .pad{position:absolute;left:50%;bottom:5%;width:min(580px,76vw);aspect-ratio:3/1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(63,224,200,.22),rgba(63,224,200,.05) 60%,transparent);border:1px solid rgba(63,224,200,.25);box-shadow:0 0 60px rgba(63,224,200,.15) inset}
-.hangar .bay .vig{position:absolute;inset:0;background:linear-gradient(180deg,#080b11 0%,transparent 22%,transparent 80%,#0a0d14 100%)}
-@media(max-width:800px){.hangar .bay .wall{display:none}}
-.hangar .head{position:relative;z-index:2;display:grid;gap:12px}
-.stage{position:relative;z-index:1;height:min(78vh,760px);min-height:460px;margin-top:-20px}
-#hc{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y}
-#hc:active{cursor:grabbing}
-.card{position:absolute;z-index:3;left:max(0px,calc((100% - 1240px)/2));bottom:40px;width:min(380px,92%);padding:20px 22px;display:grid;gap:10px}
-.card .role{font:600 15px Rajdhani,sans-serif;color:var(--c,var(--teal))}
-.card h3{font-size:40px}
-.card .row{display:grid;grid-template-columns:7.5em 1fr;gap:4px 10px;font-size:15px}
-.card .row b{font:600 15px Rajdhani,sans-serif;color:var(--dim)}
-.tabs{position:absolute;z-index:3;right:max(0px,calc((100% - 1240px)/2));top:24px;display:grid;gap:8px;width:min(230px,44%)}
-.tabs button{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border-radius:10px;border:1px solid var(--rim);background:rgba(15,27,39,.6);color:var(--ink);font:700 18px RajdhaniIC,Rajdhani,sans-serif;text-align:left;cursor:pointer;backdrop-filter:blur(10px)}
-.tabs button small{margin-left:auto;font:500 13px Saira,sans-serif;color:var(--dim)}
-.tabs button[aria-selected=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 20%,rgba(15,27,39,.7));box-shadow:0 0 20px color-mix(in srgb,var(--c) 35%,transparent)}
-.load{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);font:600 16px Rajdhani,sans-serif;color:var(--teal);text-align:center}
-.load i{display:block;width:180px;height:3px;margin:8px auto 0;background:rgba(255,255,255,.12);border-radius:2px;overflow:hidden}
-.load i b{display:block;height:100%;width:0;background:var(--teal);transition:width .15s}
-.bayrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px}
-.bayrow a.k{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border-radius:9px;border:1px solid var(--rim);background:rgba(15,27,39,.55);text-decoration:none;font:600 15px Rajdhani,sans-serif;backdrop-filter:blur(8px)}
-.bayrow a.k img{width:18px;height:18px}
-.bayrow a.k b{color:var(--teal);font-family:RajdhaniIC,Rajdhani,sans-serif}
-.bayrow a.k:hover{border-color:rgba(63,224,200,.55)}
-.hint{position:absolute;z-index:3;right:max(18px,calc((100% - 1240px)/2));bottom:40px;font-size:13px;color:var(--dim)}
-@media(max-width:700px){.stage{height:auto;min-height:0;display:flex;flex-direction:column}#hc{position:relative;height:62vh}.tabs{position:relative;top:auto;right:auto;width:100%;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));padding:0 0 12px}.card{position:relative;left:auto;bottom:auto;width:100%;margin:0 0 30px}.hint{display:none}}
-</style>
-<section class="band hangar" id="hangar">
-  <div class="bay" aria-hidden="true"><div class="rig"></div><div class="wall l"></div><div class="wall r"></div><div class="floor"></div><div class="pad"></div><div class="shaft"></div><div class="vig"></div></div>
-  <div class="wrap head">
-    <h2>The drop bay</h2>
-    <p class="lede">These are the real in-game models. Fill your Suit Charge from kills and uplink time, press T, and one of nine frames falls out of orbit onto your position. Drag to turn it.</p>
-    <div class="bayrow">
-      <a class="btn" href="hangar.html">Open the full hangar</a>
-      <a class="k" href="hangar.html#scepter"><img src="assets/img/hud/cat_suits.png" alt=""><b>10</b> suits</a>
-      <a class="k" href="hangar.html#aurelian"><img src="assets/img/hud/cat_troopers.png" alt=""><b>9</b> troopers</a>
-      <a class="k" href="hangar.html#candle"><img src="assets/img/hud/cat_guns.png" alt=""><b>21</b> guns</a>
-      <a class="k" href="hangar.html#frag"><img src="assets/img/hud/cat_gear.png" alt=""><b>10</b> blades and grenades</a>
-      <a class="k" href="hangar.html#heal_aurelian"><img src="assets/img/hud/cat_troopers.png" alt=""><b>6</b> role gear</a>
-      <a class="k" href="hangar.html#vest"><img src="assets/img/hud/cat_gear.png" alt=""><b>7</b> pickups</a>
-      <a class="k" href="hangar.html#kestrel"><img src="assets/img/hud/cat_vehicles.png" alt=""><b>5</b> vehicles</a>
-      <a class="k" href="hangar.html#uplink_aurelian"><img src="assets/img/hud/cat_structures.png" alt=""><b>7</b> structures</a>
-      <a class="k" href="hangar.html#jn_gate"><img src="assets/img/hud/cat_structures.png" alt=""><b>52</b> map pieces</a>
-      <a class="k" href="hangar.html#husk_scepter"><img src="assets/img/hud/cat_suits.png" alt=""><b>9</b> wrecks</a>
-    </div>
-  </div>
-  <div class="wrap stage">
-    <canvas id="hc" aria-label="3D model viewer"></canvas>
-    <div class="load" id="load">Calling in frame<i><b id="bar"></b></i></div>
-    <div class="tabs" role="tablist" id="tabs"></div>
-    <div class="card glass" id="card"></div>
-    <div class="hint">Drag to rotate</div><noscript><p class="load" style="display:block">Turn on JavaScript to see the 3D models.</p></noscript>
+<section class="cards" id="packs">
+  <div class="w g"><div><h2>Cards</h2><p class="lead">72 to collect. Open a pack, flip them, and play them in the fight. You earn packs by playing.</p></div>
+  <div class="pks"><img src="assets/img/packs/pack_foundry_5.webp" alt="Ironwake card pack" loading="lazy" width="560" height="746"><img src="assets/img/packs/pack_aurelian_5.webp" alt="Aurelian card pack" loading="lazy" width="560" height="746"><img src="assets/img/packs/pack_choir_5.webp" alt="Choir card pack" loading="lazy" width="560" height="746"><img src="assets/img/packs/pack_any_5.webp" alt="Card pack for any side" loading="lazy" width="560" height="746"></div></div>
+</section>
+
+<section class="ward" id="warden">
+  <div class="w g">
+    <div><h2>No cheaters. Every match has a Warden.</h2><p class="lead">One extra seat in every match, on nobody's side. Part referee, part host of the night: knows the regulars, keeps the room fresh and shows troublemakers the door.</p><p style="margin-top:30px"><a class="btn" href="warden.html">Meet the Warden</a></p></div>
+    <div class="f"><img src="assets/img/dl/skin_wa_ironwake_warden_woman.webp" alt="" loading="lazy" width="355" height="1000"><img src="assets/img/dl/skin_wa_charter_warden_man.webp" alt="Wardens in hi-vis green" loading="lazy" width="348" height="1000"><img src="assets/img/dl/skin_wa_aurelian_warden_woman.webp" alt="" loading="lazy" width="327" height="1000"></div>
   </div>
 </section>
 
-<style>
-.facs{background:linear-gradient(#0a0d14,#120f17)}
-.facs .grid{display:flex;gap:12px;margin-top:40px;height:min(78vh,640px)}
-.fc{position:relative;flex:1 1 0;min-width:0;overflow:hidden;border-radius:16px;display:flex;flex-direction:column;justify-content:flex-end;padding:26px;border:1px solid var(--rim);isolation:isolate;transition:flex-grow .6s cubic-bezier(.2,.8,.2,1),border-color .4s;text-decoration:none;color:var(--ink)}
-.fc:hover,.fc:focus-within{flex-grow:1.9;border-color:var(--c)}
-.fc .bg{position:absolute;inset:0;background-size:cover;background-position:var(--x,60%) 30%;z-index:-3;transform:scale(1.04);transition:transform 1.6s,filter .6s;filter:saturate(.85) brightness(.8)}
-.fc:hover .bg{transform:scale(1.1);filter:saturate(1.05) brightness(1)}
-.fc::before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(0deg,rgba(8,10,16,.97) 12%,rgba(8,10,16,.55) 42%,rgba(8,10,16,0) 70%)}
-.fc::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--c);box-shadow:0 0 18px var(--c);opacity:.7}
-.fc .mk{width:52px;height:52px;filter:drop-shadow(0 0 12px var(--c))}
-.fc h3{font-size:clamp(30px,3vw,42px);margin:8px 0 6px;color:var(--c);white-space:nowrap}
-.fc p{font-size:15.5px;color:#e0d9d2;max-width:46ch;margin:0}
-.fc .guns{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;max-height:0;opacity:0;overflow:hidden;transition:max-height .6s,opacity .5s}
-.fc:hover .guns,.fc:focus-within .guns{max-height:120px;opacity:1}
-.fc .guns span{font:700 13px Rajdhani,sans-serif;letter-spacing:.04em;padding:4px 10px;border-radius:6px;border:1px solid color-mix(in srgb,var(--c) 55%,transparent);background:rgba(8,10,16,.6);color:var(--c)}
-.fc .go{margin-top:14px;font:700 15px Rajdhani,sans-serif;color:var(--c)}
-@media(max-width:900px){.facs .grid{flex-direction:column;height:auto}.fc{min-height:420px}.fc .guns{max-height:none;opacity:1}}
-</style>
-<section class="band facs" id="factions">
-  <div class="wrap">
-    <h2>Pick a side</h2>
-    <p class="lede" style="margin-top:12px">All three are in every match. Every faction fights with its own guns, its own suits and its own voice, and nobody shops from the enemy's armory.</p>
-    <div class="grid" id="fgrid"></div>
-  </div>
-</section>
-
-<style>
-.maps{background:linear-gradient(#120f17,#0c1018)}
-.maps .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:36px}
-.mp{position:relative;display:flex;flex-direction:column;border-radius:14px;overflow:hidden;border:1px solid var(--rim);background:rgba(15,27,39,.5);text-decoration:none;color:var(--ink);transition:transform .3s,border-color .3s}
-.mp:hover{transform:translateY(-5px);border-color:var(--c)}
-.mp img{width:100%;aspect-ratio:10/7;object-fit:cover;display:block}
-.mp .t{padding:14px 16px 16px;display:grid;gap:6px}
-.mp .k{font:700 13px RajdhaniIC,Rajdhani,sans-serif;letter-spacing:.14em;color:var(--c)}
-.mp h3{font-size:26px;margin:0}
-.mp p{font-size:15px;color:#cfc8c2;margin:0}
-.mp .go{font:600 15px Rajdhani,sans-serif;color:var(--c)}
-.mp .st{position:absolute;top:12px;left:12px;font:700 12px RajdhaniIC,Rajdhani,sans-serif;letter-spacing:.14em;padding:4px 9px;border-radius:6px;background:rgba(8,10,16,.75);border:1px solid var(--c);color:var(--c)}
-@media(max-width:1100px){.maps .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.maps .grid{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="band maps" id="maps">
-  <div class="wrap">
-    <h2>Four fronts</h2>
-    <p class="lede" style="margin-top:12px">Each faction defends a home map. The Basin is neutral ground where all three collide.</p>
-    <div class="grid">
-      <a class="mp" style="--c:var(--amber)" href="hangar.html#jn_smelter"><span class="st">IN BUILD</span><img src="assets/img/map_junction.webp" alt="The Junction Nine smelter tower in 3D" loading="lazy"><span class="t"><span class="k">IRONWAKE HOME</span><h3>Junction Nine</h3><p>A rail yard under a smelter tower. Long lanes down the tracks and a turntable that swings every 45 s.</p><span class="go">20 pieces in 3D →</span></span></a>
-      <a class="mp" style="--c:var(--gold)" href="hangar.html#zr_exec_tower"><span class="st">IN BUILD</span><img src="assets/img/map_zenith.webp" alt="The Zenith Reach executive tower in 3D" loading="lazy"><span class="t"><span class="k">AURELIAN HOME</span><h3>Zenith Reach</h3><p>Porcelain towers, landing pads and a sky-dock crane high above the mesa.</p><span class="go">6 pieces in 3D →</span></span></a>
-      <a class="mp" style="--c:var(--choir)" href="hangar.html#ho_great_hive"><span class="st">IN BUILD</span><img src="assets/img/map_hollow.webp" alt="The Great Hive tree of The Hollow in 3D" loading="lazy"><span class="t"><span class="k">CHOIR HOME</span><h3>The Hollow</h3><p>Hive trees you climb inside, glowing pools and a seed vault in a canyon.</p><span class="go">11 pieces in 3D →</span></span></a>
-      <a class="mp" style="--c:#9fb4c8" href="hangar.html#ba_dropship_wreck"><span class="st">IN BUILD</span><img src="assets/img/map_basin.webp" alt="The crashed dropship of The Basin in 3D" loading="lazy"><span class="t"><span class="k">THREE-WAY</span><h3>The Basin</h3><p>Three gates, three uplinks and a crashed dropship in the middle of it all.</p><span class="go">15 pieces in 3D →</span></span></a>
-    </div>
-  </div>
-</section>
-
-<style>
-.ars{background:#120f17;overflow:hidden}
-.ars .top{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
-.reel{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:34px 2px 16px;scrollbar-width:thin}
-.gun{flex:0 0 max(260px,calc((100% - 54px)/4));scroll-snap-align:start;padding:20px;display:grid;gap:6px;position:relative;overflow:hidden}
-.gun::after{content:"";position:absolute;inset:auto -20% -40% -20%;height:70%;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 30%,transparent),transparent);z-index:0;pointer-events:none}
-.gun>*{position:relative;z-index:1}
-.gun img{width:100%;aspect-ratio:2/1;object-fit:contain;filter:drop-shadow(0 14px 20px rgba(0,0,0,.6));transition:transform .4s}
-.gun:hover img{transform:scale(1.05) rotate(-2deg)}
-.gun .cls{font:600 14px Rajdhani,sans-serif;color:var(--c)}
-.gun h3{font-size:30px}
-.gun p{font-size:14px;color:var(--dim)}
-.gun .v3{font:600 14px Rajdhani,sans-serif;color:var(--teal);text-decoration:none;margin-top:4px}
-.gun .v3:hover{text-decoration:underline}
-.gun .pr{position:absolute;top:16px;right:18px;font:700 16px RajdhaniIC,Rajdhani,sans-serif;color:#fff}
-.arrows{display:flex;gap:8px}
-.arrows button{width:48px;height:48px;border-radius:10px;border:1px solid var(--rim);background:var(--glass);color:var(--ink);font-size:20px;cursor:pointer}
-</style>
-<section class="band ars" id="arsenal">
-  <div class="wrap">
-    <div class="top">
-      <div><h2>The arsenal</h2><p class="lede" style="margin-top:12px">Every faction builds its own guns, each with its own fire, sound and melee move. Seven per faction, 21 in all, the same seven slots on every side. Buy in the Armory: at base it is in your hands, in the field it falls from the sky.</p></div>
-      <div class="pick" id="apick" role="group" aria-label="Arsenal faction"></div>
-    </div>
-    <div class="reel" id="reel" tabindex="0" aria-label="Weapons"></div>
-    <div class="arrows"><button id="prev" aria-label="Previous">‹</button><button id="next" aria-label="Next">›</button></div>
-  </div>
-</section>
-
-<style>
-.up{background:linear-gradient(180deg,#120f17,#0c1418);overflow:hidden}
-.up .beam{position:absolute;left:62%;top:-10%;width:140px;height:130%;background:url(assets/img/beam.webp) center/100% 100%;opacity:.35;filter:hue-rotate(-10deg);mix-blend-mode:screen;animation:breathe 4s ease-in-out infinite;pointer-events:none}
-@keyframes breathe{50%{opacity:.6}}
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:40px}
-.step{padding:24px;display:grid;gap:10px}
-.step .n{font:700 46px RajdhaniIC,Rajdhani,sans-serif;color:var(--teal);line-height:1}
-.step h3{font-size:28px}
-.step p{font-size:15px;color:var(--dim)}
-.pips{display:flex;gap:8px;margin-top:8px}.pips i{width:14px;height:14px;transform:rotate(45deg);border:1px solid var(--teal)}.pips i.on{background:var(--teal);box-shadow:0 0 10px var(--teal)}
-@media(max-width:820px){.steps{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="band up" id="uplink">
-  <div class="beam"></div>
-  <div class="wrap" style="position:relative">
-    <h2>Uplink: send the message</h2>
-    <p class="lede" style="margin-top:12px">Three relay stations. Only one is live, and nobody knows which lights next. Plant your signal like a bomb, then hold the ground while two other factions come to cut it.</p>
-    <div class="steps">
-      <div class="step glass"><span class="n">A</span><h3>Capture</h3><p>Take the live station and start a 45 second send. The whole map hears the hum.</p></div>
-      <div class="step glass"><span class="n">B</span><h3>Cut the signal</h3><p>Both rival factions have seconds to break in and cut it. A Cut kit halves the time.</p></div>
-      <div class="step glass"><span class="n">C</span><h3>Station goes dark</h3><p>After three transmissions it dies and another lights up. Fortify where you think it lands.</p><div class="pips" aria-label="Messages sent 3 of 5"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div></div>
-    </div>
-  </div>
-</section>
-
-<style>
-.field{background:linear-gradient(#0c1418,#0f1016)}
-.shots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:36px}
-.shot{position:relative;display:block;border-radius:12px;overflow:hidden;border:1px solid var(--rim);aspect-ratio:16/9;background:#10151d;text-decoration:none}
-.shot img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
-.shot:hover img,.shot:focus-visible img{transform:scale(1.05)}
-.shot span{position:absolute;inset:auto 0 0;padding:28px 12px 10px;background:linear-gradient(0deg,rgba(8,10,16,.92),rgba(8,10,16,0));font:600 15px Rajdhani,sans-serif;color:#eee7e0}
-.field .note{margin-top:16px;font-size:13px;color:var(--dim)}
-@media(max-width:1000px){.shots{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:520px){.shots{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="band field" id="field">
-  <div class="wrap">
-    <h2>From the field</h2>
-    <p class="lede" style="margin-top:12px">Ochre Outpost, straight from the current build: three lanes, three uplinks, and a first-person view of all of it.</p>
-    <div class="shots">
-      <a class="shot" href="assets/img/shots/w1_09_hud_firefight_1920.webp" target="_blank" rel="noopener"><img src="assets/img/shots/w1_09_hud_firefight_960.webp" width="960" height="540" loading="lazy" alt="First-person view down a Glint rifle with the HUD on; the score bar shows Aurelian, Ironwake and Choir"><span>First person, three scores on the board</span></a>
-      <a class="shot" href="assets/img/shots/w1_04_uplink_dusk_1920.webp" target="_blank" rel="noopener"><img src="assets/img/shots/w1_04_uplink_dusk_960.webp" width="960" height="540" loading="lazy" alt="An uplink beam rising over the Landing Zone under a ringed planet"><span>A live uplink over the Landing Zone</span></a>
-      <a class="shot" href="assets/img/shots/w1_05_choir_spire_1920.webp" target="_blank" rel="noopener"><img src="assets/img/shots/w1_05_choir_spire_960.webp" width="960" height="540" loading="lazy" alt="A spiral chitin spire among teal crystals in the grove, a dropship overhead"><span>The Choir spire, deep in the grove</span></a>
-      <a class="shot" href="assets/img/shots/w1_02_mid_1920.webp" target="_blank" rel="noopener"><img src="assets/img/shots/w1_02_mid_960.webp" width="960" height="540" loading="lazy" alt="White survey pods, crystals and red growths in the middle lane"><span>Mid: survey pods and crystal cover</span></a>
-      <a class="shot" href="assets/img/shots/w1_06_ironwake_depot_1920.webp" target="_blank" rel="noopener"><img src="assets/img/shots/w1_06_ironwake_depot_960.webp" width="960" height="540" loading="lazy" alt="Rail depot buildings, containers and a water tower on the Ironwake side"><span>Ironwake's rail depot</span></a>
-      <a class="shot" href="assets/img/shots/w1_07_aurelian_relay_suit_bay_1920.webp" target="_blank" rel="noopener"><img src="assets/img/shots/w1_07_aurelian_relay_suit_bay_960.webp" width="960" height="540" loading="lazy" alt="A power suit standing under a concrete roof in front of the Aurelian relay atrium"><span>A power suit under the relay atrium</span></a>
-      <a class="shot" href="assets/img/shots/w1_01_landing_zone_1920.webp" target="_blank" rel="noopener"><img src="assets/img/shots/w1_01_landing_zone_960.webp" width="960" height="540" loading="lazy" alt="Boulders, containers and a survey tower across the open Landing Zone"><span>Landing Zone: long sightlines, hard cover</span></a>
-      <a class="shot" href="assets/img/shots/w1_10_hud_mid_1920.webp" target="_blank" rel="noopener"><img src="assets/img/shots/w1_10_hud_mid_960.webp" width="960" height="540" loading="lazy" alt="First-person view with a Glint rifle looking toward a rail camp past a red growth"><span>Pushing mid with a Glint</span></a>
-    </div>
-    <p class="note">Pre-alpha captures from 5 December 2026. Everything here is still being built.</p>
-  </div>
-</section>
-
-<style>
-.road{background:linear-gradient(#0a0d14,#0f1219)}
-.road .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:36px}
-.road .col{padding:20px 22px;display:grid;gap:12px;align-content:start}
-.road .col h3{margin:0;font:700 15px RajdhaniIC,Rajdhani,sans-serif;letter-spacing:.16em;color:var(--c)}
-.road ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
-.road li{position:relative;padding-left:22px;font-size:16px;color:#d8d2cc}
-.road li::before{content:"";position:absolute;left:0;top:.5em;width:10px;height:10px;border-radius:2px;border:2px solid var(--c);background:var(--fill,transparent)}
-.road .done{--c:var(--teal);--fill:var(--teal)}.road .now{--c:var(--gold)}.road .next{--c:var(--dim)}
-.road .now li::before{animation:blink 1.6s infinite}
-@keyframes blink{50%{background:var(--gold)}}
-.media{background:radial-gradient(80% 100% at 20% 0%,#1a2230,#0a0d14 70%)}
-.media .g{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;margin-top:36px}
-.tv{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;border:1px solid var(--rim);background:url(assets/img/keyart_ironwake.webp) center/cover;display:grid;place-items:center;text-align:center}
-.tv::before{content:"";position:absolute;inset:0;background:rgba(8,10,16,.72);backdrop-filter:blur(3px)}
-.tv>div{position:relative;display:grid;gap:10px;justify-items:center;padding:20px}
-.tv img{width:84px;opacity:.95}
-.tv b{font:700 15px RajdhaniIC,Rajdhani,sans-serif;letter-spacing:.18em;color:var(--teal)}
-.tv span{font-size:22px;font-family:Rajdhani,sans-serif;font-weight:700}
-.log{padding:20px 22px;display:grid;gap:12px;align-content:start}
-.log h3{margin:0;font-size:24px}
-.log .e{display:grid;gap:2px;padding:10px 0;border-top:1px solid var(--rim)}
-.log .e small{font:700 12px RajdhaniIC,Rajdhani,sans-serif;letter-spacing:.14em;color:var(--dim)}
-.log .e p{margin:0;font-size:15px;color:#d8d2cc}
-.faq{background:#0c0f16}
-.faq .list{display:grid;gap:10px;margin-top:30px;max-width:860px}
-.faq details{padding:0 20px;border-radius:12px}
-.faq summary{cursor:pointer;list-style:none;padding:16px 0;font:700 20px Rajdhani,sans-serif;display:flex;justify-content:space-between;gap:12px}
-.faq summary::after{content:"+";color:var(--teal);font-size:24px;line-height:1}
-.faq details[open] summary::after{content:"–"}
-.faq details p{margin:0 0 16px;color:#cfc8c2}
-.press{background:linear-gradient(#0c0f16,#0a0d14)}
-.press .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:36px}
-.press .bx{padding:22px;display:grid;gap:14px;align-content:start}
-.press .bx h3{margin:0;font-size:26px}
-.press .bx p{margin:0;color:#cfc8c2}
-.dl{display:flex;flex-wrap:wrap;gap:10px}
-.dl a{display:flex;align-items:center;gap:10px;padding:8px 12px 8px 8px;border-radius:10px;border:1px solid var(--rim);background:rgba(0,0,0,.25);color:var(--ink);text-decoration:none;font:600 15px Rajdhani,sans-serif}
-.dl a:hover{border-color:var(--teal)}
-.dl img{width:54px;height:36px;object-fit:contain;background:#0a0d14;border-radius:6px}
-.soon{display:inline-block;font:700 12px RajdhaniIC,Rajdhani,sans-serif;letter-spacing:.14em;color:var(--dim);border:1px dashed var(--dim);border-radius:6px;padding:3px 8px}
-@media(max-width:900px){.road .cols,.media .g,.press .g{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="band road" id="roadmap">
-  <div class="wrap">
-    <h2>Where it stands</h2>
-    <p class="lede" style="margin-top:12px">The game is built. Now it gets sharp.</p>
+<section class="road" id="roadmap">
+  <div class="w"><h2>Where it stands</h2><p class="lead">Still being built. Everything on this page is from the project itself, and all of it can change.</p>
     <div class="cols">
-      <div class="col glass done"><h3>DONE</h3><ul><li>Three factions in every match, 6 v 6 v 6</li><li>Uplinks to capture, send and cut</li><li>21 guns, 9 power suits, Assault, Heal and Tank</li><li>Ochre Outpost, playable</li></ul></div>
-      <div class="col glass now"><h3>NOW</h3><ul><li>Weapon feel and balance</li><li>Four home maps</li><li>Supply drops from the sky</li><li>HUD and menu polish</li></ul></div>
-      <div class="col glass next"><h3>NEXT</h3><ul><li>Closed playtest, list first</li><li>First trailer</li><li>Steam page</li></ul></div>
+      <div style="--c:#5fdc98"><h3>Done</h3><ul><li>Three-way matches, 6 v 6 v 6</li><li>Uplinks you take, send from and cut</li><li>Four maps in the engine</li><li>New Armory, scoreboard, death and match end screens</li></ul></div>
+      <div style="--c:var(--gold)"><h3>Now</h3><ul><li>Sporefall, the first free-for-all map</li><li>Every gun rebuilt by hand, one at a time</li><li>Skins rebuilt from the ground up</li><li>Online play between PCs</li></ul></div>
+      <div style="--c:#8d96a8"><h3>Next</h3><ul><li>Closed playtest</li><li>First trailer</li><li>Steam page</li></ul></div>
     </div>
   </div>
 </section>
 
-<section class="band media" id="media">
-  <div class="wrap">
-    <h2>Trailer and devlog</h2>
-    <div class="g">
-      <div class="tv"><div><img src="assets/img/logo2_crest.webp" alt=""><b>FIRST TRAILER</b><span>In production</span><a class="btn ghost" href="#enlist">Get it first</a></div></div>
-      <div class="log glass"><h3>Devlog</h3>
-        <div class="e"><small>6 DEC 2026</small><p>Four map kits and the role gear land in the hangar.</p></div>
-        <div class="e"><small>5 DEC 2026</small><p>Three-way matches, Heal and Tank roles, first field captures.</p></div>
-        <div class="e"><small>MORE SOON</small><p>Build notes as the playtest gets closer.</p></div>
-      </div>
+<section id="faq">
+  <div class="w two">
+    <div><h2>Questions</h2><div style="margin-top:34px">
+      <details><summary>When can I play?</summary><p>There is no date yet. A closed playtest comes first.</p></details>
+      <details><summary>What do I need?</summary><p>A PC. It is coming to Steam and it is free to play.</p></details>
+      <details><summary>How do I get guns?</summary><p>You start each match with money and earn more from kills, bounties and uplinks. Spend it at your own side's Armory. Buy away from base and it drops to you in a pod.</p></details>
+    </div></div>
+    <div id="press"><h2>Build log</h2><div class="log">
+      <div><b>23 Dec</b><p>Fifteen new models: grenades, armor, pods and a melee weapon for each side. Sporefall gets its forest.</p></div>
+      <div><b>22 Dec</b><p>The game gets its name and logo. New Armory and a new death screen.</p></div>
+      <div><b>21 Dec</b><p>Map layouts redone for The Basin and Junction Nine.</p></div></div>
+      <h3 style="font-size:28px;margin-top:44px">Logo and art</h3>
+      <div class="dl"><a class="lnk" href="assets/img/dl/logo_flat.webp" download="dawnline_logo.webp">Logo</a><a class="lnk" href="assets/img/dl/emblem.webp" download="dawnline_emblem.webp">Emblem</a><a class="lnk" href="assets/img/dl/hero.webp" download="dawnline_key_art.webp">Key art</a></div>
     </div>
   </div>
 </section>
 
-<section class="band faq" id="faq">
-  <div class="wrap">
-    <h2>Questions</h2>
-    <div class="list">
-      <details class="glass"><summary>What is Iron Canopy?</summary><p>A tactical shooter where three factions fight in every match, 6 v 6 v 6, over uplinks you capture and send from.</p></details>
-      <details class="glass"><summary>How do power suits work?</summary><p>Earn Suit Charge from kills and uplink time, press T, and a frame drops from orbit onto your position.</p></details>
-      <details class="glass"><summary>How do I get guns?</summary><p>Every match starts you with money. Spend it at your own faction's Armory: seven guns per side. Buy away from base and it drops to you from the sky.</p></details>
-      <details class="glass"><summary>When can I play?</summary><p>Playtest invites go to the email list first.</p></details>
-      <details class="glass"><summary>What platforms?</summary><p>PC first, on Steam.</p></details>
-    </div>
+<section class="end" id="enlist">
+  <img class="bg" src="assets/img/dl/hero_1280.webp" alt="" loading="lazy">
+  <div class="in"><img src="assets/img/dl/logo.webp" alt="Dawnline" width="900" height="701" loading="lazy">
+    <div id="signup"><p class="lead" style="margin-inline:auto">Playtest sign-up opens here later.</p><p style="margin-top:26px"><a class="btn" href="hangar.html">Walk the 3D hangar</a></p></div>
   </div>
 </section>
+</main>
+<footer><img src="assets/img/dl/name.webp" alt="Dawnline" width="640" height="78"><span>In development for PC. © 2026 Jack Artisan</span><a href="hangar.html">Hangar</a><a href="warden.html">Warden</a><a href="#roadmap">Progress</a><a href="privacy.html">Privacy</a></footer>
 
-<section class="band press" id="press">
-  <div class="wrap">
-    <h2>Press and community</h2>
-    <div class="g">
-      <div class="bx glass"><h3>Press kit</h3><p>Full kit with fact sheet and screenshots <span class="soon">COMING SOON</span>. For now, take the logo and key art.</p>
-        <div class="dl">
-          <a href="assets/img/logo2_main.webp" download><img src="assets/img/logo2_main.webp" alt="">Logo</a>
-          <a href="assets/img/logo2_crest.webp" download><img src="assets/img/logo2_crest.webp" alt="">Crest</a>
-          <a href="assets/img/keyart_aurelian.webp" download><img src="assets/img/keyart_aurelian.webp" alt="">Aurelian art</a>
-          <a href="assets/img/keyart_ironwake.webp" download><img src="assets/img/keyart_ironwake.webp" alt="">Ironwake art</a>
-          <a href="assets/img/keyart_choir.webp" download><img src="assets/img/keyart_choir.webp" alt="">Choir art</a>
-        </div></div>
-      <div class="bx glass"><h3>Community</h3><p>Discord and socials <span class="soon">COMING SOON</span>. Join the list and you'll hear first.</p><div><a class="btn" href="#enlist">Join the list</a></div></div>
-    </div>
-  </div>
-</section>
-
-<style>
-.warden{--w:#59FF00;background:radial-gradient(70% 50% at 80% 10%,rgba(89,255,0,.08),transparent 70%),linear-gradient(#0b0f0c,#090c10)}
-.warden h2 em{font-style:normal;color:var(--w)}
-.warden .k{font:700 12px RajdhaniIC,Rajdhani,sans-serif;letter-spacing:.18em;color:var(--w)}
-.wtop{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
-.wship{position:relative;border-radius:16px;overflow:hidden;border:1px solid rgba(89,255,0,.25)}
-.wship img.s{display:block;width:100%}
-.wship .mk{position:absolute;left:16px;top:16px;width:56px;filter:drop-shadow(0 0 12px rgba(89,255,0,.6))}
-.wship .cap{position:absolute;left:16px;bottom:12px;font:600 13px Rajdhani,sans-serif;letter-spacing:.08em;color:#dfe8dc}
-.wtrait{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:22px}
-.wtrait div{padding:12px 14px;border-radius:10px;border:1px solid rgba(89,255,0,.18);background:rgba(89,255,0,.04)}
-.wtrait b{display:block;font:700 17px Rajdhani,sans-serif;color:#eaf5e4}
-.wtrait span{font-size:14px;color:var(--dim)}
-.wsub{margin-top:64px}
-.wsub h3{font-size:30px;margin:6px 0 4px}
-.wsub>p{color:var(--dim);margin:0 0 18px}
-.menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.sp{position:relative;padding:16px 16px 14px;border-radius:12px;border:1px solid var(--rim);background:linear-gradient(160deg,rgba(89,255,0,.07),rgba(15,27,39,.4) 55%);transition:transform .3s,border-color .3s}
-.sp:hover{transform:translateY(-4px);border-color:var(--w)}
-.sp i{font-style:normal;font-size:22px}
-.sp b{display:block;font:700 19px Rajdhani,sans-serif;margin:4px 0 2px;color:#eef6ea}
-.sp span{font-size:14px;color:#c9d2c6}
-.sp small{position:absolute;right:12px;top:12px;font:700 11px RajdhaniIC,Rajdhani,sans-serif;letter-spacing:.12em;color:var(--w)}
-.ladder{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.ladder span{display:flex;align-items:center;gap:7px;padding:8px 12px;border-radius:8px;border:1px solid var(--rim);background:rgba(0,0,0,.3);font:700 15px Rajdhani,sans-serif}
-.ladder span img{width:18px;filter:invert(73%) sepia(91%) saturate(1000%) hue-rotate(50deg)}
-.ladder em{color:var(--dim);font-style:normal}
-.ladder span:last-child{border-color:#ff5a4f;color:#ff8a80}
-.wshot{margin-top:18px;border-radius:14px;overflow:hidden;border:1px solid var(--rim)}
-.wshot img{display:block;width:100%}
-.badges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.bdg{display:grid;justify-items:center;text-align:center;gap:8px;padding:22px 16px;border-radius:14px;border:1px solid var(--rim);background:rgba(15,27,39,.45)}
-.bdg .im{height:120px;display:grid;place-items:center}
-.bdg img{max-height:120px;max-width:120px;filter:drop-shadow(0 8px 20px rgba(89,255,0,.25))}
-.bdg img.tint{height:84px;filter:invert(73%) sepia(91%) saturate(1000%) hue-rotate(50deg) drop-shadow(0 0 10px rgba(89,255,0,.5))}
-.bdg .paint{display:flex;gap:6px}.bdg .paint i{width:34px;height:84px;border-radius:6px;border:1px solid rgba(255,255,255,.2)}
-.bdg b{font:700 20px Rajdhani,sans-serif}
-.bdg span{font-size:14px;color:var(--dim)}
-.apply{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:stretch}
-.wsteps{display:grid;gap:8px;counter-reset:s}
-.wsteps div{counter-increment:s;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center;padding:12px 14px;border-radius:10px;border:1px solid var(--rim);background:rgba(0,0,0,.25)}
-.wsteps div::before{content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:2px solid var(--w);color:var(--w);font:700 16px Rajdhani,sans-serif}
-.wsteps b{font:700 17px Rajdhani,sans-serif}.wsteps span{display:block;font-size:14px;color:var(--dim)}
-.qual{padding:22px;border-radius:14px;border:1px solid rgba(89,255,0,.3);background:linear-gradient(160deg,rgba(89,255,0,.09),rgba(10,14,12,.6));display:grid;gap:12px;align-content:start}
-.qual ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
-.qual li{padding-left:24px;position:relative;font-size:15px}
-.qual li::before{content:"✓";position:absolute;left:0;color:var(--w);font-weight:700}
-.qual .btn{justify-self:start;background:var(--w);color:#0d2600;border-color:var(--w)}
-.qual small{color:var(--dim);font-size:13px}
-@media(max-width:900px){.wtop,.apply{grid-template-columns:minmax(0,1fr)}.menu{grid-template-columns:repeat(2,minmax(0,1fr))}.badges{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:520px){.menu{grid-template-columns:minmax(0,1fr)}.wtrait{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="band warden" id="warden" data-gate>
-  <div class="wrap">
-    <div class="wtop">
-      <div>
-        <span class="k">THE WARDEN</span>
-        <h2 style="margin-top:8px">No cheaters. <em>Every match has a Warden.</em></h2>
-        <p class="lede" style="margin-top:16px">One extra seat in every match belongs to the Warden, watching from the Canopy, the ship that circles high over the fight. Part referee, part host of the night: knows the regulars, calls out streaks, keeps the room fresh and shows troublemakers the door.</p>
-        <div class="wtrait">
-          <div><b>Always on</b><span>An AI Warden holds the seat around the clock. Human Wardens drop in.</span></div>
-          <div><b>Neutral</b><span>Never picks a side. Never takes a shot. Can't be shot.</span></div>
-          <div><b>Talks to you</b><span>Welcomes you in, calls the big plays, makes the announcements.</span></div>
-          <div><b>Sees everything</b><span>Replays, a suspect board, and every action logged.</span></div>
-        </div>
-      </div>
-      <div class="wship"><img class="s" src="assets/img/warden/canopy.webp" alt="The Canopy, the Warden's ship" loading="lazy"><img class="mk" src="assets/img/warden/mark.webp" alt=""><span class="cap">THE CANOPY · always overhead</span></div>
-    </div>
-
-    <div class="wsub">
-      <span class="k">THE HOUSE SPECIALS</span>
-      <h3>Every so often, the Warden shakes things up</h3>
-      <p>A five-second warning, then the whole match changes for a minute.</p>
-      <div class="menu">
-        <div class="sp"><small>60 S</small><i>💰</i><b>Happy Hour</b><span>Double cash for everyone.</span></div>
-        <div class="sp"><small>90 S</small><i>🎯</i><b>Bounty Call</b><span>$1,000 on the top player. The searchlight follows them.</span></div>
-        <div class="sp"><small>90 S</small><i>🌑</i><b>Lights Out</b><span>The map goes dark. Only muzzle flash and crystals glow.</span></div>
-        <div class="sp"><small>60 S</small><i>🌪️</i><b>Dust Storm</b><span>Sight drops to 30 metres.</span></div>
-        <div class="sp"><small>60 S</small><i>🌙</i><b>Low Gravity</b><span>Moon jumps. No fall damage.</span></div>
-        <div class="sp"><small>45 S</small><i>🔪</i><b>Knife Fight</b><span>Guns locked. Knives only, double pay.</span></div>
-        <div class="sp"><small>45 S</small><i>⚔️</i><b>Settle It</b><span>Each side's best on a lit platform. Last one standing takes $1,000.</span></div>
-        <div class="sp"><small>60 S</small><i>📦</i><b>Supply Drop</b><span>A Charter crate on neutral ground. First hands get it.</span></div>
-        <div class="sp"><small>END</small><i>⚡</i><b>Last Call</b><span>Final two minutes: Suit Charge fills twice as fast.</span></div>
-      </div>
-    </div>
-
-    <div class="wsub">
-      <span class="k">HOUSE RULES</span>
-      <h3>Cause trouble, get shown out</h3>
-      <p>The Warden goes up the ladder, one step at a time. Everyone sees the call in the kill feed.</p>
-      <div class="ladder">
-        <span>Warn</span><em>›</em><span>Mute</span><em>›</em><span><img src="assets/img/warden/frozen.webp" alt="">Freeze</span><em>›</em><span><img src="assets/img/warden/buried.webp" alt="">Bury</span><em>›</em><span>Slay</span><em>›</em><span>Kick</span><em>›</em><span>Ban</span>
-      </div>
-      <div class="wshot"><img src="assets/img/warden/hud.webp" alt="The Warden in a match: announcements, a vote-kick, frozen and buried players" loading="lazy"></div>
-    </div>
-
-    <div class="wsub">
-      <span class="k">EARN THE COLOURS</span>
-      <h3>Badges for the people in the seat</h3>
-      <p>Players see who's keeping the peace.</p>
-      <div class="badges">
-        <div class="bdg"><div class="im"><img class="tint" src="assets/img/warden/steward.webp" alt=""></div><b>Steward</b><span>Your rank badge after training. Shows on your player card.</span></div>
-        <div class="bdg"><div class="im"><img src="assets/img/warden/badge_warden.webp" alt=""></div><b>Warden badge</b><span>Earned after 10 shifts in the seat. Yours for good.</span></div>
-        <div class="bdg"><div class="im paint"><i style="background:#EEF2F7"></i><i style="background:#2a2f36"></i><i style="background:#59FF00"></i><i style="background:linear-gradient(135deg,#EEF2F7 50%,#59FF00 50%)"></i></div><b>Charter Warden paint</b><span>A suit paint only Wardens wear. Never for sale.</span></div>
-      </div>
-    </div>
-
-    <div class="wsub">
-      <span class="k">JOIN THE CREW</span>
-      <h3>Become a Warden</h3>
-      <p>Trusted players can sit in the seat. Here's the path.</p>
-      <div class="apply">
-        <div class="wsteps">
-          <div><span><b>Apply in the game</b><span>Or get invited by the head Warden.</span></span></div>
-          <div><span><b>Review</b><span>Your record and play time are checked by a person.</span></span></div>
-          <div><span><b>Training match</b><span>Spot the cheat bot, mute the spammer.</span></span></div>
-          <div><span><b>Steward</b><span>Warn, mute, flag replays, start a vote-kick.</span></span></div>
-          <div><span><b>Warden</b><span>After probation with a clean log: the full seat.</span></span></div>
-        </div>
-        <div class="qual">
-          <span class="k">WHO CAN APPLY</span>
-          <ul><li>18 or older</li><li>Account 30 days or older</li><li>50 hours on public servers</li><li>A clean record, no bans</li></ul>
-          <a class="btn" href="#enlist">Get notified when it opens</a>
-          <small>Applications open in the game once public servers go live. No schedule, no minimum hours, step down any time.</small>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<style>
-.enlist{background:linear-gradient(rgba(10,13,20,.55),rgba(10,13,20,.85)),url(assets/img/calyx_ochre.webp) center/cover no-repeat;min-height:72vh;display:grid;place-items:center;text-align:center}
-.enlist::before{content:"";position:absolute;inset:0;background:radial-gradient(50% 60% at 50% 50%,rgba(10,13,20,.6),rgba(10,13,20,.15))}
-.enlist .in{position:relative;display:grid;gap:20px;justify-items:center;max-width:640px}
-.enlist img{width:120px}
-.enlist .sign{width:100%}
-footer{padding:36px max(5vw,18px);border-top:1px solid var(--rim);display:flex;flex-wrap:wrap;gap:16px 30px;align-items:center;color:var(--dim);font-size:14px}
-footer img{height:34px;opacity:.9}
-footer .mock{margin-left:auto}
-</style>
-<section class="band enlist" id="enlist">
-  <div class="in">
-    <img src="assets/img/logo2_crest.webp" alt="">
-    <h2>Be on the first drop</h2>
-    <p class="lede">Playtest invites, faction reveals and the first match footage go to the list first.</p>
-    <form class="sign glass" id="sign2" name="enlist" method="POST" data-netlify="true" netlify-honeypot="bot-field"><input type="hidden" name="form-name" value="enlist"><input type="hidden" name="source" value="enlist-footer"><p hidden><label>Leave empty <input name="bot-field"></label></p><input type="email" name="email" required autocomplete="email" placeholder="Your email" aria-label="Email"><button class="btn">Enlist</button><span class="ok" role="status"></span><span class="fine">Unsubscribe any time. <a href="privacy.html">Privacy</a></span></form>
-  </div>
-</section>
-<footer>
-  <img src="assets/img/logo2_wordmark.webp" alt="Iron Canopy">
-  <span>Free to play · PC on Steam</span>
-  <a href="hangar.html">Hangar</a><a href="#maps">Maps</a><a href="#roadmap">Roadmap</a><a href="#faq">FAQ</a><a href="#press">Press</a><a href="privacy.html">Privacy</a><span class="mock">© 2026 Iron Canopy</span>
-</footer>
-
+<dialog id="look" aria-label="Look closer"><div class="fs" id="fs"></div><div class="ft"><div><h3 id="lkN"></h3><p id="lkP"></p></div><div><button data-d="-1" aria-label="Previous">‹</button><button data-d="1" aria-label="Next">›</button><button data-x aria-label="Close">×</button></div></div></dialog>
+<noscript><p style="padding:40px;text-align:center">Turn on JavaScript to see the Armory, skins and maps.</p></noscript>
 <script src="config.js"></script>
-<script>
-/* Sections that wait for Jack's OK (marked data-gate): shown on a public address only when their id is in
-   IC_CONFIG.approved; opened from this PC, on localhost or in the preview copy they show with a DRAFT tag. */
-(function(){var c=window.IC_CONFIG||{},ok=c.approved||[],h=location.hostname,
- review=location.protocol==='file:'||h==='localhost'||h==='127.0.0.1'||h==='[::1]'||!!c.modelsAsText;
- [].forEach.call(document.querySelectorAll('[data-gate]'),function(el){
-  var id=el.id||(el.getAttribute('href')||'').slice(1),approved=ok.indexOf(id)>-1;
-  if(!approved&&!review)return;
-  el.removeAttribute('data-gate');
-  if(!approved&&el.id)el.setAttribute('data-needs-jack','')})})();
-</script>
-<script type="module" src="assets/app.js"></script>
-
+<script type="module" src="assets/site.js?v=1"></script>
 </body>
 </html>
