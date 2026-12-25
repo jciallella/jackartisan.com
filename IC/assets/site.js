@@ -97,7 +97,7 @@ $('#gear').innerHTML = [['frag', 'Frag', 'Fire and shrapnel', 'frag'], ['flash',
 /* ---------- skins ---------- */
 {
   // [file, name, side, suit it calls down, is a power suit]. Finished 3D models only (Jack 12-25).
-  const K = [['skin_au_glasswright', 'Glasswright', 'au'], ['skin_au_premium_woman', 'Dawnspire', 'au'], ['skin_au_premium_man', 'Gilded Herald', 'au'], ['skin_au_checkmate', 'Checkmate', 'au'], ['skin_au_indigo_enamel', 'Indigo Enamel', 'au'], ['skin_au_dune_pilgrim', 'Dune Pilgrim', 'au'],
+  const K = [['skin_au_glasswright', 'Glasswright', 'au'], ['skin_au_premium_woman', 'Dawnspire', 'au'], ['skin_au_checkmate', 'Checkmate', 'au'], ['skin_au_indigo_enamel', 'Indigo Enamel', 'au'], ['skin_au_dune_pilgrim', 'Dune Pilgrim', 'au'],
     ['skin_iw_premium_woman', 'Ember Widow', 'iw'], ['skin_iw_premium_man', 'Slagwarden', 'iw'], ['skin_iw_emberglass', 'Emberglass', 'iw'], ['armor_iw_derrick', 'Derrick', 'iw', 0, 1],
     ['skin_ch_reliquary', 'Reliquary', 'ch'], ['skin_ch_premium_man', 'Thornhart', 'ch'], ['skin_ch_haymaker', 'Haymaker', 'ch'], ['armor_nt_prospector', 'Prospector', 'nt', 0, 1]];
   const C = { au: ['Aurelian', 'var(--au)'], iw: ['Ironwake', 'var(--iw)'], ch: ['Choir', 'var(--ch)'], nt: ['No side', '#d9cfc2'] };
