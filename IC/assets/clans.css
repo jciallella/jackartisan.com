@@ -1,0 +1,75 @@
+/* Clans: the clan page and the front-page strip. Built on site.css. */
+:root{--sk:#a8182c;--skl:#ff8b9b;--cream:#e2d4b4}
+
+/* war banner */
+.ch{position:relative;overflow:hidden;padding:96px 0 0;background:radial-gradient(48% 62% at 20% 34%,rgba(150,16,36,.62),transparent 72%),radial-gradient(60% 50% at 45% 70%,rgba(120,12,30,.32),transparent 75%)}
+.ch>.bg{position:absolute;right:0;top:0;width:min(44%,900px);height:100%;object-fit:cover;object-position:50% 46%;-webkit-mask:linear-gradient(90deg,transparent,#000 55%);mask:linear-gradient(90deg,transparent,#000 55%);opacity:.9}
+.ch::after{content:"";position:absolute;inset:auto 0 0;height:36%;background:linear-gradient(0deg,var(--night),transparent);pointer-events:none}
+.ch .chr{position:relative;z-index:2;display:flex;align-items:center;gap:clamp(20px,5vw,80px);min-height:580px;padding-top:24px}
+.ch .flag{width:clamp(200px,28vw,350px);flex:none;align-self:flex-start;margin-top:-24px;height:auto;transform-origin:50% 0;animation:sway 7s ease-in-out infinite}
+@keyframes sway{0%,100%{rotate:-.6deg}50%{rotate:.6deg}}
+.ch .tag{font:700 clamp(30px,3vw,42px)/1 RajdhaniIC,Rajdhani,sans-serif;color:var(--gold)}
+.ch h1{font-size:clamp(58px,9vw,132px);line-height:.88;margin-top:6px}
+.ch .lead{font-size:clamp(18px,1.6vw,23px)}
+.ch .act{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;margin-top:30px}
+.tl{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,1fr);gap:28px 24px;margin-top:34px;list-style:none;padding-block:0}
+.tl li{position:relative;border-top:2px solid var(--c);padding-top:14px}
+.tl li::before{content:"";position:absolute;left:0;top:-7px;width:12px;height:12px;background:var(--c);rotate:45deg}
+.tl b{display:block;font:700 clamp(23px,2.3vw,32px)/1.1 RajdhaniIC,Rajdhani,sans-serif}
+.tl span{font-size:14px;color:var(--dim)}
+
+/* the roster as cards */
+.deal{background:radial-gradient(60% 62% at 50% 62%,rgba(110,13,34,.55),transparent 75%)}
+.hand{display:grid;grid-template-columns:repeat(4,minmax(0,290px));justify-content:center;gap:clamp(12px,2vw,28px);margin-top:56px;padding-bottom:24px}
+.pc{position:relative;aspect-ratio:28/54;border-radius:18px;padding:10px;background:linear-gradient(160deg,#e9d3a2,#8a6a34 40%,#f3e2b8 70%,#7a5a28);box-shadow:0 30px 60px rgba(0,0,0,.6);rotate:var(--r);translate:0 var(--y);transition:rotate .25s,translate .25s,transform .12s;--mx:50%;--on:0}
+.pc:hover{rotate:0deg;translate:0 -12px}
+.pc .f{position:absolute;inset:10px;border-radius:12px;overflow:hidden;border:1px solid rgba(255,214,150,.55);background:radial-gradient(closest-side at 50% 42%,#7d1426,#1a0509 120%)}
+.pc .fig{position:absolute;left:50%;translate:-50% 0;top:6%;height:88%;width:auto;max-width:none}
+/* foil: a layer on top that only shows while the card is being turned */
+.pc .foil{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:var(--on);transition:opacity .25s;background:repeating-linear-gradient(115deg,rgba(255,255,255,0) 0 9px,rgba(255,240,210,.07) 9px 10px),linear-gradient(115deg,transparent calc(var(--mx) - 28%),rgba(110,230,255,.28) calc(var(--mx) - 10%),rgba(255,190,120,.3) var(--mx),rgba(210,130,255,.26) calc(var(--mx) + 10%),transparent calc(var(--mx) + 28%))}
+.pc .nm{position:absolute;left:0;right:0;bottom:0;padding:44px 8px 14px;text-align:center;background:linear-gradient(transparent,rgba(18,4,7,.8) 30%,#120407)}
+.pc .nm b{display:block;font:700 clamp(19px,2.1vw,29px)/1.1 RajdhaniIC,Rajdhani,sans-serif;white-space:nowrap}
+.pc .nm b i{font-style:normal;color:var(--gold)}
+.pc .nm span{font-size:14px;color:var(--dim)}
+.pc .rk{position:absolute;left:22px;top:18px;font:700 clamp(28px,3vw,40px)/.95 RajdhaniIC,Rajdhani,sans-serif;text-align:center}
+.pc .rk i{display:block;font-style:normal;color:#ff5468}
+.pc.back .f{border:2px solid rgba(226,212,180,.5);background:repeating-linear-gradient(45deg,#5a0e1c 0 10px,#4a0b17 10px 20px)}
+.pc.back img{position:absolute;left:50%;top:42%;translate:-50% -50%;width:56%;height:auto}
+
+/* what a clan gets */
+.gets{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(20px,3vw,48px);margin-top:54px}
+.gets>div{border-top:1px solid var(--line);padding-top:22px;display:flex;flex-direction:column}
+.gets .art{height:170px;display:flex;align-items:center;justify-content:center;margin-bottom:20px}
+.gets .art img{max-height:100%;width:auto}
+.gets .art .ph{width:100%;height:170px;object-fit:cover;object-position:50% 52%;border-radius:8px}
+.gets .feed{width:100%;background:rgba(0,0,0,.5);border-radius:8px;padding:16px;font:700 20px RajdhaniIC,Rajdhani,sans-serif;display:flex;justify-content:space-between;gap:10px}
+.gets .feed i{font-style:normal;color:var(--gold)}.gets .feed s{text-decoration:none;color:var(--dim)}
+.gets h3{font-size:28px}.gets p{color:var(--dim);margin-top:6px}
+.pips{display:flex;gap:5px;justify-content:center;margin-top:14px}
+.pips i{width:22px;height:9px;border-radius:2px;background:#2a2d36}
+.pips i.on{background:var(--skl);box-shadow:0 0 12px rgba(255,100,120,.7)}
+
+.join{margin-top:var(--gap);padding:clamp(60px,9vw,120px) 24px;text-align:center;background:radial-gradient(50% 100% at 50% 100%,rgba(140,16,36,.55),transparent 75%)}
+.join img{width:96px;margin:0 auto 18px}
+.join .lead{margin-inline:auto}
+
+/* front-page strip */
+.cstrip{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(28px,6vw,100px);align-items:center;max-width:1300px}
+.cstrip .flag{width:clamp(150px,20vw,270px);height:auto}
+.cstrip .act{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;margin-top:30px}
+
+@media (max-width:900px){
+  .ch>.bg{width:100%;opacity:.28;-webkit-mask:linear-gradient(#000 40%,transparent);mask:linear-gradient(#000 40%,transparent)}
+  .ch .chr{flex-direction:column;text-align:center;min-height:0;gap:26px}
+  .ch .flag{align-self:center;width:min(230px,56vw);margin-top:-20px}
+  .ch .act{justify-content:center}
+  .tl{grid-template-columns:1fr 1fr}
+  .hand{grid-template-columns:repeat(2,minmax(0,240px))}
+  .gets{grid-template-columns:1fr 1fr}
+  .pc{rotate:0deg;translate:0 0}
+}
+@media (max-width:560px){
+  .gets{grid-template-columns:1fr}
+  .cstrip{grid-template-columns:1fr;text-align:center;justify-items:center}.cstrip .act{justify-content:center}
+  .pc{border-radius:12px;padding:6px}.pc .f{inset:6px;border-radius:8px}.pc .rk{left:13px;top:11px}
+}
