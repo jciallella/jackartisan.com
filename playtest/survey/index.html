@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Playtest survey: FogWright and KEZLINE</title>
+<meta name="description" content="A quick tap-through survey about both games."><meta name="theme-color" content="#0b0f14">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+:root{--a:#ffcf5e;--glow:#ffcf5e55}
+html,body{height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0b0f14;color:#fff;line-height:1.35;overflow-x:hidden}
+.bg{position:fixed;inset:0;background:center/cover;opacity:0;transition:opacity .5s;z-index:-1}.bg.on{opacity:1}
+.bg::after{content:"";position:absolute;inset:0;background:linear-gradient(#0b0f14b0,#0b0f14d9 45%,#0b0f14f2)}
+body.kez{--a:#8dff4a;--glow:#6dff2a4d}
+main{max-width:480px;min-height:100%;margin:auto;padding:14px 16px 24px;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:12px;height:44px}
+.back{width:44px;height:44px;flex:none;border:0;background:none;color:#fff;cursor:pointer;border-radius:50%;display:grid;place-items:center}
+.bar{flex:1;height:8px;border-radius:8px;background:#ffffff26;overflow:hidden}.bar i{display:block;height:100%;width:0;border-radius:8px;background:var(--a);transition:width .35s,background .4s}
+.stage{flex:1;display:flex;flex-direction:column;justify-content:center;padding:10px 0 20px}
+.logo{display:block;width:190px;height:auto;margin:0 auto 14px;filter:drop-shadow(0 4px 12px #000)}
+h1{font-size:28px;line-height:1.14;letter-spacing:-.5px;text-align:center;font-weight:800;text-wrap:balance;outline:none}
+.sub{text-align:center;color:#d3dbe3;margin-top:8px;font-size:16px;text-wrap:balance}
+.opts{display:grid;gap:10px;margin-top:22px;grid-template-columns:1fr 1fr}.opts.one{grid-template-columns:1fr}.opts.three{grid-template-columns:repeat(3,1fr)}
+.o{position:relative;min-height:56px;padding:12px 10px;border:2px solid #ffffff38;border-radius:16px;background:#121a22d9;color:#fff;font:inherit;font-weight:700;font-size:16px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;transition:transform .12s,border-color .15s,background .15s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.o img{width:100%;height:92px;object-fit:contain;filter:drop-shadow(0 3px 6px #000a)}.three .o{font-size:14px;padding:10px 6px}.three .o img{height:78px}.o.wide img{height:64px}
+.o:active{transform:scale(.96)}.o[aria-pressed=true]{border-color:var(--a);background:#1b2732;box-shadow:0 0 0 4px var(--glow)}
+.o[aria-pressed=true]::after{content:"";position:absolute;top:-9px;right:-7px;width:24px;height:24px;border-radius:50%;background:var(--a) center/20px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2314100a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 10.5l3 3 6-7'/%3E%3C/svg%3E")}
+.rate{display:flex;justify-content:center;gap:2px;margin-top:26px}
+.rate button{flex:1;max-width:84px;border:0;background:none;padding:6px 2px;cursor:pointer;border-radius:14px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.rate img{width:100%;height:66px;object-fit:contain;filter:grayscale(1) brightness(.5);transition:filter .15s,transform .2s}.rate .lit img{filter:drop-shadow(0 0 10px var(--glow));transform:scale(1.08)}
+.ends{display:flex;justify-content:space-between;color:#d3dbe3;font-size:15px;margin:6px 6px 0}
+input,textarea{width:100%;font:inherit;font-size:17px;color:#fff;background:#121a22e6;border:2px solid #ffffff4d;border-radius:14px;padding:15px}input:focus,textarea:focus{outline:none;border-color:var(--a)}
+.field{margin-top:22px}.field textarea{min-height:76px;display:block;resize:none;margin-top:12px}
+.go{width:100%;border:0;margin-top:18px;padding:17px;border-radius:14px;background:var(--a);color:#14100a;font:inherit;font-weight:800;font-size:18px;cursor:pointer;touch-action:manipulation}.go:disabled{opacity:.45;cursor:default}
+.err{color:#ffc0b5;font-weight:600;font-size:15px;margin-top:10px;text-align:center}
+.fine{color:#c3ccd5;font-size:14px;text-align:center;margin-top:12px;text-wrap:balance}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}.trap{position:absolute;left:-9999px}
+.in{animation:in .28s ease-out}@keyframes in{from{opacity:0;transform:translateX(26px)}}.in.rev{animation-name:rev}@keyframes rev{from{opacity:0;transform:translateX(-26px)}}
+@media (max-height:640px){.logo{width:140px;margin-bottom:8px}.o img{height:64px}h1{font-size:24px}.opts{margin-top:14px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="bg" id="bf" style="background-image:url(/playtest/img/fogwright-bg.jpg)"></div><div class="bg" id="bk" style="background-image:url(/playtest/img/kezline-bg.jpg)"></div>
+<main>
+<div class="top" id="top"><button class="back" id="back" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="bar" id="bar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100"><i></i></div><span style="width:44px"></span></div>
+<div class="stage" id="stage" aria-live="polite"></div>
+<label class="trap" aria-hidden="true">Leave empty<input id="hp" tabindex="-1" autocomplete="off"></label>
+</main><script>
+const TO='https://formsubmit.co/ajax/me@jackartisan.com',KEY='playtest-survey-2';
+const OPEN=true; // Set to false once all 25 gift cards are claimed.
+const often=['Most days','A few times a week','About once a week','Only once or twice'];
+// t: rate | one (tap = next) | many (tap several, then Next)
+const Q=[
+{g:'f',t:'rate',k:'FogWright rating',q:'How much did you like FogWright?',i:'fw_heart_alive'},
+{g:'f',t:'one',k:'FogWright played',q:'How often did you play it?',o:often},
+{g:'f',t:'one',k:'FogWright furthest',q:'How far did you get?',o:[['Not past wave 5','fw_grunt'],['Waves 6 to 14','fw_brute'],['Waves 15 to 19','fw_golem'],['I won a match','fw_honors']]},
+{g:'f',t:'one',k:'FogWright favorite tower',q:'Pick your favorite tower',c:'three',o:[['Archer','fw_archer'],['Ballista','fw_ballista'],['Cannon','fw_cannon'],['Flame','fw_flame'],['Frost','fw_frost'],['Mage','fw_mage']]},
+{g:'f',t:'many',k:'FogWright best',q:'What was fun?',o:['Building the isle','The towers','The bosses','Seven Roads','The art','The music']},
+{g:'f',t:'many',k:'FogWright problems',q:'What bugged you?',o:['Confusing rules','Too hard','Too easy','Too slow','Hard to tap','Crashed or froze'],none:'Nothing, all good'},
+{g:'k',t:'rate',k:'KEZLINE rating',q:'How much did you like KEZLINE?',i:'kz_kez_crystal'},
+{g:'k',t:'one',k:'KEZLINE played',q:'How often did you play it?',o:often},
+{g:'k',t:'one',k:'KEZLINE side',q:'Whose side are you on?',o:[['The Coalition','kz_coalition_hq'],['The Brotherhood','kz_brotherhood_hq']]},
+{g:'k',t:'one',k:'KEZLINE mode',q:'How do you like to fight?',c:'one',o:['Live, in real time','Turn by turn','Both']},
+{g:'k',t:'many',k:'KEZLINE best',q:'What was fun?',o:['Building the base','The battles','The units','The story','The art','The music']},
+{g:'k',t:'many',k:'KEZLINE problems',q:'What bugged you?',o:['Confusing rules','Too hard','Too easy','Too slow','Hard to tap','Crashed or froze'],none:'Nothing, all good'},
+{g:'',t:'one',k:'Would keep playing',q:'Which one stays on your phone?',o:[['FogWright','/playtest/img/fogwright-logo'],['KEZLINE','/playtest/img/kezline-logo'],'Both','Neither'],w:1},
+{g:'',t:'end'}];
+const $=id=>document.getElementById(id),S=$('stage');let A={},n=0,busy=false;
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d){A=d.A||{};n=Math.min(d.n||0,Q.length-1)}}catch(e){}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify({A,n}))}catch(e){}};
+const src=i=>i[0]==='/'?i+'.webp':'img/'+i+'.webp';
+const btn=(o,p,w)=>{const [l,i]=[].concat(o);return `<button class="o${w?' wide':''}" data-v="${l}" aria-pressed="${p}">${i?`<img src="${src(i)}" alt="" width="220" height="180">`:''}${w&&i?'':`<span>${l}</span>`}</button>`.replace('alt=""',w&&i?`alt="${l}"`:'alt=""')};
+function go(d){if(busy)return;n=Math.max(0,Math.min(Q.length-1,n+d));keep();draw(d<0)}
+function draw(rev){
+ const q=Q[n],v=A[q.k];$('bf').classList.toggle('on',q.g!=='k');$('bk').classList.toggle('on',q.g==='k');document.body.classList.toggle('kez',q.g==='k');
+ $('back').style.visibility=n?'visible':'hidden';const pc=Math.round(n/(Q.length-1)*100);$('bar').firstChild.style.width=Math.max(4,pc)+'%';$('bar').setAttribute('aria-valuenow',pc);
+ const logo=q.g?`<img class="logo" src="/playtest/img/${q.g==='f'?'fogwright':'kezline'}-logo.webp" alt="${q.g==='f'?'FogWright':'KEZLINE'}" width="720" height="357">`:'';
+ let h=`<div class="in${rev?' rev':''}">${logo}<h1 tabindex="-1">${q.q||'Where should we send your gift card?'}</h1>`;
+ if(n===0)h+='<p class="sub">Just tap. It takes about a minute.</p>';
+ if(q.t==='rate')h+=`<div class="rate" role="group" aria-label="1 to 5">${[1,2,3,4,5].map(x=>`<button data-r="${x}" aria-label="${x} out of 5" class="${v>=x?'lit':''}"><img src="${src(q.i)}" alt="" width="180" height="200"></button>`).join('')}</div><div class="ends"><span>Not for me</span><span>Love it</span></div>`;
+ if(q.t==='one')h+=`<div class="opts ${q.c||''}">${q.o.map(o=>btn(o,[].concat(o)[0]===v,q.w)).join('')}</div>`;
+ if(q.t==='many')h+=`<p class="sub">Tap all that fit</p><div class="opts">${q.o.map(o=>btn(o,(v||[]).includes(o))).join('')}</div>${q.none?`<div class="opts one" style="margin-top:10px">${btn(q.none,(v||[]).includes(q.none))}</div>`:''}<button class="go" id="next" ${(v||[]).length?'':'disabled'}>Next</button>`;
+ if(q.t==='end')h+=`<form class="field" id="f" novalidate><input id="email" type="email" inputmode="email" autocomplete="email" maxlength="200" placeholder="Your e-mail" aria-label="Your e-mail"><textarea id="more" maxlength="1000" placeholder="Anything to add? (optional)" aria-label="Anything to add? Optional"></textarea><p class="err" id="err" role="alert" hidden></p><button class="go" id="send">Finish</button><p class="fine">Your e-mail is only used to send the gift card. The first 25 testers to finish get one, whatever they say about the games.</p></form>`;
+ S.innerHTML=h+'</div>';scrollTo(0,0);if(rev!==undefined)S.querySelector('h1').focus({preventScroll:true});
+ if(q.t==='end'){$('more').value=A.more||'';$('more').oninput=e=>{A.more=e.target.value;keep()};$('f').onsubmit=send}
+}
+const later=()=>{busy=true;setTimeout(()=>{busy=false;go(1)},320)};
+S.addEventListener('click',e=>{const q=Q[n],b=e.target.closest('button');if(!b||busy||q.t==='end')return;
+ if(b.id==='next')return go(1);
+ if(b.dataset.r){A[q.k]=+b.dataset.r;S.querySelectorAll('[data-r]').forEach(x=>x.classList.toggle('lit',+x.dataset.r<=A[q.k]));keep();return later()}
+ const v=b.dataset.v;if(!v)return;
+ if(q.t==='one'){A[q.k]=v;S.querySelectorAll('.o').forEach(x=>x.setAttribute('aria-pressed',x===b));keep();return later()}
+ let a=A[q.k]||[];a=a.includes(v)?a.filter(x=>x!==v):v===q.none?[v]:[...a.filter(x=>x!==q.none),v];A[q.k]=a;
+ S.querySelectorAll('.o').forEach(x=>x.setAttribute('aria-pressed',a.includes(x.dataset.v)));$('next').disabled=!a.length;keep()});
+$('back').onclick=()=>go(-1);
+function finish(t,s){$('top').style.visibility=$('back').style.visibility='hidden';S.innerHTML=`<div class="in"><img class="logo" style="width:130px" src="img/fw_heart_alive.webp" alt="" width="198" height="220"><h1 tabindex="-1" style="font-size:36px">${t}</h1><p class="sub">${s}</p></div>`;S.querySelector('h1').focus()}
+async function send(ev){ev.preventDefault();const m=$('email').value.trim(),er=$('err'),b=$('send');er.hidden=true;
+ if(!/^\S+@\S+\.\S+$/.test(m)){er.textContent='Enter the e-mail your gift card should go to.';er.hidden=false;return $('email').focus()}
+ const miss=Q.findIndex(q=>q.k&&(A[q.k]===undefined||A[q.k].length===0));if(miss>=0){n=miss;return draw(true)}
+ const u=navigator.userAgent,o={_subject:'Playtest survey: '+m,_template:'table',_captcha:'false',_honey:$('hp').value,email:m};
+ Q.forEach(q=>{if(q.k)o[q.k]=q.t==='rate'?A[q.k]+' / 5':[].concat(A[q.k]).join(', ')});o['Anything to add']=A.more||'-';
+ o['Phone']=/iPhone|iPad|iPod/.test(u)?'iPhone':/Android/.test(u)?'Android'+((u.match(/Android ([\d.]+)/)||[])[1]?' '+u.match(/Android ([\d.]+)/)[1]:''):'Other';
+ b.disabled=true;b.textContent='Sending...';
+ try{const r=await fetch(TO,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(o)}),j=await r.json();if(!r.ok||String(j.success)!=='true')throw 0;
+  try{localStorage.removeItem(KEY)}catch(x){}finish('Thank you!','If you\'re one of the first 25, your $20 Amazon gift card will be in your e-mail within a day.')
+ }catch(x){b.disabled=false;b.textContent='Finish';er.textContent='That didn\'t send. Your answers are saved. Check your connection and tap Finish again.';er.hidden=false}}
+if(OPEN)draw();else{$('bf').classList.add('on');finish('All 25 spots are filled','Thank you for playing. Keep an eye out for the next playtest.')}
+Q.forEach(q=>{[].concat(q.i||[],(q.o||[]).map(o=>Array.isArray(o)?o[1]:[]).flat()).forEach(i=>{new Image().src=src(i)})});
+</script></body></html>
