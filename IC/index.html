@@ -21,7 +21,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@700&family=Saira:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=2">
+<link rel="stylesheet" href="assets/site.css?v=3">
 <link rel="stylesheet" href="assets/clans.css?v=1">
 </head>
 <body>
@@ -94,13 +94,15 @@
 </section>
 
 <section class="maps" id="maps">
-  <div class="w"><h2>Five places to fight</h2></div>
+  <div class="w"><h2>Six places to fight</h2><p class="lead">Painted over the real maps. Every place is where it is in the game.</p></div>
+  <div class="mv" id="mv"><div class="im" id="mvi"></div><div class="w tx"><div id="mvt" aria-live="polite"></div></div></div>
+  <div class="w"><div class="th" id="mvn" role="group" aria-label="Maps"></div></div>
+  <div class="w" style="padding-top:clamp(70px,9vw,130px)"><h2>Day and night</h2></div>
   <div class="cmp" id="cmp"><img src="assets/img/dl/sf_day.webp" alt="Sporefall by day: giant glowing mushrooms in a green cave" loading="lazy"><img class="n" src="assets/img/dl/sf_night.webp" alt="The same spot at night, lit teal by the plants" loading="lazy"><i></i><b class="a">Day</b><b class="z">Night</b><input type="range" min="2" max="98" value="50" aria-label="Slide between day and night"></div>
   <div class="w sf">
-    <div><h3>Sporefall <span class="new">New</span></h3><p style="margin-top:14px">A rainforest in a hole in a mountain. The plants make the light here: gold by day, teal by night. In between, every mushroom lets go at once and you can see about 115 feet.</p></div>
+    <div><h3>Sporefall</h3><p style="margin-top:14px">A rainforest in a hole in a mountain. The plants make the light here: gold by day, teal by night. In between, every mushroom lets go at once and you can see about 115 feet.</p></div>
     <div class="nums"><div><b>15</b>players, no sides</div><div><b>15</b>jump pads</div><div><b>16,750</b>plants</div></div>
   </div>
-  <div class="w"><div class="mps" id="mps"></div></div>
 </section>
 
 <section class="field" id="field">
@@ -135,9 +137,9 @@
 <section class="road" id="roadmap">
   <div class="w"><h2>Where it stands</h2><p class="lead">Still being built. Everything on this page is from the project itself, and all of it can change.</p>
     <div class="cols">
-      <div style="--c:#5fdc98"><h3>Done</h3><ul><li>Three-way matches, 6 v 6 v 6</li><li>Uplinks you take, send from and cut</li><li>Four maps in the engine</li><li>New Armory, scoreboard, death and match end screens</li></ul></div>
-      <div style="--c:var(--gold)"><h3>Now</h3><ul><li>Sporefall, the first free-for-all map</li><li>Every gun rebuilt by hand, one at a time</li><li>Skins rebuilt from the ground up</li><li>Online play between PCs</li></ul></div>
-      <div style="--c:#8d96a8"><h3>Next</h3><ul><li>Closed playtest</li><li>First trailer</li><li>Steam page</li></ul></div>
+      <div style="--c:#5fdc98"><h3>Done</h3><ul><li>Three-way matches, 6 v 6 v 6</li><li>Uplinks you take, send from and cut</li><li>First maps in the engine</li><li>New Armory, scoreboard, death and match end screens</li></ul></div>
+      <div style="--c:var(--gold)"><h3>Now</h3><ul><li>Six maps, two of them for free-for-all</li><li>Every gun rebuilt by hand, one at a time</li><li>Skins rebuilt from the ground up</li><li>Online play between PCs</li></ul></div>
+      <div style="--c:#8d96a8"><h3>Next</h3><ul><li>Closed playtest</li><li>First gameplay trailer</li><li>Steam page</li></ul></div>
     </div>
   </div>
 </section>
@@ -150,6 +152,7 @@
       <details><summary>How do I get guns?</summary><p>You start each match with money and earn more from kills, bounties and uplinks. Spend it at your own side's Armory. Buy away from base and it drops to you in a pod.</p></details>
     </div></div>
     <div id="press"><h2>Build log</h2><div class="log">
+      <div><b>26 Dec</b><p>Six maps, each with its own painting.</p></div>
       <div><b>23 Dec</b><p>Fifteen new models: grenades, armor, pods and a melee weapon for each side. Sporefall gets its forest.</p></div>
       <div><b>22 Dec</b><p>The game gets its name and logo. New Armory and a new death screen.</p></div>
       <div><b>21 Dec</b><p>Map layouts redone for The Basin and Junction Nine.</p></div></div>
@@ -171,6 +174,6 @@
 <dialog id="look" aria-label="Look closer"><div class="fs" id="fs"></div><div class="ft"><div><h3 id="lkN"></h3><p id="lkP"></p></div><div><button data-d="-1" aria-label="Previous">‹</button><button data-d="1" aria-label="Next">›</button><button data-x aria-label="Close">×</button></div></div></dialog>
 <noscript><p style="padding:40px;text-align:center">Turn on JavaScript to see the Armory, skins and maps.</p></noscript>
 <script src="config.js?v=3"></script>
-<script type="module" src="assets/site.js?v=5"></script>
+<script type="module" src="assets/site.js?v=6"></script>
 </body>
 </html>

@@ -223,3 +223,13 @@ dialog::backdrop{background:#05060a}
   .ward .f{height:420px;order:-1}.pks img{width:34%}.bay .cv{height:330px;min-height:0}#look .ft button{min-width:46px;width:46px;height:46px}.scr{margin-inline:calc(var(--pad)*-1);border-radius:0}.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tabs button{white-space:nowrap;flex:none}}
 @media (max-width:560px){.nav .btn{display:none}.st{min-height:0;grid-template-rows:240px auto}.st .d{grid-template-columns:1fr}.st .pr{text-align:left;font-size:26px}.st .pr small{display:inline;margin-left:10px}.pick{gap:18px}.pick button{font-size:19px;gap:7px}.pick button img{width:22px;height:22px}.gear a{width:138px}.gear span,.gear img{height:130px}.gear img{width:138px}footer :nth-child(2){margin-right:0;flex-basis:100%}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* maps: one big picture, six small ones */
+.mv{position:relative;margin-top:44px;aspect-ratio:21/9;max-height:86vh;width:100%;overflow:hidden;background:#0b0d14}
+.mv .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.04);transition:opacity .6s,transform 7s linear}.mv .im img.on{opacity:1;transform:scale(1.10)}
+.mv::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,8,13,.82),rgba(7,8,13,.35) 40%,transparent 62%),linear-gradient(0deg,rgba(7,8,13,.75),transparent 40%)}
+.mv .tx{position:absolute;inset:auto 0 0;z-index:1;padding-bottom:clamp(22px,3.4vw,52px)}
+.mv small{display:block;color:var(--gold,#ffb040);font-size:17px;margin-bottom:8px}.mv h3{font-size:clamp(40px,5.4vw,84px);line-height:1}.mv p{max-width:44ch;margin-top:12px;font-size:19px;color:#efe6da}
+.th{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:16px}.th button{all:unset;cursor:pointer;opacity:.62;transition:opacity .2s}.th button:hover,.th button:focus-visible{opacity:1}.th button[aria-pressed=true]{opacity:1}.th img{width:100%;height:auto;display:block;border-bottom:3px solid transparent}.th button[aria-pressed=true] img{border-color:#ffb040}.th button:focus-visible img{outline:2px solid #ffb040;outline-offset:3px}.th b{display:block;margin-top:9px;font-size:16px;font-weight:500}
+@media(max-width:900px){.mv{aspect-ratio:4/5}.th{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-20px;padding-inline:20px}.th button{flex:0 0 46%;scroll-snap-align:start}}
+@media(prefers-reduced-motion:reduce){.mv .im img,.mv .im img.on{transition:opacity .2s;transform:none}}

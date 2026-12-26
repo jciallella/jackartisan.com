@@ -98,7 +98,7 @@ $('#gear').innerHTML = [['frag', 'Frag', 'Fire and shrapnel', 'frag'], ['flash',
 {
   // [file, name, side, suit it calls down, is a power suit]. Finished 3D models only (Jack 12-25).
   const K = [['skin_au_glasswright', 'Glasswright', 'au'], ['skin_au_premium_woman', 'Dawnspire', 'au'], ['skin_au_checkmate', 'Checkmate', 'au'], ['skin_au_indigo_enamel', 'Indigo Enamel', 'au'], ['skin_au_dune_pilgrim', 'Dune Pilgrim', 'au'],
-    ['skin_iw_premium_woman', 'Ember Widow', 'iw'], ['skin_iw_premium_man', 'Slagwarden', 'iw'], ['skin_iw_emberglass', 'Emberglass', 'iw'], ['armor_iw_derrick', 'Derrick', 'iw', 0, 1],
+    ['skin_iw_premium_woman', 'Ember Widow', 'iw'], ['skin_iw_premium_man', 'Slagwarden', 'iw'], ['skin_iw_emberglass', 'Emberglass', 'iw'],
     ['skin_ch_reliquary', 'Reliquary', 'ch'], ['skin_ch_premium_man', 'Thornhart', 'ch'], ['skin_ch_haymaker', 'Haymaker', 'ch'], ['armor_nt_prospector', 'Prospector', 'nt', 0, 1]];
   const C = { au: ['Aurelian', 'var(--au)'], iw: ['Ironwake', 'var(--iw)'], ch: ['Choir', 'var(--ch)'], nt: ['No side', '#d9cfc2'] };
   let cur = [], at = 0; const row = $('#row'), dlg = $('#look');
@@ -116,8 +116,10 @@ $('#gear').innerHTML = [['frag', 'Frag', 'Fire and shrapnel', 'frag'], ['flash',
 {
   const c = $('#cmp'), r = $('input', c), set = (v) => c.style.setProperty('--x', v + '%'); let touched = false; r.oninput = () => { touched = true; set(r.value); };
   const st = { on: false }; seen(c, st); if (!still) { const l = (n) => { if (touched) return; if (st.on) { const v = 50 + Math.sin(n / 2100) * 24; set(v); r.value = v; } requestAnimationFrame(l); }; requestAnimationFrame(l); }
-  $('#mps').innerHTML = [['oc', 'Ochre Outpost', 'Where it started. Crystals the size of houses, and a rail yard around them.'], ['zr', 'Zenith Reach', 'A white city above the clouds. Aurelian ground.'], ['jn', 'Junction Nine', 'Rail lines, slag heaps and a smelter that never cools. Ironwake ground.'], ['ba', 'The Basin', 'Nobody owns it. Three gates, three stations, one pad in the middle.']].map(([k, n, p]) => `<article class="mp"><button class="v" aria-label="${n}: switch view"><img src="${D}map_${k}_a.webp" alt="${n} from above" loading="lazy"><img src="${D}map_${k}_g.webp" alt="${n} from the ground" loading="lazy"></button><div class="t"><h3>${n}</h3><button>From the ground</button></div><p>${p}</p></article>`).join('');
-  $('#mps').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; const a = b.closest('.mp'), g = a.classList.toggle('gr'); $('.t button', a).textContent = g ? 'From above' : 'From the ground'; };
+  const M = [['dawn', 'The Dawn Runner', 'Free for all, 15 players', 'A train as fast as the sun. Tunnel ahead? Get below the yellow line.'], ['low', 'Low Water', '6 v 6 v 6', 'The sea leaves. You fight on the harbor floor. A horn blows, and it comes back.'], ['giant', 'The Sleeping Giant', '6 v 6 v 6', 'The roads run through his head, his chest and his drill arm.'], ['zenith', 'Zenith', '6 v 6 v 6', 'A beam of light turns above the city. It is a bridge, to two roofs at a time.'], ['anchor', 'The Anchor', '6 v 6 v 6', 'The foot of a space elevator. The cable goes up through the middle of everything.'], ['hollow', 'Sporefall', 'Free for all, 15 players', 'A rainforest in a hole in the mountain. No sides, no friends.']];
+  const I = $('#mvi'), N = $('#mvn'); I.innerHTML = M.map((m) => `<img alt="${m[1]}" data-s="${D}mp_${m[0]}.webp">`).join(''); N.innerHTML = M.map((m) => `<button><img src="${D}mp_${m[0]}_s.webp" alt="" loading="lazy" width="480" height="270"><b>${m[1]}</b></button>`).join('');
+  const ld = (i) => { const m = I.children[i]; if (!m.src) m.src = m.dataset.s; }, go = (i) => { ld(i); [...I.children].forEach((m, k) => m.classList.toggle('on', k === i)); [...N.children].forEach((b, k) => b.setAttribute('aria-pressed', k === i)); $('#mvt').innerHTML = `<small>${M[i][2]}</small><h3>${M[i][1]}</h3><p>${M[i][3]}</p>`; ld((i + 1) % M.length); };
+  N.onclick = (e) => { const b = e.target.closest('button'); if (b) go([...N.children].indexOf(b)); }; near($('#mv'), () => go(0), '700px');
 }
 
 /* ---------- screens ---------- */
