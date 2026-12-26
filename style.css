@@ -913,7 +913,7 @@ a:hover > .ph img + img, a:focus-visible > .ph img + img { opacity: 1; }
 .brand span { font-weight: 600; letter-spacing: .15em; text-transform: uppercase; font-size: 1rem; }
 .index-head h2, .entry-head h2, .also h2, .contact h2, .row-name { font-weight: 600; letter-spacing: -.012em; }
 .title .solid, .title .outline, .contact .mail, .chapter-head h2, .self > h2, .stats strong, .facts strong, .cover-card h2, .shop-card.wide h3, .buy h1 { font-weight: 600; letter-spacing: -.012em; }
-main .quote { padding-top: var(--s6); }
+main .quote { background-origin: border-box; background-clip: border-box; }
 
 /* ---------- Gold foil hero: the business card, laid on the page. foil.js paints the metal; without it the gold is flat. */
 main { overflow-x: clip; }
