@@ -134,7 +134,7 @@ $('#gear').innerHTML = [['frag', 'Frag', 'Fire and shrapnel', 'frag'], ['flash',
 near($('#bay3d'), async () => {
   const bar = $('#ld b'), ld = $('#ld'), hint = $('#hint');
   try {
-    const { mount } = await import('./bay.js?v=2'), ul = $('#bl');
+    const { mount } = await import('./bay.js?v=3'), ul = $('#bl');
     const bay = mount($('#bay3d'), { progress: (p) => { ld.style.opacity = 1; bar.style.width = p * 100 + '%'; }, done: () => { ld.style.opacity = 0; hint.textContent = 'Drag to turn'; }, fail: () => { ld.style.opacity = 0; hint.textContent = 'This model did not load. Try another.'; }, select: (i) => [...ul.children].forEach((l, j) => l.firstChild.setAttribute('aria-pressed', j === i)) });
     ul.innerHTML = bay.items.map((m) => `<li><button style="--c:${m.c}">${m.n}<small>${m.s}</small></button></li>`).join(''); ul.onclick = (e) => { const l = e.target.closest('li'); if (l) bay.pick([...ul.children].indexOf(l)); }; bay.pick(0);
   } catch (e) { ld.style.opacity = 0; hint.textContent = '3D needs a browser with WebGL.'; }
