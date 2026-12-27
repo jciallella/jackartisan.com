@@ -1,9 +1,9 @@
 # Tie In
 
-A social climbing app with a 3D map of the Shawangunk Ridge ("the Gunks"), New York. See who is on the rock, find a partner, read the day, log your sends.
+Where climbers connect. A social climbing app that starts in the Shawangunk Ridge ("the Gunks"), New York: see who is at the crag, find a partner you can count on, make a plan. With a 3D map of the ridge.
 
 - `index.html`, `privacy.html`, `terms.html`, `support.html`, `press.html`: the website.
-- `app/`: the web app (one page, works offline after the first visit). Other climbers, partner posts and messages are demo content until the server is turned on.
+- `app/`: the web app (one page, works offline after the first visit). Other climbers, partner posts, messages, coaches and their numbers are demo content until the server is turned on.
 
 Built from a separate workspace; do not edit these files by hand.
 

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Tie In</title>
 <meta name="claude:search" content="Tie In is a social climbing app preview. See who is at the crag, check in, find partners, log climbs and explore a 3D hologram map of the Shawangunk Ridge with routes, sights and conditions. Dark holo map with light panels and a phone-style tab bar.">
-<meta name="description" content="Tie In: see who is on the rock, find a partner, and know the place. Starting in the Gunks.">
+<meta name="description" content="Tie In: where climbers connect. See who is at the crag, find a partner you can count on, and make a plan. Starting in the Gunks.">
 <meta name="theme-color" content="#0b1622">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon-32.png">
@@ -343,7 +343,7 @@ a{color:var(--holo)}
       <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="tiC"><rect width="64" height="64" rx="14"/></clipPath></defs><g clip-path="url(#tiC)"><rect width="64" height="64" fill="#16212b"/><g transform="translate(32.0 32.0) scale(0.5376) translate(-50 -54)"><defs><mask id="tiK" maskUnits="userSpaceOnUse" x="0" y="-60" width="100" height="180"><rect x="0" y="-60" width="100" height="180" fill="#fff"/><svg x="0" y="32" width="100" height="28" viewBox="0 32 100 28" overflow="hidden"><path d="M50 19C59.9 19 68 24.85 68 32C68 39.7 59 42.92 50 46C37.35 51.2 27 56 27 66C27 76.08 40.34 83.28 50 90" fill="none" stroke="#000" stroke-width="17.3"/></svg></mask></defs><g fill="none" stroke="#ffb454" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"><path d="M50 -60V20" stroke-linecap="butt"/><g mask="url(#tiK)"><path d="M50 19C40.1 19 32 24.85 32 32C32 39.7 41 42.92 50 46C62.65 51.2 73 56 73 66C73 76.08 59.66 83.28 50 90"/></g><path d="M50 19C59.9 19 68 24.85 68 32C68 39.7 59 42.92 50 46C37.35 51.2 27 56 27 66C27 76.08 40.34 83.28 50 90"/></g><circle cx="50" cy="67" r="6.2" fill="#58e6ff"/></g></g></svg>
       <div style="min-width:0">
         <h1>Tie <b>In</b></h1>
-        <div class="sub">Climb together · starting in the Gunks, NY</div>
+        <div class="sub">Where climbers connect · starting in the Gunks, NY</div>
       </div>
     </div>
     <div class="stat"><b id="lvN">LV 1</b><br><span id="xpN">0 pts</span></div>
@@ -2408,6 +2408,7 @@ function drawProjector(time){
 }
 function drawRidge(time){
   var Ly=S.focus?PRESET[S.focus]:S.layers,dimF=S.focus?.45:1,dimCrag=S.focus==='friends'||S.focus==='park',far=isPhone()&&cam.dist>20,clus=isPhone()&&cam.dist>26&&S.focus!=='friends';
+  if(document.body.classList.contains('fan'))Ly=Object.assign({},Ly,{me:0,friends:0,trek:0});   /* booking-only accounts do not see where climbers are */
   if(far)Ly={me:Ly.me,friends:Ly.friends,trek:Ly.trek,crags:Ly.crags,roads:Ly.roads,water:Ly.water,land:Ly.land,geo:Ly.geo,scan:Ly.scan};
   setCam(cam);var i,j,id,k,elab=[],glab=[];
   GLON=M3.isOk();
@@ -2791,7 +2792,7 @@ function setTab(t){$('profile').hidden=true;S.back=0;document.body.classList.rem
   if(t==='map'){document.body.dataset.view='map';}
   else{document.body.dataset.view='panel';S.tab=t;document.querySelectorAll('.tabs button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.tab===t);});
     document.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('on',p.id==='p-'+t);});}
-  var nk=t==='map'?'map':t==='people'?'people':(['routes','areas','explore'].indexOf(t)>=0?'routes':(['log','game','coach'].indexOf(t)>=0?'log':'me'));if(typeof V2!=='undefined'&&V2&&V2.onTab)V2.onTab(t);document.querySelectorAll('#nav button').forEach(function(b){if(b.dataset.tab===nk)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+  var nk=t==='map'?'map':t==='people'?'people':(['routes','areas','explore'].indexOf(t)>=0?'routes':(['log','game','coach'].indexOf(t)>=0?(document.body.classList.contains('fan')?'coach':'log'):'me'));if(typeof V2!=='undefined'&&V2&&V2.onTab)V2.onTab(t);document.querySelectorAll('#nav button').forEach(function(b){if(b.dataset.tab===nk)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
   setTimeout(resize,40);}
 function toPanel(){if(document.body.dataset.view==='map'){S.back=1;document.body.dataset.view='panel';}}
 var SIGHT_LIST=[['Mohonk Lake','L','Mohonk Lake'],['Lake Minnewaska','L','Lake Minnewaska'],['Lake Awosting','L','Lake Awosting'],['Awosting Falls','L','Awosting Falls'],['Verkeerder Kill Falls','L','Verkeerder Kill Falls'],['Gertrude\'s Nose','L','Gertrude\'s Nose'],['Ice Caves','L','Ice Caves'],['Lake Maratanza','L','Lake Maratanza'],['The Trapps','A','trapps'],['Bonticou Crag','A','bonticou'],['Peterskill','A','peterskill'],['Sky Top','A','skytop']];
@@ -3183,7 +3184,7 @@ function renderMe(){var el=$('v2me');if(!el)return;var lv=lvl();
       '<div style="border-top:1px solid var(--line);padding-top:10px"><div style="font:600 13px Barlow,sans-serif;color:var(--mute);margin-bottom:6px">Which Atlas region should we build next?</div><div class="v2row">'+
       ['New River Gorge','Red River Gorge','Rumney','Red Rocks','Joshua Tree'].map(function(r){return '<button class="chip" data-v2="vote" data-r="'+r+'" aria-pressed="'+(SET.vote===r)+'">'+r+'</button>';}).join('')+'</div></div></div>'+
     '<h2>Settings</h2><div class="v2card"><div class="linkrow" style="cursor:default"><span>Show distance in meters<small>Feet and miles when off</small></span><button class="sw" data-v2="units" aria-pressed="'+(SET.units==='m')+'" aria-label="Meters"></button></div>'+
-      '<div class="linkrow" style="cursor:default"><span>Ghost mode<small>Hide my beacon even when I am checked in</small></span><button class="sw" data-v2="ghost" aria-pressed="'+!!SET.ghost+'" aria-label="Ghost mode"></button></div>'+
+      '<div class="linkrow" style="cursor:default"><span>Ghost mode<small>Hide my beacon and when I was last active</small></span><button class="sw" data-v2="ghost" aria-pressed="'+!!SET.ghost+'" aria-label="Ghost mode"></button></div>'+
       '<button class="linkrow" data-v3="blocked"><span>Blocked climbers<small>'+(BLOCK.length?BLOCK.length+' blocked':'Nobody blocked')+'</small></span><span>›</span></button>'+
       '<button class="linkrow" data-v2="offline"><span>Save the Gunks for no signal '+(unlocked()?'':'<span class="pill amber">Summit</span>')+'<small>Keeps the map, sights and routes on this phone</small></span><span>›</span></button>'+
       '<button class="linkrow" data-v3="wipe"><span>Delete my data<small>Profile, logbook, crew and messages</small></span><span>›</span></button></div>'+
@@ -3246,7 +3247,7 @@ function renderExplore(){var el=$('v2explore');if(!el)return;var a=X.area,h='<di
 var OB={step:0};
 function topo(){var o='<svg class="topo" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#58e6ff" stroke-width="1" opacity=".22">';for(var i=0;i<9;i++)o+='<ellipse cx="'+(300-i*6)+'" cy="'+(170+i*10)+'" rx="'+(260-i*27)+'" ry="'+(190-i*20)+'"/>';return o+'</g></svg>';}
 function onboard(step){OB.step=step;var ov=$('v2ov'),b='',next='Next',yrs=['Under 1 year','1 to 3 years','3 to 10 years','10 years or more'],gr=['Not leading yet','5.4','5.5','5.6','5.7','5.8','5.9','5.10','5.11','5.12'],st=['Trad','Sport','Top rope','Boulder'];
-  if(step===0){b='<img class="mark" src="icons/mark.svg" alt=""><h1>See who is on the rock.</h1><p>Tie In shows you who is climbing where, helps you find a partner you can trust, and puts the whole ridge in your pocket.</p>';next='Get started';}
+  if(step===0){b='<img class="mark" src="icons/mark.svg" alt=""><h1>Where climbers connect.</h1><p>See who is at the crag, find a partner you can count on, and make a plan. The whole ridge comes along in 3D.</p>';next='Get started';}
   else if(step===1){b='<h1>Who are you on the rock?</h1><label class="field">First name<input id="obN" maxlength="24" value="'+esc(ME.name)+'" placeholder="Jack" autocomplete="given-name"></label><div class="field">Pick a face<div class="avs">'+
       AVS.map(function(_,k){return '<button data-v2="obav" data-k="'+k+'" aria-pressed="'+(ME.av===k)+'" aria-label="Avatar '+(k+1)+'"><svg viewBox="0 0 64 64">'+avSVG(k).replace(/^<svg[^>]*>|<\/svg>$/g,'')+'</svg></button>';}).join('')+'</div></div>'+
       '<label class="field">Climbing for<select id="obY">'+yrs.map(function(y){return '<option'+(ME.years===y?' selected':'')+'>'+y+'</option>';}).join('')+'</select></label>';}
@@ -3295,7 +3296,7 @@ document.addEventListener('click',function(e){var t=e.target.closest('[data-v2],
   else if(a==='restore'){toast('Nothing to restore in the preview');}
   else if(a==='passoff'){SET.unlocked=false;SET.coach=false;save();all();}
   else if(a==='units'){SET.units=SET.units==='m'?'ft':'m';save();renderMe();renderDay();}
-  else if(a==='ghost'){SET.ghost=!SET.ghost;save();S.layers.me=SET.ghost?0:1;try{renderLayers();}catch(_){ }renderMe();toast(SET.ghost?'Ghost mode on. Your beacon is hidden.':'Ghost mode off');}
+  else if(a==='ghost'){SET.ghost=!SET.ghost;save();S.layers.me=SET.ghost?0:1;try{renderLayers();}catch(_){ }renderMe();if(API.on)livePush();toast(SET.ghost?'Ghost mode on. Your beacon is hidden.':'Ghost mode off');}
   else if(a==='offline')offline();
   else if(a==='vote'){SET.vote=SET.vote===t.dataset.r?'':t.dataset.r;save();renderMe();if(SET.vote)toast('Vote saved for '+SET.vote);}
   else if(a==='newpartner')sheetPartner();
@@ -3428,7 +3429,7 @@ function setBlock(n,on){var i=BLOCK.indexOf(n);if(on&&i<0){BLOCK.push(n);var c=C
   toast(on?n+' is blocked':n+' is unblocked');}
 function sheetBlocked(){sheet('<h2>Blocked climbers<button class="xbtn" data-v2="close" aria-label="Close">×</button></h2>'+(BLOCK.length?'<div class="v2card">'+BLOCK.map(function(n){
     return '<div class="linkrow" style="cursor:default"><span>'+esc(n)+'</span><button class="btn" data-v3="unblock" data-n="'+esc(n)+'">Unblock</button></div>';}).join('')+'</div>':'<div class="empty">You have not blocked anyone.</div>'));}
-function sheetWipe(){sheet('<h2>Delete my data<button class="xbtn" data-v2="close" aria-label="Close">×</button></h2><p class="lead">This removes your profile, logbook, crew, messages and settings from this phone. It cannot be undone.</p>'+
+function sheetWipe(){sheet('<h2>Delete my data<button class="xbtn" data-v2="close" aria-label="Close">×</button></h2><p class="lead">This removes your profile, photos, clips, logbook, crew, messages and settings from this phone. It cannot be undone.</p>'+
     '<button class="btn" data-v2="csv" style="width:100%;margin-bottom:8px">Copy my logbook first</button><button class="btn go" data-v3="dowipe" style="width:100%">Delete everything</button>');}
 function doWipe(){var done=function(){try{Object.keys(localStorage).forEach(function(k){if(/^(tiein-|cragbeam-)/.test(k))localStorage.removeItem(k);});}catch(_){}location.hash='';location.reload();};
   if(API.on)API.del('/v1/me').then(done,done);else done();}
@@ -3460,7 +3461,7 @@ function drawShare(c,bg,mk,day,ts){if(!c)return;var x=c.getContext('2d'),W=1080,
   ts.slice(0,rows).forEach(function(t,i){var y=listTop+12+i*54;x.fillStyle=BANDS[tickBand(t)].d;rr(x,64,y,104,42,10);x.fill();x.font='700 26px "Chakra Petch",sans-serif';x.fillStyle='#fff';x.textAlign='center';x.fillText(t.grade,116,y+30);x.textAlign='left';
     x.font='600 34px Barlow,sans-serif';x.fillStyle='#e8f4fb';x.fillText(t.name+(t.partner?'  with '+t.partner:''),188,y+32);});
   x.font='500 24px "JetBrains Mono",monospace';x.fillStyle='#58e6ff';x.textAlign='right';x.fillText(REGION.lat.toFixed(4)+'° N  '+Math.abs(REGION.lon).toFixed(4)+'° W',W-64,114);
-  x.font='600 28px Barlow,sans-serif';x.fillStyle='#7fa3b8';x.fillText('Climb together',W-64,H-44);x.textAlign='left';x.fillText(ts.length>rows?'and '+(ts.length-rows)+' more':'',64,H-44);}
+  x.font='600 28px Barlow,sans-serif';x.fillStyle='#7fa3b8';x.fillText('Where climbers connect',W-64,H-44);x.textAlign='left';x.fillText(ts.length>rows?'and '+(ts.length-rows)+' more':'',64,H-44);}
 function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();}
 function shareOut(save){var c=$('shC');if(!c)return;try{c.toBlob(function(b){if(!b){toast('Could not make the picture');return;}var f=null;try{f=new File([b],'tie-in-day.png',{type:'image/png'});}catch(_){}
     if(!save&&f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'My day on the rock'}).catch(function(){});return;}
@@ -3471,18 +3472,19 @@ var API={on:false,base:'',token:LS.get('tiein-token',''),people:[],
   req:function(m,p,b){return fetch(API.base+p,{method:m,headers:{'content-type':'application/json',authorization:'Bearer '+API.token},body:b?JSON.stringify(b):undefined}).then(function(r){if(!r.ok)throw new Error(p+' '+r.status);return r.status===204?null:r.json();});},
   get:function(p){return API.req('GET',p);},post:function(p,b){return API.req('POST',p,b).catch(function(){});},del:function(p){return API.req('DELETE',p);}};
 var _saveMe=saveMe;saveMe=function(){_saveMe();if(API.on)API.req('PUT','/v1/me',liveProfile()).catch(function(){});};
-function liveProfile(){return {name:ME.name||'Climber',av:ME.av,lead:ME.lead,years:String(ME.years||''),home:ME.home,bio:ME.bio,open:!!ME.open,styles:ME.styles||[]};}
+function liveProfile(){return {name:ME.name||'Climber',av:ME.av,lead:ME.lead,years:String(ME.years||''),home:ME.home,bio:ME.bio,open:!!ME.open,styles:ME.styles||[],quiet:!!SET.ghost};}
 function liveStart(base){API.base=base.replace(/\/$/,'');var go=function(){API.on=true;livePush();liveSync();setInterval(liveSync,20000);};
   if(API.token)go();else fetch(API.base+'/v1/session',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({adult:true,profile:liveProfile()})}).then(function(r){return r.json();}).then(function(j){API.token=j.token;LS.set('tiein-token',j.token);go();}).catch(function(){toast('Could not reach Tie In. Showing the demo.');});}
 function livePush(){if(!API.on)return;API.req('PUT','/v1/me',liveProfile()).catch(function(){});
   var ca=AMAP[CK&&CK.area]||{};/* the crag's spot, never the phone's GPS */
   if(ckActive())API.post('/v1/checkins',{area:CK.area,status:CK.st,until:CK.until,vis:CK.vis||'all',lat:ca.lat,lon:ca.lon});else API.del('/v1/checkins/me').catch(function(){});}
 function liveSync(){if(!API.on)return;API.get('/v1/now?region=gunks').then(function(j){
-    BEACONS.splice(1,BEACONS.length-1);STASH={};(j.people||[]).forEach(function(p){var a=AMAP[p.area]||{lat:REGION.lat,lon:REGION.lon},n=p.name;while(bIndex(n)>=0&&IDS[n]!==p.id)n+=' ·';IDS[n]=p.id;
-      BEACONS.push({n:n,id:p.id,lat:p.lat||a.lat,lon:p.lon||a.lon,st:p.status});AVOF[n]=p.av||0;if(p.crew&&!inCrew(n))CREW.push(n);
+    BEACONS.splice(1,BEACONS.length-1);STASH={};RSME=j.mine||null;(j.people||[]).forEach(function(p){var a=AMAP[p.area]||{lat:REGION.lat,lon:REGION.lon},n=p.name;while(bIndex(n)>=0&&IDS[n]!==p.id)n+=' ·';IDS[n]=p.id;
+      RSL[n]={rate:p.reply?p.reply.rate:null,hours:p.reply?p.reply.hours:null,active:p.active,shows:p.shows};BEACONS.push({n:n,id:p.id,lat:p.lat||a.lat,lon:p.lon||a.lon,st:p.status});AVOF[n]=p.av||0;if(p.crew&&!inCrew(n))CREW.push(n);
       PEEPS[n]={town:p.home||'The Gunks',open:!!p.open,bio:p.bio||'No bio yet.',want:p.open?['Open to new partners']:['Not looking today'],share:p.styles&&p.styles.length?p.styles:['Ask me'],plan:p.status};
       PROF[n]={yrs:({'Under 1 year':'<1','1 to 3 years':'1-3','3 to 10 years':'3-10','10 years or more':'10+'})[p.years]||p.years||'–',lead:p.lead||'–',home:p.home||'Not set',fav:'–',sends:0,lv:1,style:(p.styles||[]).join(', '),bands:[0,0,0,0,0,0,0],recent:[],bd:[]};});
     LIVEPOSTS=(j.posts||[]).map(function(p){IDS[p.who]=IDS[p.who]||p.uid;if(p.asked)JOIN[p.id]=1;return p;});
+    PLL=(j.plans||[]).map(function(p){IDS[p.who]=IDS[p.who]||p.uid;return {id:p.id,who:p.who,area:p.area,starts:p.starts,st:p.status,mine:p.mine,said:p.said,again:p.again};});
     applyBlocks();renderCrew();renderSess();[].forEach.call(document.querySelectorAll('#p-people h2 .tag.warn'),function(h){h.hidden=true;});
     var nt=document.querySelector('#p-people > p.note');if(nt)nt.textContent='Tap a climber to see their profile.';
     if(j.conditions&&j.conditions.at&&(!CONDR[0]||j.conditions.at>CONDR[0].at)){CONDR.unshift(j.conditions);}renderCond();
@@ -3801,7 +3803,7 @@ function sheetCredits(){var s=crState(),o=crOff(s.balance),next=o<CMAX?(o/10+1)*
       (open?'<p class="crcode">'+(open.status==='ready'?'Your code: <b>'+esc(open.code)+'</b><small>'+open.percent+'% off, '+esc(open.piece)+'. Works once.'+(API.on?'':' Sample only.')+'</small>':'We are checking your request for '+open.percent+'% off.')+'</p>'
         :'<button class="buy" data-v5="use"'+(o?'':' disabled')+'>'+(o?'Use my credits':next+' more for 10% off')+'</button>')+'</div>'+
     '<h3 class="crh">What each thing pays</h3><p class="lead" style="font-size:13.5px;margin:0 0 8px">Big number: credits, once confirmed. Small number: points, right away.</p><div class="v2card">'+row('report','Report from the cliff','Credits when another climber there agrees. Up to 2 a day.')+row('vote','Check someone\'s report','Yes and no pay the same. Up to 5 a day.')+
-      row('route','Add a missing climb','Credits after we check it. Up to 5 a day.')+row('photo','Add a photo of a climb','Your own photo. Credits after we check it. Up to 3 a day.')+row('words','Describe a climb','In your own words. Credits after we check it. Up to 3 a day.')+'</div>'+
+      row('route','Add a missing climb','Credits after we check it. Up to 5 a day.')+row('photo','Add a photo of a climb','Your own photo. Credits after we check it. Up to 3 a day.')+row('words','Describe a climb','In your own words. Credits after we check it. Up to 3 a day.')+'<div class="crrow"><b>+'+PT.post+'<i>pts only</i></b><span>Add to your profile<small>A photo or clip of you climbing. Points, no credits. Up to '+CDAY.post+' a day.</small></span></div></div>'+
     '<p class="lead" style="font-size:13.5px">Check in first, and report from the ground, never mid-climb. For photos and descriptions, open a climb under Climbs. Send only your own. Do not copy a guidebook or another site.</p>'+
     (s.log.length?'<h3 class="crh">History</h3><div class="v2card">'+s.log.slice(0,12).map(function(x){return '<div class="crlog"><span>'+(CNAMES[x.kind]||'Credits')+(x.st==='wait'?' <em>waiting</em>':'')+'</span><b>'+(x.amount>0?'+':'−')+Math.abs(x.amount).toLocaleString('en-US')+'</b></div>';}).join('')+'</div>':'')+
     '<p class="lead" style="font-size:13px;margin:0">Credits have no cash value and cannot be bought, sold or shared. One code per order. If the rates change, we will say so first and keep the credits you have earned.'+(API.on?'':' <b>This is a preview: these credits are samples. Real ones start when accounts open.</b>')+'</p>'+
@@ -3867,6 +3869,278 @@ document.addEventListener('click',function(e){var t=e.target.closest('[data-v5]'
 if(!API.on)CR.log.forEach(function(x){if(x.kind==='report'&&x.st==='wait')x.st='ok';});
 if(!API.on){Object.keys(RP).forEach(function(k){RP[k].forEach(function(p){p.status='yes';});});CR.log.forEach(function(x){if((x.kind==='photo'||x.kind==='words')&&x.st==='wait')x.st='ok';});}
 
+/* ---------- v6: photos and clips on profiles, real coaches, booking-only accounts ----------
+   Everything here is a sample. The coaches are made up, nothing is booked or charged, and photos and clips stay on this phone (IndexedDB).
+   Rules that hold when this becomes real:
+   - Accounts are for adults. A child never has a name, photo, profile, map pin or messages in Tie In.
+   - Booking for a child: the parent's account only, in person at a gym only, coaches with checks shown only, and tap-only answers so no name can slip in.
+   - Profile posts earn points, never credits. */
+
+/* ===== Photos and clips ===== */
+var MD=[],MDB=null,MDT={},MDN=null,MDMAX=24,MDSEC=30,MDMB=60;
+CDAY.post=3;CNAMES.post='Profile post';
+ptTable=function(){return {report:20,vote:10,route:30,photo:40,words:40,post:10};};
+subCount=function(){var s=G.subs||{},n=0;for(var k in s)if(k!=='post')n+=s[k];return n;};SUBN=subCount;
+function mdOpen(cb){try{var q=indexedDB.open('tiein-media',1);q.onupgradeneeded=function(){q.result.createObjectStore('m',{keyPath:'id'});};q.onsuccess=function(){MDB=q.result;cb();};q.onerror=function(){cb();};}catch(_){cb();}}
+function mdLoad(){mdOpen(function(){if(!MDB)return;try{var q=MDB.transaction('m').objectStore('m').getAll();q.onsuccess=function(){MD=(q.result||[]).sort(function(a,b){return b.at-a.at;});renderMe();};}catch(_){}});}
+function mdPut(x){MD.unshift(x);if(!MDB)return;try{var tx=MDB.transaction('m','readwrite');tx.objectStore('m').put(x);tx.onerror=tx.onabort=function(){toast('This phone is out of room. It will be gone when you close the app.');};}catch(_){}}
+function mdFind(id){return MD.filter(function(x){return x.id===id;})[0];}
+function mdUrl(x){return MDT[x.id]||(MDT[x.id]=URL.createObjectURL(x.blob));}
+function mdDel(id){MD=MD.filter(function(x){return x.id!==id;});if(MDT[id]){URL.revokeObjectURL(MDT[id]);delete MDT[id];}if(MDB)try{MDB.transaction('m','readwrite').objectStore('m').delete(id);}catch(_){}}
+var _doWipe=doWipe;doWipe=function(){MD=[];if(!MDB){_doWipe();return;}var gone=false,go=function(){if(gone)return;gone=true;_doWipe();};try{var tx=MDB.transaction('m','readwrite');tx.objectStore('m').clear();tx.oncomplete=tx.onerror=tx.onabort=go;setTimeout(go,1500);}catch(_){go();}};
+
+/* Drawn stand-ins for the demo people, so nobody mistakes them for real photos. */
+function mdArt(seed,clip){var sd=2166136261;(seed+(clip?'c':'p')).split('').forEach(function(q){sd=Math.imul(sd^q.charCodeAt(0),16777619)>>>0;});var r=function(){sd=(sd+0x6D2B79F5)>>>0;var t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};
+  for(var i=0;i<3;i++)r();var pal=[['#8fc3dd','#e8f1ea'],['#f2b98a','#fbe6c8'],['#6f9fc4','#d7e6ee'],['#b7a3c9','#f6dcd2'],['#a9c7b3','#eef0dc']][Math.floor(r()*5)],flip=r()>.5,L=30+r()*95,at=1+Math.floor(r()*4),sh=['#d9480f','#1c6fd1','#1f8a4c','#c2255c'][Math.floor(r()*4)],x=L+30+r()*60,y=200,p='M'+x+' '+y,o='',c='',t='',g='mg'+Math.floor(r()*1e9),lean=r()*26-8,sun=r()>.45;
+  for(i=0;i<6;i++){x+=lean*.5+(r()-.5)*34;y-=24+r()*12;p+=' L'+x.toFixed(0)+' '+y.toFixed(0);if(i===at)o='<g transform="translate('+x.toFixed(0)+' '+y.toFixed(0)+') scale('+(1.15+r()*.7).toFixed(2)+')"><path d="M-3 8L'+(-14+r()*6).toFixed(0)+' '+(15+r()*7).toFixed(0)+'M4 8L'+(7+r()*8).toFixed(0)+' '+(14+r()*9).toFixed(0)+'M-3 -2L'+(-15+r()*8).toFixed(0)+' '+(-16+r()*10).toFixed(0)+'M4 -2L'+(7+r()*8).toFixed(0)+' '+(-18+r()*10).toFixed(0)+'" stroke="#2f3b45" stroke-width="4" stroke-linecap="round"/><rect x="-6" y="-5" width="13" height="16" rx="5" fill="'+sh+'"/><circle cx="1" cy="-11" r="6" fill="#ffb454"/></g>';}
+  for(i=0;i<9;i++)c+='<path d="M'+(L-4+r()*22).toFixed(0)+' '+(30+i*20+r()*6).toFixed(0)+'q60 '+(r()*16-8).toFixed(0)+' '+(90+r()*150).toFixed(0)+' 0" stroke="#8d9391" stroke-width="'+(1.2+r()*3).toFixed(1)+'" opacity=".65"/>';
+  if(r()>.5)c+='<path d="M'+(L+20)+' '+(60+r()*50).toFixed(0)+'h210v12h-196z" fill="#a2a59d" stroke="none"/>';
+  for(i=0;i<9;i++){var tx=i*38-8+r()*16,h=22+r()*44;t+='<path d="M'+tx.toFixed(0)+' 226l16 -'+h.toFixed(0)+'l16 '+h.toFixed(0)+'z"/>';}
+  return '<svg viewBox="0 0 300 225" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="'+g+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+pal[0]+'"/><stop offset="1" stop-color="'+pal[1]+'"/></linearGradient></defs><g'+(flip?' transform="translate(300 0) scale(-1 1)"':'')+'><rect width="300" height="225" fill="url(#'+g+')"/>'+(sun?'<circle cx="'+(L*.5).toFixed(0)+'" cy="52" r="15" fill="#fff" opacity=".7"/>':'')+
+    '<path d="M'+L+' 225L'+(L-8)+' 150L'+(L+10)+' 92L'+(L-2)+' 30L'+(L+40)+' 14L300 6V225z" fill="#dcdcd4"/><path d="M'+L+' 225L'+(L-8)+' 150L'+(L+10)+' 92L'+(L-2)+' 30L'+(L+16)+' 23L'+(L+26)+' 96L'+(L+10)+' 152L'+(L+20)+' 225z" fill="#b9bbb4"/><g fill="none">'+c+'</g><path d="'+p+'" fill="none" stroke="#1c6fd1" stroke-width="2.5"/>'+o+'<g fill="#2f5d43">'+t+'</g></g></svg>';}
+function mdDemo(n){var p=PROF[n];if(!p)return [];return p.recent.concat([p.fav]).slice(0,4).map(function(q,i){var r=ROUTES.filter(function(z){return z.name===q;})[0];return {id:'demo:'+n+':'+i,kind:i===1?'clip':'photo',name:q,grade:r?r.grade:'',ri:r?r.i:-1,demo:n,sec:i===1?18:0};});}
+function mdTile(x){return '<button class="mdt" data-v6="mdview" data-id="'+esc(x.id)+'" aria-label="'+(x.kind==='clip'?'Clip':'Photo')+(x.name?' of '+esc(x.name):'')+'">'+(x.demo?mdArt(x.id,x.kind==='clip'):'<img src="'+x.thumb+'" alt="">')+
+  (x.kind==='clip'?'<i class="play">'+Math.max(1,Math.round(x.sec||0))+'s</i>':'')+(x.name?'<span>'+esc(x.name)+(x.grade?' <b>'+esc(x.grade)+'</b>':'')+'</span>':'')+'</button>';}
+function mdGrid(list,mine){return '<div class="mdg">'+(mine?'<button class="mdt add" data-v6="mdadd"><b>+</b><em>Photo or clip</em></button>':'')+list.map(mdTile).join('')+'</div>';}
+function mdBlock(list,mine,who){return '<div id="mdBox"><h2>Climbing</h2>'+(list.length||mine?mdGrid(list,mine):'<div class="empty">Nothing here yet.</div>')+
+  '<p class="note">'+(mine?(list.length?'':'Show people how you climb. ')+'Saved on this phone only for now. Nobody else can see them yet.':esc(who)+' is a demo climber, so these are drawings.')+'</p></div>';}
+var _openProfile6=openProfile;openProfile=function(i){_openProfile6(i);var b=BEACONS[i],t=$('profile').querySelector('.trio');if(!b||!t||(API.on&&!b.me))return;t.parentNode.insertAdjacentHTML('afterend',mdBlock(b.me?MD:mdDemo(b.n),!!b.me,b.n));};
+function mdRepaint(){var y=$('profile');if(!y.hidden&&y.querySelector('.ph.me')){var s=y.scrollTop;openProfile(0);y.scrollTop=s;}renderMe();}
+
+function mdAny(id){var m=/^demo:(.+):(\d+)$/.exec(id);if(m)return mdDemo(m[1])[+m[2]];m=/^coach:(\w+):(\d)$/.exec(id);if(m)return cxClips(CXM[m[1]])[+m[2]];return mdFind(id);}
+function mdView(id){var x=mdAny(id);if(!x)return;var r=ROUTES.filter(function(q){return x.name&&q.name===x.name&&(!x.area||q.area===x.area);})[0];
+  sheet('<h2>'+esc(x.name||(x.kind==='clip'?'Clip':'Photo'))+(x.grade?' <span class="pill" style="margin-right:auto;margin-left:8px">'+esc(x.grade)+'</span>':'')+'<button class="xbtn" data-v2="close" aria-label="Close">×</button></h2>'+
+    '<div class="mdv">'+(x.demo?mdArt(x.id,x.kind==='clip'):x.kind==='clip'?'<video src="'+mdUrl(x)+'" controls playsinline loop muted autoplay></video>':'<img src="'+mdUrl(x)+'" alt="'+esc(x.cap||x.name||'Climbing photo')+'">')+'</div>'+
+    (x.cap?'<p class="mdcap">'+esc(x.cap)+'</p>':'')+(x.demo?'<p class="lead" style="font-size:13.5px">A drawing for the preview. Real profiles show real '+(x.kind==='clip'?'clips':'photos')+'.</p>':'')+
+    (r?'<button class="btn" data-v6="mdroute" data-i="'+r.i+'" style="width:100%;margin-bottom:8px">Open this climb</button>':'')+
+    (!x.demo&&x.kind==='clip'&&cxOn()?'<button class="btn go" data-v6="cxsend" data-id="'+esc(x.id)+'" style="width:100%;margin-bottom:8px">Send to a coach</button>':'')+
+    (!x.demo?'<button class="btn" data-v6="mddel" data-id="'+esc(x.id)+'" style="width:100%">Delete</button>':''));}
+
+function mdAdd(after){MDN={file:null,ri:-1,after:after||null};if(MD.length>=MDMAX){toast('That is '+MDMAX+' already. Delete one to add another.');return;}var clip=!!after;
+  var seen={},rec=clip&&0?[]:TICKS.slice().sort(function(a,b){return a.date<b.date?1:-1;}).filter(function(t){if(seen[t.name])return false;seen[t.name]=1;return ROUTES.some(function(r){return r.name===t.name;});}).slice(0,4);
+  sheet('<h2>'+(clip?'Add your clip':'Add a photo or clip')+'<button class="xbtn" data-v2="close" aria-label="Close">×</button></h2>'+
+    '<label class="rppick" id="mdBox2"><input type="file" accept="'+(clip?'video/*':'image/*,video/*')+'" id="mdF"><span>'+(clip?'Choose a clip':'Choose a photo or clip')+'<small>Clips up to '+MDSEC+' seconds</small></span></label>'+
+    '<div class="field">Which climb? Skip it if you like<input id="mdC" autocomplete="off" placeholder="Start typing a name"><div class="v2row" id="mdS">'+rec.map(function(t){return mdChip(ROUTES.filter(function(r){return r.name===t.name;})[0]);}).join('')+'</div></div>'+
+    '<label class="field">Caption, if you like<input id="rpT" maxlength="140" placeholder="'+(clip?'Third try, feet cut at the roof':'First time on it')+'"></label>'+
+    '<label class="rpown" id="mdOff" hidden><input type="checkbox" id="mdO2"><span>Send it in for the climb\'s page too. '+CEARN.photo+' credits once we check it.</span></label>'+
+    '<label class="rpown"><input type="checkbox" id="rpO"><span>This is mine, everyone you can recognize in it is OK with it, and nobody in it is under 18.</span></label>'+
+    '<button class="btn go" data-v6="mdsave" style="width:100%">'+(clip?'Save and use this clip':'Add to my profile')+'</button><p class="lead" style="margin:10px 0 0;font-size:13px">'+(clip?'':'+'+ptTable().post+' points, up to '+CDAY.post+' a day. ')+'It stays on this phone in the preview.</p>');
+  $('mdF').onchange=function(){var f=this.files[0];if(f)mdRead(f);};
+  $('mdC').oninput=function(){var q=this.value.trim().toLowerCase();MDN.ri=-1;mdOffer();if(q.length<2){$('mdS').innerHTML='';return;}var hit=ROUTES.filter(function(r){return r.name.toLowerCase().indexOf(q)>=0;}).sort(function(a,b){return a.name.toLowerCase().indexOf(q)-b.name.toLowerCase().indexOf(q)||a.name.length-b.name.length;}).slice(0,6);$('mdS').innerHTML=hit.length?hit.map(mdChip).join(''):'<span class="fineprint">Not in our list. That is fine, leave it blank.</span>';};}
+function mdChip(r){return '<button class="chip" data-v6="mdpick" data-i="'+r.i+'" aria-pressed="false">'+esc(r.name)+' '+esc(r.grade)+'</button>';}
+function mdOffer(){var o=$('mdOff'),r=ROUTES[MDN.ri];if(o)o.hidden=!(MDN.kind==='photo'&&r&&!CQUIET[r.area]&&!MDN.after);}
+function mdShow(el,txt){var b=$('mdBox2');if(!b)return;b.querySelectorAll('img').forEach(function(x){x.remove();});var im=new Image();im.src=el;im.alt='What you picked';b.insertBefore(im,b.firstChild);b.querySelector('span').textContent=txt;}
+function mdDraw(src,w,h,max,q){var k=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));c.getContext('2d').drawImage(src,0,0,c.width,c.height);return {c:c,u:c.toDataURL('image/jpeg',q||.8)};}
+function mdRead(f){var N=MDN;N.file=null;var u=URL.createObjectURL(f);
+  if(/^image\//.test(f.type)&&!N.after){var im=new Image();im.onload=function(){var w=im.naturalWidth,h=im.naturalHeight,big=mdDraw(im,w,h,1400,.84);N.kind='photo';N.thumb=mdDraw(im,w,h,420).u;N.small=mdDraw(im,w,h,640,.82).u;URL.revokeObjectURL(u);
+      big.c.toBlob(function(b){N.file=b;if(MDN===N){mdShow(N.thumb,'Choose a different one');mdOffer();}},'image/jpeg',.84);};im.onerror=function(){URL.revokeObjectURL(u);toast('That file would not open as a photo');};im.src=u;return;}
+  if(/^video\//.test(f.type)){if(f.size>MDMB*1048576){URL.revokeObjectURL(u);toast('That clip is too big. Trim it to under '+MDMB+' MB.');return;}
+    var v=document.createElement('video'),done=false,fail=function(){if(done)return;done=true;URL.revokeObjectURL(u);toast('That clip would not open here. Try an MP4.');};v.muted=true;v.playsInline=true;v.preload='auto';v.onerror=fail;setTimeout(fail,12000);
+    v.onloadeddata=function(){if(isFinite(v.duration)&&v.duration>MDSEC+.9){done=true;URL.revokeObjectURL(u);toast('That clip is '+Math.round(v.duration)+' seconds. Trim it to '+MDSEC+' or less.');return;}v.onseeked=function(){if(done)return;done=true;N.kind='clip';N.sec=isFinite(v.duration)?v.duration:0;N.thumb=mdDraw(v,v.videoWidth||16,v.videoHeight||9,420).u;N.file=f;URL.revokeObjectURL(u);if(MDN===N){mdShow(N.thumb,'Choose a different one');mdOffer();}};v.currentTime=Math.min(1,(isFinite(v.duration)?v.duration:1)/3);};v.src=u;return;}
+  URL.revokeObjectURL(u);toast(N.after?'Choose a video':'Choose a photo or a video');}
+function mdSave(t){var N=MDN;if(!N||!N.file){toast('Choose a file first');return;}if(!$('rpO').checked){toast('Tick the box to say it is yours to share');return;}
+  var r=ROUTES[N.ri],x={id:'m'+Date.now(),kind:N.kind,blob:N.file,thumb:N.thumb,sec:N.sec||0,name:r?r.name:'',grade:r?r.grade:'',area:r?r.area:'',cap:$('rpT').value.trim(),at:Date.now()},both=N.kind==='photo'&&r&&!$('mdOff').hidden&&$('mdO2').checked;mdPut(x);
+  if(both){RPD={photo:N.small,r:r,kind:'photo'};rpSend(t);mdRepaint();return;}
+  var n=SET.fan?0:ptAdd('post');closeOv();mdRepaint();toast((N.after?'Clip saved. ':'Added to your profile. ')+ptSay(n));if(N.after)N.after(x);}
+
+/* ===== Real coaches (samples) ===== */
+var COACHES=[
+  {id:'nora',n:'Nora Quill',av:3,tag:'Footwork and slab',where:'Hudson Valley gyms',years:9,youth:true,about:'I fix noisy feet and hips that hang too far out. Bring one climb you keep falling off.',teach:['Footwork','Slab','First leads indoors'],p:{video:35,call:60,gym:70},clips:['High Exposure','Betty','Horseman']},
+  {id:'theo',n:'Theo Marsh',av:1,tag:'Trad pacing and head game',where:'New Paltz area, video and calls',years:16,youth:false,about:'For people who climb the grade in the gym and stall above gear. We work on resting, breathing and deciding early.',teach:['Pacing','Fear of falling','Reading a pitch'],p:{video:45,call:75},clips:['Directissima','High Exposure']},
+  {id:'ines',n:'Ines Valdo',av:5,tag:'Comp bouldering',where:'Hudson Valley gyms',years:11,youth:true,about:'Ten years of setting and coaching comps. I teach how to look at a problem before you burn a try on it.',teach:['Comp tactics','Dynamic moves','Reading problems'],p:{video:40,gym:80},clips:['The Pearl (The Whale)','Tiger Style']},
+  {id:'wes',n:'Wes Harlan',av:2,tag:'Breaking into 5.10',where:'Video and calls',years:12,youth:false,about:'Stuck at 5.9 for a season or two? Most of it is the start and the clip stance. Send me a try and I will show you.',teach:['Efficient clipping','Endurance','Weekly plans'],p:{video:30,call:55},clips:['Baby','Jackie']}],CXM={};
+COACHES.forEach(function(c){CXM[c.id]=c;STASH[c.n]={n:c.n};AVOF[c.n]=c.av;REPLY[c.n]=['Thanks for the message. I will look at my week and get back to you.','Sounds good. See you then.'];});
+var OFFERS={video:['Video review','Send one clip. Notes and drills come back within 2 days.'],call:['Live video call','45 minutes, one on one.'],gym:['Session at a gym','One hour, in person.']};
+var CXB=LS.get('tiein-bookings',[]),BK=null,AGES=['Under 8','8 to 10','11 to 13','14 to 17'],KLV=['New to it','Climbs in a gym','On a team'],KWK=['Footwork','Confidence','Endurance','Comp prep','Just fun'],WHEN=['Weekday evenings','Saturday','Sunday'];
+function cxOn(){return !API.on;}       /* the server has no coaching yet, so the samples step aside when real people are on */
+function cxSave(){LS.set('tiein-bookings',CXB);}
+function cxClips(c){return c?c.clips.map(function(q,i){var r=ROUTES.filter(function(z){return z.name===q;})[0];return {id:'coach:'+c.id+':'+i,kind:i?'photo':'clip',sec:i?0:22,name:q,grade:r?r.grade:'',demo:c.n};}):[];}
+function cxFrom(c){return Math.min.apply(null,Object.keys(c.p).map(function(k){return c.p[k];}));}
+function cxCard(c){return '<button class="cxc" data-v6="cx" data-k="'+c.id+'">'+face(c.n)+'<span><b>'+esc(c.n)+'</b><small>'+esc(c.tag)+'</small><small>'+esc(c.where)+'</small></span><em>From $'+cxFrom(c)+'</em></button>';}
+function cxState(b){return b.st==='ready'?'<span class="pill on">Notes are back</span>':b.st==='yes'?'<span class="pill on">Coach said yes</span>':'<span class="pill amber">Waiting</span>';}
+function cxRow(b){var c=CXM[b.c];return c?'<button class="linkrow" data-v6="bkopen" data-id="'+b.id+'"><span>'+esc(OFFERS[b.o][0])+' with '+esc(c.n)+'<small>'+(b.kid?'For my kid':'For me')+', $'+b.price+'</small></span>'+cxState(b)+'</button>':'';}
+function cxMine(){return CXB.length?'<h2>My coaching</h2><div class="v2card" style="padding:2px 12px">'+CXB.slice(0,6).map(cxRow).join('')+'</div>':'';}
+function renderCX(){var el=$('v6coach');if(!el)return;if(!cxOn()){el.innerHTML='';return;}
+  el.innerHTML=cxMine()+'<h2>Work with a coach</h2><p class="note" style="margin-top:0">People who coach near the Gunks set their own price and you pay them directly. <b>These four are samples.</b></p><div class="cxs">'+COACHES.map(cxCard).join('')+'</div>'+
+    '<div class="v2card" style="padding:2px 12px"><a class="linkrow" href="mailto:me@jackartisan.com?subject=I%20coach%20climbing"><span>Do you coach?<small>Tell us what you teach. Real coaches go here first.</small></span><span>›</span></a></div>';}
+function sheetCX(id){var c=CXM[id];if(!c)return;
+  sheet('<h2><span class="thhead">'+face(c.n)+'<span>'+esc(c.n)+'</span><span class="tag warn">Sample coach</span></span><button class="xbtn" data-v2="close" aria-label="Close">×</button></h2>'+
+    '<p class="lead" style="color:#16212b">'+esc(c.about)+'</p><div class="v2row" style="margin-bottom:12px"><span class="pill">'+c.years+' years coaching</span><span class="pill">'+esc(c.where)+'</span>'+c.teach.map(function(t){return '<span class="pill">'+esc(t)+'</span>';}).join('')+'</div>'+
+    mdGrid(cxClips(c),false)+
+    '<div class="v2card" style="padding:2px 12px;margin-top:12px">'+Object.keys(c.p).map(function(k){return '<button class="linkrow" data-v6="book" data-k="'+c.id+'" data-o="'+k+'"><span>'+OFFERS[k][0]+'<small>'+OFFERS[k][1]+'</small></span><b class="cxp">$'+c.p[k]+' ›</b></button>';}).join('')+'</div>'+
+    (c.youth?'<div class="v2card"><h3>Coaches kids too</h3><p style="margin:0">SafeSport training and a background check, both shown to Tie In (sample). A parent books, pays and gets every message.</p></div>':'')+
+    '<button class="btn" data-v6="cxmsg" data-n="'+esc(c.n)+'" style="width:100%">Ask a question first</button><p class="lead" style="margin:10px 0 0;font-size:13px">Sessions are at gyms. Paid teaching outside at the Gunks needs the land manager\'s OK. A check is not a promise, so stay and watch.</p>');}
+
+function book(cid,o,clip){var c=CXM[cid];if(!c||c.p[o]==null)return;BK={c:cid,o:o,kid:false,clip:clip||null,when:[],age:'',lv:'',work:[]};sheetBook();}
+function cxChips(key,arr,multi){return '<div class="v2row">'+arr.map(function(a){var on=multi?BK[key].indexOf(a)>=0:BK[key]===a;return '<button class="chip" data-v6="bk" data-key="'+key+'" data-m="'+(multi?1:'')+'" data-k="'+esc(a)+'" aria-pressed="'+on+'">'+esc(a)+'</button>';}).join('')+'</div>';}
+function bkKeep(){var e=$('bkN');if(e&&BK)BK.note=e.value;e=$('bkMe');if(e&&BK)BK.me=e.value;e=$('bkP');if(e&&BK)BK.par=e.checked;}
+function sheetBook(){var c=CXM[BK.c],o=BK.o,kid=BK.kid,x=BK.clip&&mdFind(BK.clip),mine=MD.filter(function(m){return m.kind==='clip';}).slice(0,6),ov=$('v2ov'),was=ov.querySelector('.sheet2'),y=was&&$('bkSheet')?was.scrollTop:0;
+  var who='<div class="field">Who is this for?<div class="v2row cxwho"><button class="chip" data-v6="who" data-k="me" aria-pressed="'+!kid+'">Me</button><button class="chip" data-v6="who" data-k="kid" aria-pressed="'+kid+'">My kid</button></div></div>',body='';
+  if(kid&&!c.youth)body='<div class="v2card"><h3>'+esc(c.n)+' coaches adults</h3><p>These coaches teach kids and have shown their checks.</p>'+COACHES.filter(function(q){return q.youth;}).map(function(q){return '<button class="btn" data-v6="kidto" data-k="'+q.id+'" style="width:100%;margin-top:8px">'+esc(q.n)+', '+esc(q.tag.toLowerCase())+'</button>';}).join('')+'</div>';
+  else if(kid&&o!=='gym')body='<div class="v2card"><h3>For kids, it is in person</h3><p>We do not take videos of kids. '+esc(c.n.split(' ')[0])+' can meet you both at a gym instead.</p><button class="btn go" data-v6="kidto" data-k="'+c.id+'" style="width:100%">Book a gym session, $'+c.p.gym+'</button></div>';
+  else if(kid)body='<div class="v2card cxk"><p style="margin:0">Your kid never gets an account, and we never ask for a name or a photo. You pay, you get the messages, and you can stay and watch.</p></div>'+
+      '<div class="field">Age'+cxChips('age',AGES)+'</div><div class="field">Climbing so far'+cxChips('lv',KLV)+'</div><div class="field">Work on'+cxChips('work',KWK,1)+'</div><div class="field">When suits you'+cxChips('when',WHEN,1)+'</div>'+
+      '<label class="rpown"><input type="checkbox" id="bkP"'+(BK.par?' checked':'')+'><span>I am an adult and this child\'s parent or guardian.</span></label>';
+  else if(o==='video')body='<div class="field">Your clip<div class="mdg">'+'<button class="mdt add" data-v6="bkclip"><b>+</b><em>New clip</em></button>'+mine.map(function(m){return '<button class="mdt" data-v6="bkuse" data-id="'+m.id+'" aria-pressed="'+(BK.clip===m.id)+'" aria-label="Use this clip"><img src="'+m.thumb+'" alt=""><i class="play">'+Math.max(1,Math.round(m.sec))+'s</i></button>';}).join('')+'</div></div>'+
+      '<label class="field">What should '+esc(c.n.split(' ')[0])+' look at?<textarea id="bkN" maxlength="300" rows="3" placeholder="I keep barn-dooring off the second move">'+esc(BK.note||'')+'</textarea></label>';
+  else body='<div class="field">When suits you'+cxChips('when',WHEN,1)+'</div><label class="field">What do you want to work on?<textarea id="bkN" maxlength="300" rows="3" placeholder="Leading without over-gripping">'+esc(BK.note||'')+'</textarea></label>';
+  var stop=kid&&(!c.youth||o!=='gym');
+  sheet('<div id="bkSheet"></div><h2>'+OFFERS[o][0]+'<button class="xbtn" data-v2="close" aria-label="Close">×</button></h2><p class="lead">With '+esc(c.n)+' <span class="tag warn">Sample coach</span></p>'+who+body+
+    (stop?'':(ME.name?'':'<label class="field">Your name<input id="bkMe" maxlength="24" value="'+esc(BK.me||'')+'" placeholder="So the coach knows who is asking"></label>')+
+      '<div class="cxtot"><span>You pay '+esc(c.n.split(' ')[0])+' directly<small>Nothing is booked or charged in this preview</small></span><b>$'+c.p[o]+'</b></div><button class="btn go" data-v6="bksend" style="width:100%">Ask '+esc(c.n.split(' ')[0])+'</button>')+
+    '<button class="btn" data-v6="cx" data-k="'+c.id+'" style="width:100%;margin-top:8px">Back to '+esc(c.n.split(' ')[0])+'</button>');
+  var s=ov.querySelector('.sheet2');if(s)s.scrollTop=y;}
+function bkSend(){bkKeep();var c=CXM[BK.c],o=BK.o,kid=BK.kid;
+  if(kid&&(!c.youth||o!=='gym'))return;
+  if(kid&&(!BK.age||!BK.lv||!BK.work.length)){toast('Tap an age, a level and something to work on');return;}
+  if(kid&&!BK.par){toast('Tick the box to say you are the parent or guardian');return;}
+  if(!kid&&o==='video'&&!mdFind(BK.clip)){toast('Pick a clip first');return;}
+  if(o!=='video'&&!BK.when.length){toast('Tap a time that suits you');return;}
+  if(!ME.name){if(!(BK.me||'').trim()){toast('Add your name');return;}ME.name=BK.me.trim();saveMe();try{renderCrew();}catch(_){}}
+  var b={id:'b'+Date.now(),c:c.id,o:o,kid:kid,price:c.p[o],at:Date.now(),st:'asked',when:BK.when,note:kid?'':(BK.note||'').trim(),clip:kid?null:BK.clip};if(kid){b.age=BK.age;b.lv=BK.lv;b.work=BK.work;}
+  CXB.unshift(b);cxSave();
+  say(c.n,kid?'Hi '+c.n.split(' ')[0]+', I would like to book a gym session for my kid. Age '+b.age.toLowerCase()+', '+b.lv.toLowerCase()+'. Work on: '+b.work.join(', ').toLowerCase()+'. '+b.when.join(' or ')+' suits us.'
+    :o==='video'?'Hi '+c.n.split(' ')[0]+', here is a clip.'+(b.note?' '+b.note:''):'Hi '+c.n.split(' ')[0]+', I would like a '+OFFERS[o][0].toLowerCase().replace('session at a gym','gym session')+'. '+b.when.join(' or ')+' suits me.'+(b.note?' '+b.note:''),1);
+  BK=null;closeOv();renderCX();renderMe();toast('Asked '+c.n+' (sample). You will see the answer here.');if(S.tab!=='coach'){setTab('coach');}var p=$('p-coach');if(p)p.scrollTop=0;setTimeout(function(){bkAnswer(b.id);},5000);}
+function bkAnswer(id){var b=CXB.filter(function(q){return q.id===id;})[0];if(!b||b.st!=='asked'||!cxOn())return;var c=CXM[b.c];if(!c||isBlocked(c.n))return;b.st=b.o==='video'?'ready':'yes';cxSave();
+  say(c.n,b.o==='video'?'Your notes are back. Open them under Coach.':b.kid?b.when[0]+' works. Come along and stay for the hour, I like parents to see what we do.':b.when[0]+' works. I will send you a time.',0);renderCX();renderMe();toast(c.n+' answered (demo)');}
+/* Sample notes. They never claim to be about the clip. */
+var CXN=[['Look before you pull on','Say the first three foot moves out loud before you leave the ground.'],['Feet, then hands','When you get stuck, move a foot first. It is the cheapest thing to try.'],['Rest on straight arms','Find one stance and take five slow breaths there.']],CXD=[['Silent feet','Climb 6 easy routes. If a foot makes a noise, go back down one move.'],['Plan and check','Before each try, point at every hold. Afterwards, say which one you got wrong.']];
+function sheetBooking(id){var b=CXB.filter(function(q){return q.id===id;})[0];if(!b)return;var c=CXM[b.c],x=b.clip&&mdFind(b.clip),d=x&&x.sec||20,h='';
+  if(b.st==='ready')h=(x?'<div class="mdv"><video id="cxV" src="'+mdUrl(x)+'" controls playsinline muted></video></div>':'')+'<p class="lead"><b>Sample notes.</b> Nobody has watched your clip. A real coach writes about what they see.</p><div class="v2card">'+CXN.map(function(n,i){var s=Math.round(d*[.12,.45,.8][i]);return '<div class="cxnote"><button class="chip" data-v6="cxjump" data-s="'+s+'">0:'+('0'+s).slice(-2)+'</button><span><b>'+n[0]+'</b>'+n[1]+'</span></div>';}).join('')+'</div>'+
+      '<div class="v2card"><h3>Two drills</h3>'+CXD.map(function(q){return '<p style="color:#16212b"><b>'+q[0]+'.</b> '+q[1]+'</p>';}).join('')+'<button class="btn go" data-v6="cxdrill" data-id="'+b.id+'" style="width:100%"'+(b.added?' disabled':'')+'>'+(b.added?'In your plan':'Add both to my plan')+'</button></div>';
+  else h='<div class="v2card">'+(b.kid?'<p><b>For my kid.</b> Age '+esc(b.age.toLowerCase())+', '+esc(b.lv.toLowerCase())+'.</p><p>Work on: '+esc(b.work.join(', ').toLowerCase())+'.</p>':b.note?'<p>'+esc(b.note)+'</p>':'')+(b.when.length?'<p>'+esc(b.when.join(' or '))+'.</p>':'')+'<p style="margin:0">'+(b.st==='yes'?esc(c.n)+' said yes. Sort out the time in your messages, and pay them there.':'Waiting for '+esc(c.n)+'.')+'</p></div>';
+  sheet('<h2>'+OFFERS[b.o][0]+'<button class="xbtn" data-v2="close" aria-label="Close">×</button></h2><p class="lead">'+esc(c.n)+', $'+b.price+' <span class="tag warn">Sample coach</span></p>'+h+'<button class="btn" data-v6="cxmsg" data-n="'+esc(c.n)+'" style="width:100%">Messages with '+esc(c.n.split(' ')[0])+'</button><button class="btn" data-v6="bkdel" data-id="'+b.id+'" style="width:100%;margin-top:8px">'+(b.st==='asked'?'Cancel':'Remove')+'</button>');}
+var _sheetThread=sheetThread;sheetThread=function(n){_sheetThread(n);if(!COACHES.some(function(c){return c.n===n;}))return;var t=$('v2ov').querySelector('.thhead .tag');if(t)t.textContent='Sample coach';var i=$('thL');if(i&&i.querySelector('.empty'))i.innerHTML='<div class="empty">Ask what they teach, or how a session works.</div>';};
+function sheetPickCoach(clip){var x=mdFind(clip);if(!x)return;sheet('<h2>Send to a coach<button class="xbtn" data-v2="close" aria-label="Close">×</button></h2><p class="lead">Notes and drills come back to your Coach tab. These coaches are samples.</p>'+COACHES.filter(function(c){return c.p.video!=null;}).map(function(c){return '<button class="cxc" data-v6="book" data-k="'+c.id+'" data-o="video" data-clip="'+esc(clip)+'">'+face(c.n)+'<span><b>'+esc(c.n)+'</b><small>'+esc(c.tag)+'</small></span><em>$'+c.p.video+'</em></button>';}).join(''));}
+
+/* ===== Accounts that only book coaching ===== */
+function fanOn(){return !!SET.fan;}
+function fanApply(){var f=fanOn();document.body.classList.toggle('fan',f);var n=document.querySelector('#nav [data-tab="log"],#nav [data-tab="coach"]');if(n){n.setAttribute('data-tab',f?'coach':'log');var l=n.lastChild;if(l&&l.nodeType===3)l.nodeValue=f?'Coach':'Log';}
+  S.layers.me=f||SET.ghost?0:1;if(f&&CK){CK=null;LS.set('tiein-checkin',null);BEACONS[0].st='Not checked in';}try{renderLayers();}catch(_){}}
+var _onboard=onboard;onboard=function(step){var from=OB.step;if(fanOn()&&step===2)step=from===1?3:1;_onboard(step);var ov=$('v2ov'),b=ov.querySelector('.body');if(!b)return;
+  if(step===1){b.querySelector('h1').textContent=fanOn()?'Who is booking?':'Who are you on the rock?';b.querySelector('h1').insertAdjacentHTML('afterend','<div class="field">I am here to<div class="v2row"><button class="chip" data-v6="fan" data-k="" aria-pressed="'+!fanOn()+'">Climb</button><button class="chip" data-v6="fan" data-k="1" aria-pressed="'+fanOn()+'">Just book a coach</button></div></div>');
+    if(fanOn()){var y=$('obY');y.parentNode.style.display='none';}}
+  if(step===3&&fanOn()){b.innerHTML='<h1>How it works</h1><div class="rule"><b>1</b><span>Pick a coach and ask. You pay them directly.</span></div><div class="rule"><b>2</b><span>Booking for your kid? The account is yours. We never ask for their name or photo.</span></div><div class="rule"><b>3</b><span>You are not on the map, and climbers cannot see you.</span></div>';ov.querySelector('.next').textContent='See the coaches';}};
+var _obDone=obDone;obDone=function(){_obDone();fanApply();all();setTab(fanOn()?'coach':S.tab==='coach'?'people':S.tab||'people');};
+var _renderMe=renderMe;renderMe=function(){var el=$('v2me');if(!el)return;
+  if(!fanOn()){_renderMe();var c=el.querySelector('.v2card');if(c)c.insertAdjacentHTML('afterend','<h2>My climbing</h2>'+mdGrid(MD,true)+(MD.length?'':'<p class="note">Photos and clips here show on your profile. For now they stay on this phone.</p>'));return;}
+  el.innerHTML='<div class="v2card"><div class="mehead">'+avatar(BEACONS[0])+'<div style="min-width:0"><b>'+esc(ME.name||'Add your name')+'</b><div class="v2row" style="margin-top:5px"><span class="pill">Coaching only</span><span class="pill">Not on the map</span></div></div></div><button class="btn" data-v2="onboard" style="width:100%;margin-top:10px">Change my name or start climbing</button></div>'+
+    (cxOn()?cxMine():'')+'<div class="v2card" style="padding:2px 12px"><button class="linkrow" data-v3="inbox"><span>Messages<small>Only you and your coach</small></span><span>›</span></button><button class="linkrow" data-tab="coach"><span>Find a coach<small>For you or your kid</small></span><span>›</span></button>'+
+      '<button class="linkrow" data-v4="wood"><span>Wood shop<small>A carved plaque of a first big send, and more</small></span><span>›</span></button></div>'+
+    '<h2>Settings</h2><div class="v2card" style="padding:2px 12px"><button class="linkrow" data-v3="wipe"><span>Delete my data<small>Name, bookings and messages</small></span><span>›</span></button><button class="linkrow" data-v2="about"><span>About Tie In<small>Version 2.0 preview, data credits</small></span><span>›</span></button>'+
+      '<a class="linkrow" href="mailto:me@jackartisan.com?subject=Tie%20In"><span>Contact and report a problem<small>me@jackartisan.com</small></span><span>›</span></a><a class="linkrow" href="'+SITE+'support.html"><span>Help</span><span>›</span></a><a class="linkrow" href="'+SITE+'privacy.html"><span>Privacy</span><span>›</span></a><a class="linkrow" href="'+SITE+'terms.html"><span>Terms</span><span>›</span></a></div>';};
+var _play6=play;play=function(mut,msg){if(!fanOn())return _play6(mut,msg);mut();try{localStorage.setItem('cragbeam-game',JSON.stringify(G));}catch(_){}};
+var _renderCoach4=renderCoach4;renderCoach4=function(){_renderCoach4();renderCX();};
+
+document.addEventListener('click',function(e){var t=e.target.closest('[data-v6]');if(!t)return;var a=t.getAttribute('data-v6'),k=t.getAttribute('data-k'),id=t.getAttribute('data-id');
+  if(a==='mdadd')mdAdd();
+  else if(a==='mdview')mdView(id);
+  else if(a==='mdpick'){MDN.ri=+t.getAttribute('data-i');$('mdC').value=ROUTES[MDN.ri].name;[].forEach.call(t.parentNode.children,function(b){b.setAttribute('aria-pressed',b===t);});mdOffer();}
+  else if(a==='mdsave')mdSave(t);
+  else if(a==='mddel'){if(t.dataset.sure){mdDel(id);closeOv();mdRepaint();renderCX();toast('Deleted');}else{t.dataset.sure=1;t.textContent='Tap again to delete';}}
+  else if(a==='mdroute'){closeOv();S.route=+t.getAttribute('data-i');S.fa='';S.fb=-1;S.q='';try{$('q').value='';$('areaSel').value='';}catch(_){}setTab('routes');renderRoutes();var sel=document.querySelector('#list [aria-pressed="true"]');if(sel)sel.scrollIntoView({block:'center'});}
+  else if(a==='cx')sheetCX(k);
+  else if(a==='cxmsg')sheetThread(t.getAttribute('data-n'));
+  else if(a==='cxsend')sheetPickCoach(id);
+  else if(a==='book')book(k,t.getAttribute('data-o'),t.getAttribute('data-clip'));
+  else if(a==='who'){bkKeep();BK.kid=k==='kid';sheetBook();}
+  else if(a==='kidto'){bkKeep();BK.c=k;BK.o='gym';BK.kid=true;sheetBook();}
+  else if(a==='bk'){bkKeep();var key=t.getAttribute('data-key');if(t.getAttribute('data-m')){var i=BK[key].indexOf(k);if(i>=0)BK[key].splice(i,1);else BK[key].push(k);}else BK[key]=k;sheetBook();}
+  else if(a==='bkuse'){bkKeep();BK.clip=id;sheetBook();}
+  else if(a==='bkclip'){bkKeep();var keep=BK;mdAdd(function(x){BK=keep;BK.clip=x.id;sheetBook();});}
+  else if(a==='bksend')bkSend();
+  else if(a==='bkopen')sheetBooking(id);
+  else if(a==='bkdel'){CXB=CXB.filter(function(b){return b.id!==id;});cxSave();closeOv();renderCX();renderMe();toast('Removed');}
+  else if(a==='cxjump'){var v=$('cxV');if(v){v.currentTime=+t.getAttribute('data-s');v.scrollIntoView({block:'nearest'});}}
+  else if(a==='cxdrill'){var bk=CXB.filter(function(b){return b.id===id;})[0];if(!bk||bk.added)return;CO.extra=CO.extra||[];CXD.forEach(function(q,j){CO.extra.push({id:'x'+(Date.now()+j),wk:coWeekNo(),type:'drill',title:'Drill: '+q[0].toLowerCase(),mins:30,why:'From '+CXM[bk.c].n+' (sample).',steps:[{t:'Warm up: 10 minutes easy.'},{t:q[1]}]});});bk.added=1;coSave();cxSave();renderCoach4();sheetBooking(id);toast(CO.setup?'Added to this week':'Saved. Build a plan to see them in your week.');}
+  else if(a==='fan'){if(OB.step===1){ME.name=$('obN').value.trim();}SET.fan=!!k;OB.step=0;onboard(1);}
+});
+function v6init(){var v4=$('v4coach');if(v4&&!$('v6coach')){var d=document.createElement('div');d.id='v6coach';v4.parentNode.insertBefore(d,v4);}
+  CXB.forEach(function(b){if(b.st==='asked')b.st=b.o==='video'?'ready':'yes';});mdLoad();fanApply();}
+
+/* ===== Who writes back =====
+   Three facts before you message someone: how often they answer, how fast, and when they were last here.
+   Counted over 90 days, first messages only, one per person. A no is an answer. New messages get two days. Blocked people never count.
+   Hidden until five people have written, so one missed message cannot sink anybody. The server counts the same way. */
+var RSN=5,RSD={Sam:{rate:96,hours:1,active:'today',shows:{made:11,of:12,again:9}},Priya:{rate:88,hours:3,active:'today',shows:{made:5,of:5,again:4}},Marco:{rate:57,hours:40,active:'week',shows:{made:14,of:16,again:8}},Dee:{rate:null,active:'today'},
+  'Nora Quill':{rate:100,hours:4,active:'today',shows:{made:31,of:31,again:24}},'Theo Marsh':{rate:91,hours:20,active:'today',shows:{made:18,of:19,again:13}},'Ines Valdo':{rate:94,hours:9,active:'week',shows:{made:22,of:23,again:17}},'Wes Harlan':{rate:null,active:'today'}},RSL={},RSME=null;
+function rsSpeed(h){return h==null?'':h<=1?'Within an hour':h<=4?'Within a few hours':h<=24?'Same day':h<=72?'In a day or two':'Takes a while';}
+function rsActive(a){return a==='today'?'Today':a==='week'?'This week':a==='while'?'A while ago':'Hidden';}
+function rsMine(){if(API.on&&RSME)return RSME;var o=rsMine0();o.shows=plMine();return o;}
+function rsMine0(){var n=0,k=0,t=[],now=Date.now();Object.keys(THREADS).forEach(function(w){if(isBlocked(w))return;var ms=THREADS[w].filter(function(m){return !m.sys;});if(!ms.length||ms[0].me||now-ms[0].at>90*864e5)return;var r=ms.filter(function(m){return m.me;})[0];if(!r&&now-ms[0].at<2*864e5)return;n++;if(r){k++;t.push((r.at-ms[0].at)/36e5);}});
+  t.sort(function(a,b){return a-b;});return {asked:n,answered:k,rate:n>=RSN?Math.round(k/n*100):null,hours:n>=RSN&&t.length?Math.ceil(t[Math.floor((t.length-1)/2)]):null};}
+function rsOf(n){return API.on?RSL[n]||null:RSD[n]||null;}
+function rsTone(r){return r==null?'new':r>=80?'good':r>=50?'mid':'low';}
+function rsBlock(r,me){if(!r)return '';var nw=r.rate==null,s=r.shows,sn=!s||s.of<PLN;
+  return '<button class="rs" data-v6="rshow" aria-label="How replies are counted"><span class="'+rsTone(r.rate)+'"><b>'+(nw?'New':r.rate+'%')+'</b><small>'+(nw?(me?r.asked+' of '+RSN+' so far':'no reply rate yet'):'get an answer')+'</small></span>'+
+    '<span><b>'+(nw||!rsSpeed(r.hours)?'–':rsSpeed(r.hours))+'</b><small>usual reply</small></span><span class="'+(sn?'new':rsTone(s.made/s.of*100-10))+'"><b>'+(sn?'–':s.made+' of '+s.of)+'</b><small>'+(sn?(me?'showed up, '+(s?s.of:0)+' of '+PLN+' so far':'showed up, too few yet'):'showed up')+'</small></span><span><b>'+(me?(SET.ghost?'Hidden':'Today'):rsActive(r.active))+'</b><small>last active</small></span>'+(s&&s.again>=PLN?'<span class="ag"><b>'+s.again+' people</b><small>would climb with '+(me?'you':'them')+' again</small></span>':'')+'</button>';}
+function rsLine(r){return !r?'':r.rate==null?'New, no reply rate yet':'Answers '+r.rate+'%, '+(r.shows&&r.shows.of>=PLN?'showed up '+r.shows.made+' of '+r.shows.of:(rsSpeed(r.hours)||'').toLowerCase());}
+function sheetRS(){var m=rsMine();sheet('<h2>Who you can count on<button class="xbtn" data-v2="close" aria-label="Close">×</button></h2><p class="lead">So you know if someone will answer, and turn up, before you plan a day around them.</p>'+
+  '<div class="v2card"><h3>Showed up</h3><p>You both agree on a day. Afterwards each of you says what happened. It counts only when your answers fit together. Calling it off before the start never counts, and neither does a change of plans.</p><p>If someone is said not to have come and says nothing for 3 days, it counts. At most 3 plans with the same person count, over a year, and it shows after 3.</p><h3>Would climb again</h3><p>After a day you both kept, one tap says you would climb together again. Each person counts once, and their newest answer is the one that counts. It shows after 3 people, over a year.</p><p>A no is never shown. It looks the same as not answering, so be honest. If something went wrong, report it.</p><h3>A no is an answer</h3><p>"Not this time" counts the same as yes. Nobody has to climb with anyone.</p><h3>What counts</h3><p>The first message from each new person, over the last 90 days. A new message gets two days first. People you block never count.</p><h3>When the reply rate shows</h3><p>After '+RSN+' people have written to you. Until then it says New.</p><h3>Last active</h3><p style="margin:0">Only today, this week or a while ago. Ghost mode hides it.</p></div>'+
+  '<div class="v2card"><h3>Yours</h3><p style="margin:0">'+(m.rate==null?m.asked+' of '+RSN+' people so far, '+m.answered+' answered.':'You answered '+m.answered+' of '+m.asked+' people: '+m.rate+'%.')+' You showed up for '+(m.shows?m.shows.made:0)+' of '+(m.shows?m.shows.of:0)+' plans.'+(m.shows&&m.shows.again>=PLN?' '+m.shows.again+' people would climb with you again.':'')+'</p></div>'+
+  '<button class="btn" data-v2="newpartner" style="width:100%">Turning up is not a belay test. See the six checks</button>'+(API.on?'':'<p class="lead" style="margin:10px 0 0;font-size:13px">Preview: numbers on demo climbers and sample coaches are made up.</p>'));}
+var _openProfile7=openProfile;openProfile=function(i){_openProfile7(i);var b=BEACONS[i],el=$('profile');if(!b)return;var r=b.me?rsMine():rsOf(b.n),h=rsBlock(r,!!b.me),at=b.me?el.querySelector('.trio'):el.querySelector('[data-v3="ask"]');if(h&&at)at.parentNode.insertAdjacentHTML('beforebegin',h);};
+var _renderCrew7=renderCrew;renderCrew=function(){_renderCrew7();[].forEach.call(document.querySelectorAll('#crew .cw[data-beacon]'),function(c){var b=BEACONS[+c.getAttribute('data-beacon')];if(!b||b.me)return;var r=rsOf(b.n),s=c.querySelector('small');if(r&&s&&!c.querySelector('.rsl'))s.insertAdjacentHTML('afterend','<small class="rsl '+rsTone(r.rate)+'">'+rsLine(r)+'</small>');});};
+var _cxCard=cxCard;cxCard=function(c){return _cxCard(c).replace('</span><em>','<small class="rsl '+rsTone((rsOf(c.n)||{}).rate)+'">'+rsLine(rsOf(c.n))+'</small></span><em>');};
+var _sheetCX=sheetCX;sheetCX=function(id){_sheetCX(id);var c=CXM[id],l=$('v2ov').querySelector('.sheet2 .lead');if(c&&l)l.insertAdjacentHTML('afterend',rsBlock(rsOf(c.n)));};
+/* One tap to say yes or no, so answering is easy. */
+var _sheetThread7=sheetThread;sheetThread=function(n){_sheetThread7(n);var ms=(THREADS[n]||[]).filter(function(m){return !m.sys;}),l=ms[ms.length-1],L=$('thL'),r=rsOf(n);if(!L)return;
+  if(l&&!l.me&&!ms.some(function(m){return m.me;})&&!COACHES.some(function(c){return c.n===n;}))L.insertAdjacentHTML('afterend','<div class="v2row rsq"><button class="chip" data-v6="rsyes" data-n="'+esc(n)+'">Yes, let\'s climb</button><button class="chip" data-v6="rsno" data-n="'+esc(n)+'">Not this time</button></div>');
+  if(r)L.insertAdjacentHTML('beforebegin','<p class="rsl '+rsTone(r.rate)+'" style="margin:2px 0 0">'+rsLine(r)+'. Active '+rsActive(r.active).toLowerCase()+'.</p>');};
+function rsSay(n,no){var t=no?'Not this time, but thanks for asking.':'Yes, let\'s climb. When were you thinking?';say(n,t,1);if(API.on)API.post('/v1/messages',{to:pid(n),text:t});sheetThread(n);renderMe();if(!no)demoReply(n);}
+var _renderMe7=renderMe;renderMe=function(){_renderMe7();if(fanOn())return;var c=$('v2me')&&$('v2me').querySelector('.v2card');if(c)c.insertAdjacentHTML('beforeend',rsBlock(rsMine(),true));};
+document.addEventListener('click',function(e){var t=e.target.closest('[data-v6]');if(!t)return;var a=t.getAttribute('data-v6'),n=t.getAttribute('data-n');if(a==='rshow')sheetRS();else if(a==='rsyes')rsSay(n,false);else if(a==='rsno')rsSay(n,true);});
+/* In the demo, two people have written to you, so there is something to answer. */
+if(DEMO&&!Object.keys(THREADS).length){THREADS.Priya=[{me:0,t:'Hi Jack, want to share a top rope at Peterskill on Sunday?',at:Date.now()-3*36e5}];THREADS.Dee=[{me:0,t:'We are heading to the carriage road boulders later. Come along?',at:Date.now()-50*36e5}];UNREAD.Priya=1;UNREAD.Dee=1;}
+
+/* ===== Showed up =====
+   Two climbers agree on a day. Afterwards each says what happened, and neither sees what the other said.
+   plOut is the same rule as backend/api/src/plans.ts: change both together. */
+var PLN=3,PL=LS.get('tiein-plans',[]),PLL=[],PLH=36e5;
+function plSave(){LS.set('tiein-plans',PL);}
+function plAll(){return (API.on?PLL:PL).filter(function(p){return !isBlocked(p.who);});}
+function plOut(own,oth,closed){if(own==='changed'||oth==='changed')return null;if(!closed&&(!own||!oth))return null;if(oth==='met')return own==='met'||!own?true:null;if(oth==='me')return own==='they'?true:null;if(oth==='they')return own==='me'||!own?false:null;return own==='me'?false:null;}
+function plMine(){var c={},s={made:0,of:0},g={};PL.filter(function(p){return p.st==='on'&&p.starts<Date.now()&&p.starts>Date.now()-365*864e5;}).sort(function(a,b){return b.starts-a.starts;}).forEach(function(p){var o=plOut(p.said,p.theirs,Date.now()>p.starts+72*PLH);if(o&&p.theirs==='met'&&p.ag!=null&&g[p.who]==null)g[p.who]=p.ag;if(o===null||(c[p.who]||0)>=3)return;c[p.who]=(c[p.who]||0)+1;s.of++;if(o)s.made++;});var a=Object.keys(g).filter(function(k){return g[k];}).length;s.again=a>=PLN?a:null;return s;}
+function plWhen(t){var d=new Date(t),n=new Date(),dd=iso(d),day=dd===iso(n)?'Today':dd===iso(new Date(+n+864e5))?'Tomorrow':dd===iso(new Date(+n-864e5))?'Yesterday':['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]+', '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+' '+d.getDate();return day+' at '+fmtT(d);}
+function plDue(p){var t=Date.now();return p.st==='on'&&!p.said&&t>p.starts+2*PLH&&t<p.starts+72*PLH;}
+/* After a day you both kept: one tap, would you climb together again. A no is never shown to anyone. */
+function plAsk(p){return p.st==='on'&&p.said==='met'&&p.again==null&&Date.now()<p.starts+72*PLH;}
+function plAskCard(p){var w=esc(p.who);return '<div class="plc due"><div class="plh">'+face(p.who)+'<span><b>Would you climb with '+w+' again?</b><small>'+plWhen(p.starts)+', '+esc(areaName(p.area))+'</small></span></div><div class="plq"><button class="chip" data-v6="again" data-id="'+p.id+'" data-k="yes">Yes, any time</button><button class="chip" data-v6="again" data-id="'+p.id+'" data-k="no">Not really</button></div><p class="rpn" style="margin:8px 0 0">A yes adds to '+w+'\'s count. A no is never shown.</p></div>';}
+function plAgain(id,k){var p=(API.on?PLL:PL).filter(function(q){return q.id===id;})[0];if(!p)return;p.again=k==='yes'?1:0;
+  if(API.on)API.req('POST','/v1/plans/'+id,{do:'again',answer:k}).then(function(){liveSync();},function(){toast('It is too late to answer that');liveSync();});else plSave();
+  toast(k==='yes'?'Thanks. That helps the next climber.':'Thanks. Nobody will see that.');renderPlans();if(TH.open===p.who)sheetThread(p.who);}
+function plShow(p){return plDue(p)||plAsk(p)||((p.st==='on'||p.st==='asked')&&Date.now()<p.starts+2*PLH);}
+function plCard(p){if(plAsk(p))return plAskCard(p);var w=esc(p.who),h='<div class="plc'+(plDue(p)?' due':'')+'"><div class="plh">'+face(p.who)+'<span><b>'+(plDue(p)?'Did you and '+w+' climb?':p.st==='asked'?(p.mine?'You asked '+w:w+' wants to make a plan'):'Climbing with '+w)+'</b><small>'+plWhen(p.starts)+', '+esc(areaName(p.area))+'</small></span>'+(p.st==='on'&&!plDue(p)?'<span class="pill on">It\'s a plan</span>':p.st==='asked'&&p.mine?'<span class="pill amber">Waiting</span>':'')+'</div>';
+  if(plDue(p))h+='<div class="plq">'+[['met','Yes, we climbed'],['they',w+' didn\'t show'],['me','I didn\'t make it'],['changed','Plans changed']].map(function(q){return '<button class="chip" data-v6="plsay" data-id="'+p.id+'" data-k="'+q[0]+'">'+q[1]+'</button>';}).join('')+'</div><p class="rpn" style="margin:8px 0 0">'+w+' never sees your answer.</p>';
+  else if(p.st==='asked'&&!p.mine)h+='<div class="plq"><button class="chip" data-v6="plyes" data-id="'+p.id+'">It\'s a plan</button><button class="chip" data-v6="ploff" data-id="'+p.id+'">Can\'t make it</button></div>';
+  else h+='<div class="plq"><button class="chip" data-v3="msg" data-n="'+w+'">Message</button>'+(p.st==='asked'||Date.now()<p.starts?'<button class="chip" data-v6="ploff" data-id="'+p.id+'">Call it off</button>':'')+(!API.on&&p.st==='on'?'<button class="chip" data-v6="plskip" data-id="'+p.id+'">Preview: skip to that evening</button>':'')+'</div>';
+  return h+'</div>';}
+function renderPlans(){var el=$('v6plans');if(!el)return;var l=plAll().filter(plShow).sort(function(a,b){return plDue(b)-plDue(a)||a.starts-b.starts;});el.innerHTML=l.length&&!fanOn()?'<h2>My plans</h2>'+l.map(plCard).join(''):'';}
+function sheetPlan(n){var o=AREAS.map(function(a){return '<option value="'+a.id+'"'+(a.id===((CK&&CK.area)||'trapps')?' selected':'')+'>'+esc(a.name)+'</option>';}).join(''),t=new Date(),mx=new Date(+t+90*864e5);
+  sheet('<h2>Make a plan with '+esc(n)+'<button class="xbtn" data-v2="close" aria-label="Close">×</button></h2><p class="lead">When you both say yes, it is a plan. Calling it off before the start is always fine.</p><div class="grid2"><label class="field">Day<input id="plD" type="date" min="'+iso(t)+'" max="'+iso(mx)+'" value="'+iso(nextDow(6))+'"></label><label class="field">Meet at<input id="plT" type="time" value="09:00"></label></div><label class="field">Where<select id="plA">'+o+'</select></label><button class="btn go" data-v6="plsend" data-n="'+esc(n)+'" style="width:100%">Ask '+esc(n)+'</button>');}
+function plSend(n){var d=$('plD').value.split('-'),h=$('plT').value.split(':'),s=new Date(+d[0],d[1]-1,+d[2],+h[0],+h[1]).getTime(),a=$('plA').value;if(!(s>Date.now())||s>Date.now()+90*864e5){toast('Pick a day and time that is still ahead');return;}
+  var t='Want to make it a plan? '+plWhen(s)+', '+areaName(a)+'.';
+  if(API.on){API.req('POST','/v1/plans',{to:pid(n),area:a,starts:s}).then(function(){say(n,t,1);API.post('/v1/messages',{to:pid(n),text:t});sheetThread(n);liveSync();},function(){toast('That did not go through. Try again.');});return;}
+  var p={id:'p'+Date.now(),who:n,area:a,starts:s,st:'asked',mine:1};PL.push(p);plSave();say(n,t,1);renderPlans();sheetThread(n);
+  setTimeout(function(){if(p.st!=='asked'||isBlocked(n))return;p.st='on';plSave();say(n,'It\'s a plan. See you there.',0);renderPlans();if(TH.open===n)sheetThread(n);else toast(n+' said yes (demo)');},2200);}
+function plDo(id,step,ans){var p=(API.on?PLL:PL).filter(function(q){return q.id===id;})[0];if(!p)return;
+  if(API.on){API.req('POST','/v1/plans/'+id,{do:step,answer:ans}).then(function(){if(step==='say')toast('Thanks. That stays between you and Tie In.');liveSync();},function(){toast('It is too late to change that');liveSync();});}
+  if(step==='yes')p.st='on';else if(step==='off')p.st='off';else p.said=ans;
+  if(step!=='say'&&API.on)API.post('/v1/messages',{to:pid(p.who),text:step==='yes'?'It\'s a plan. See you there.':'I have to call it off. Sorry!'});if(step!=='say')say(p.who,step==='yes'?'It\'s a plan. See you there.':'I have to call it off. Sorry!',1);
+  if(!API.on){if(step==='say'){p.theirs=ans==='they'?null:ans==='me'?'they':ans;if(ans==='met')p.ag=1;toast(ans==='they'?'Thanks. It counts if '+p.who+' says nothing for 3 days.':ans==='changed'?'Thanks. That counts for nobody.':'Thanks. '+p.who+' answered too (demo).');}else if(step==='off')toast('Called off. It does not count against you.');plSave();}
+  renderPlans();renderMe();if(TH.open===p.who)sheetThread(p.who);}
+var _sheetThread8=sheetThread;sheetThread=function(n){_sheetThread8(n);var L=$('thL');if(!L||fanOn()||bIndex(n)<1||COACHES.some(function(c){return c.n===n;}))return;var p=plAll().filter(function(q){return q.who===n&&plShow(q);})[0];
+  if(p)L.insertAdjacentHTML('beforebegin',plCard(p));if(!p||plAsk(p)){var h=document.createElement('button');h.className='btn';h.style.cssText='width:100%;margin-top:10px';h.setAttribute('data-v6','plnew');h.setAttribute('data-n',n);h.textContent='Make a plan';$('v2ov').querySelector('.sheet2').appendChild(h);}L.scrollTop=L.scrollHeight;};
+var _openProfile8=openProfile;openProfile=function(i){_openProfile8(i);var b=BEACONS[i],c=$('profile').querySelector('[data-v3="wave"]');if(b&&!b.me&&c)c.insertAdjacentHTML('beforebegin','<button class="chip" data-v6="plnew" data-n="'+esc(b.n)+'">Make a plan</button>');};
+var _renderSess8=renderSess;renderSess=function(){_renderSess8();renderPlans();};
+var _setBlock8=setBlock;setBlock=function(n,on){if(on&&!API.on){PL.forEach(function(p){if(p.who===n&&p.starts>Date.now())p.st='off';});plSave();}_setBlock8(n,on);renderPlans();};
+document.addEventListener('click',function(e){var t=e.target.closest('[data-v6]');if(!t)return;var a=t.getAttribute('data-v6'),n=t.getAttribute('data-n'),id=t.getAttribute('data-id');
+  if(a==='plnew'){$('profile').hidden=true;sheetPlan(n);}else if(a==='plsend')plSend(n);else if(a==='plyes')plDo(id,'yes');else if(a==='ploff')plDo(id,'off');else if(a==='plsay')plDo(id,'say',t.getAttribute('data-k'));
+  else if(a==='again')plAgain(id,t.getAttribute('data-k'));
+  else if(a==='plskip'){PL.forEach(function(p){if(p.id===id)p.starts=Date.now()-8*PLH;});plSave();closeOv();setTab('people');renderPlans();$('p-people').scrollTop=0;}});
+(function(){var c=$('v2cond');if(c&&!$('v6plans')){var d=document.createElement('div');d.id='v6plans';c.parentNode.insertBefore(d,c);}})();
+
 function v4init(){var vs=$('v2sess');if(vs&&!$('v4today')){var td=document.createElement('div');td.id='v4today';vs.parentNode.insertBefore(td,vs.nextSibling);}
   var pc=$('p-coach');if(pc&&!$('v4coach')){var d=document.createElement('div');d.id='v4coach';var sn=pc.querySelector('.subnav');pc.insertBefore(d,sn?sn.nextSibling:pc.firstChild);
     var hs=pc.querySelectorAll(':scope > h2');if(hs[0])hs[0].textContent='Video review';if(hs[1]){hs[1].hidden=true;var ul=pc.querySelector(':scope > ul.rules');if(ul)ul.hidden=true;}}
@@ -3888,8 +4162,9 @@ function demoSeed(){if(!ME.name){ME.name='Jack';ME.lead='5.8';ME.years='3 to 10 
   if(!ckActive())CK={area:'trapps',st:'Looking for a partner, leading 5.6 to 5.8',until:Date.now()+3*36e5,vis:'all'};}
 function init(){var day=document.createElement('div');day.id='v2day';var pp=$('p-people');if(pp)pp.appendChild(day);
   if(DEMO)demoSeed();
-  v3init();v4init();applyCheck();try{renderCrew();}catch(_){ }
+  v3init();v4init();v6init();applyCheck();try{renderCrew();}catch(_){ }
   all();loadWx();onTab(S.tab||'people');
+  if(SET.fan)setTab('coach');
   if(!SET.onboarded&&!DEMO)onboard(0);
   setInterval(function(){if((S.tab||'people')==='people'){renderCond();renderDay();if(CK&&!ckActive()){CK=null;LS.set('tiein-checkin',null);renderCheck();}}},60000);
   try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});}catch(_){}}

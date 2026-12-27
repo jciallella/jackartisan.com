@@ -3,14 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tie In: see who's on the rock</title>
+<title>Tie In: where climbers connect</title>
 <meta name="claude:search" content="Landing page for Tie In, a social climbing app that starts in the Gunks, New York. Shows the live app in a phone frame, features, illustrated sights, pricing and how to put it on a phone. Dark night-ridge sections alternate with light panels.">
-<meta name="description" content="Tie In shows who is climbing where, helps you find a partner you can trust, and puts the whole ridge in your pocket. Starting in the Gunks, New York.">
+<meta name="description" content="Tie In connects climbers. See who is at the crag, find a partner you can count on, and make a plan. Starting in the Gunks, New York.">
 <meta name="theme-color" content="#04080f">
-<meta property="og:title" content="Tie In: see who's on the rock">
-<meta property="og:description" content="The social climbing app that starts in the Gunks. Check in, find a partner, know the place.">
-<meta property="og:image" content="https://jackartisan.com/tie-in/img/og.jpg">
-<meta property="og:url" content="https://jackartisan.com/tie-in/">
+<meta property="og:title" content="Tie In: where climbers connect">
+<meta property="og:description" content="The social climbing app that starts in the Gunks. See who's there, find a partner, make a plan.">
+<meta property="og:image" content="https://jackartisan.com/tie-in/img/og.jpg?v=2">
 <link rel="icon" href="app/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="app/icons/apple-touch-icon.png">
 <link rel="stylesheet" href="site.css">
@@ -19,7 +18,7 @@
 
 <div class="nav"><div class="wrap">
   <a class="brand" href="#top"><img src="app/icons/mark.svg" alt="">TIE <b>IN</b></a>
-  <nav aria-label="Sections"><a href="#people">People</a><a href="#atlas">The Atlas</a><a href="#everywhere">Everywhere</a><a href="#pricing">Pricing</a><a href="#wood">Wood shop</a></nav>
+  <nav aria-label="Sections"><a href="#people">People</a><a href="#trust">Trust</a><a href="#atlas">The Atlas</a><a href="#everywhere">Everywhere</a><a href="#pricing">Pricing</a><a href="#wood">Wood shop</a></nav>
   <a class="btn amber" href="app/index.html">Open the app</a>
 </div></div>
 
@@ -27,7 +26,7 @@
 .hero{position:relative;overflow:hidden;padding:72px 0 88px}
 .hero .rings{position:absolute;right:-12%;top:-24%;width:min(1100px,120vw);opacity:.5;pointer-events:none}
 .hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:56px;align-items:center}
-.hero h1{font-size:clamp(46px,7.4vw,92px);font-weight:700;color:#fff;margin:18px 0 0}
+.hero h1{font-size:clamp(min(46px,11.6vw),6.2vw,76px);font-weight:700;color:#fff;margin:18px 0 0}
 .hero .lede{color:var(--mist)}
 .hero .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
 .hero .facts{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:30px;padding:0;list-style:none;font:600 15.5px var(--text);color:#cfe3ef}
@@ -42,13 +41,13 @@
   <div class="wrap">
     <div>
       <div class="coords">41.7445° N, 74.1765° W. The Gunks, New York.</div>
-      <h1>See who's on the rock.</h1>
-      <p class="lede">Tie In shows who is climbing where, helps you find a partner you can trust, and puts the whole ridge in your pocket.</p>
+      <h1>Where climbers connect.</h1>
+      <p class="lede">See who's at the crag, find a partner you can count on, and make a plan. The whole ridge comes along in 3D.</p>
       <div class="cta"><a class="btn amber" href="app/index.html">Open the app</a><a class="btn line" href="#get">Put it on your phone</a></div>
       <ul class="facts"><li>Free to use</li><li>iPhone and Android</li><li>No account needed to try it</li></ul>
     </div>
     <div>
-      <div class="phone"><div class="glass"><iframe src="app/index.html#demo" title="Tie In running live. You can tap around." loading="lazy"></iframe><img src="img/screens/today.jpg" alt="Tie In's Today screen with conditions at the Trapps and a check-in card" width="780" height="1688"></div></div>
+      <div class="phone"><div class="glass"><iframe src="app/index.html#demo" title="Tie In running live. You can tap around." loading="lazy"></iframe><img src="img/screens/people.jpg" alt="Tie In's Today screen: demo climbers on the ridge now, with how often each one answers and shows up" width="780" height="1688"></div></div>
       <p class="live">This is the real app, running. The other climbers are demo profiles.</p>
     </div>
   </div>
@@ -82,6 +81,35 @@
       <figure><div class="phone"><div class="glass"><img src="img/screens/report.jpg" alt="The report sheet with reasons to pick from" loading="lazy" width="780" height="1688"></div></div>
         <figcaption><h3>Report and block, built in.</h3><p>Anyone can be reported or blocked in two taps. A blocked climber can't see you or message you.</p></figcaption></figure>
     </div>
+  </div>
+</section>
+
+<style>
+.trust{padding-top:0}
+.trust .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:64px;align-items:center}
+.trust dl{margin:32px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:26px 34px}
+.trust dl div{border-top:3px solid var(--amber);padding-top:14px}
+.trust dt{font:700 26px/1.15 var(--display);color:var(--ink)}
+.trust dd{margin:8px 0 0;font-size:17px;color:#3d4b57}
+.trust .also{margin-top:30px;padding-top:20px;border-top:1px solid #d3dbd6;font-size:17px;color:#3d4b57}
+.trust .also b{color:var(--ink)}
+@media (max-width:860px){.trust .wrap{grid-template-columns:1fr;gap:36px}.trust .phone{max-width:260px;margin-inline:auto}}
+@media (max-width:520px){.trust dl{grid-template-columns:1fr}}
+</style>
+<section class="trust light" id="trust">
+  <div class="wrap">
+    <div>
+      <h2>Know who you can count on.</h2>
+      <p class="lede">You're planning a day around someone you haven't met. Their profile tells you what other climbers found.</p>
+      <dl>
+        <div><dt>Do they answer?</dt><dd>How often they reply, and how fast. A no counts as an answer.</dd></div>
+        <div><dt>Do they show up?</dt><dd>You both agree on a day. Afterwards each of you says what happened.</dd></div>
+        <div><dt>Would you go again?</dt><dd>One tap after a day you both kept. Only the yeses show.</dd></div>
+        <div><dt>What do they climb?</dt><dd>Photos and short clips on their profile, tagged with the climb.</dd></div>
+      </dl>
+      <p class="also"><b>Want to learn from someone?</b> Real coaches aren't in yet. The app has sample ones, so you can see how booking would work.</p>
+    </div>
+    <div class="phone"><div class="glass"><img src="img/screens/trust.jpg" alt="Sam's demo profile: 96 percent get an answer, usually within an hour, showed up 11 of 12 times, and 9 people would climb with them again" loading="lazy" width="780" height="1688"></div></div>
   </div>
 </section>
 
@@ -207,11 +235,11 @@
 </style>
 <section class="price light" id="pricing">
   <div class="wrap">
-    <h2>Free to climb together. Pay to go further.</h2>
+    <h2>Free to connect. Pay to go further.</h2>
     <p class="lede">The social side is free. Pay once for no-signal tools, or yearly for a coach.</p>
     <div class="cols">
       <div class="col"><div class="tag">Tie In</div><div class="amt">Free</div><p>Everything you need to find people and know the place.</p>
-        <ul><li>See who's on the ridge, and check in</li><li>Partner board, profiles and messages</li><li>Your crew, with report and block</li><li>The 3D atlas, routes and sights</li><li>Conditions, sunset and crowd levels</li><li>Logbook, to-do list, Quest and a free week of Coach</li><li>Search any crag</li></ul></div>
+        <ul><li>See who's on the ridge, and check in</li><li>Partner board, profiles, messages and plans</li><li>Who answers, who shows up, who gets asked back</li><li>Your crew, with report and block</li><li>The 3D atlas, routes and sights</li><li>Conditions, sunset and crowd levels</li><li>Logbook, to-do list, Quest and a free week of Coach</li><li>Search any crag</li></ul></div>
       <div class="col summit"><div class="tag">Tie In Summit</div><div class="amt">$19.99</div><p>Once. No subscription.</p>
         <ul><li>Offline maps for days with no signal</li><li>Real GPS tracking for your climb day</li><li>Full climb lists outside the Gunks, from open data</li></ul></div>
       <div class="col summit"><div class="tag">Tie In Coach</div><div class="amt">$49</div><p>A year. Cancel any time.</p>
@@ -297,6 +325,8 @@
     <details><summary>Is it really free?</summary><p>Yes. Check-ins, the partner board, profiles, the map, routes, sights, conditions and your logbook are free. Tie In Coach is $49 a year. It includes Summit. On its own, Tie In Summit is a one-time $19.99 for offline maps, GPS tracking and full climb lists outside the Gunks.</p></details>
     <details><summary>Is Tie In a guidebook?</summary><p>No. It shows names, grades and where things are, plus photos and notes from other climbers, which can be wrong. It does not replace a guidebook's topos and pitch-by-pitch descriptions. Carry one.</p></details>
     <details><summary>Who can see where I am?</summary><p>Nobody, until you check in. Checking in shows your name, your status and the crag you picked, until the time you set. Ghost mode hides you even then. You can also check in for your crew only. In this preview nothing you enter leaves your phone, and the other climbers are demo profiles.</p></details>
+    <details><summary>How do I know someone will show up?</summary><p>Look at their profile. It shows how often they answer, how often they turned up for a plan, and how many people would climb with them again. It comes from other climbers, so nobody can write it about themselves. New climbers show as New until there is enough to go on. It says who turns up, not who climbs safely, so still run the ground checks. In this preview the numbers on demo climbers are made up.</p></details>
+    <details><summary>Can I book a real coach?</summary><p>Not yet. The coaches in the preview are samples, so you can see how it would work. Nothing is booked or charged.</p></details>
     <details><summary>What if someone is a problem?</summary><p>Open their profile or your messages and tap Report or block. A blocked climber can't see you, message you or join your sessions. Before a first climb with anyone new, run the six ground checks in the app.</p></details>
     <details><summary>Does it work with no signal?</summary><p>Once you've opened it, the app itself stays on your phone. Summit adds the saved Gunks map, sights and routes.</p></details>
     <details><summary>Where does the information come from?</summary><p>The forecast is from the National Weather Service. Most climbs come from OpenBeta, an open climbing database. For the Trapps and Near Trapps we add names, grades and protection notes from the graded list in the guidebook Gunks Climbing (Salo, Fracchia and Ratkowski, Wolverine Publishing), which we own. We take no descriptions or pictures from it, and Tie In is not connected to the book. Climbers add what is still missing. Names and grades can be wrong. The 3D map is built from public USGS data: elevation, lakes, streams, roads, state park trails, and the satellite and topo pictures. Trails and carriage roads on the Mohonk lands are © OpenStreetMap contributors, used under the Open Database License. Markers are approximate.</p></details>
@@ -310,7 +340,7 @@
 <footer><div class="wrap">
   <a class="brand" href="#top"><img src="app/icons/mark.svg" alt="">TIE <b>IN</b></a>
   <nav aria-label="Footer"><a href="app/index.html">Open the app</a><a href="support.html">Support</a><a href="press.html">Press kit</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://jackartisan.com">Jack Artisan</a></nav>
-  <div>Climb together.</div>
+  <div>Where climbers connect.</div>
 </div></footer>
 
 <script>
@@ -318,6 +348,11 @@
   function step(d){var f=rail.querySelector('figure');rail.scrollBy({left:d*((f?f.offsetWidth:400)+16),behavior:'smooth'});}
   document.getElementById('sPrev').onclick=function(){step(-1);};document.getElementById('sNext').onclick=function(){step(1);};
   rail.addEventListener('keydown',function(e){if(e.key==='ArrowRight'){step(1);e.preventDefault();}else if(e.key==='ArrowLeft'){step(-1);e.preventDefault();}});})();
+</script>
+<script>
+/* The phone at the top opens on the climbers, not the weather. */
+(function(){var f=document.querySelector('.hero iframe');if(!f)return;function go(n){try{var d=f.contentDocument,p=d.querySelector('#p-people'),c=d.querySelector('#crew');if(p&&c&&c.children.length){p.scrollTop+=c.getBoundingClientRect().top-p.getBoundingClientRect().top-110;return;}}catch(e){return;}if(n<20)setTimeout(function(){go(n+1);},250);}
+f.addEventListener('load',function(){setTimeout(function(){go(0);},900);});})();
 </script>
 </body>
 </html>

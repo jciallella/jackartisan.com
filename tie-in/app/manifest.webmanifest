@@ -1,7 +1,7 @@
 {
   "name": "Tie In",
   "short_name": "Tie In",
-  "description": "See who is on the rock, find a partner, and know the place. Starting in the Gunks.",
+  "description": "Where climbers connect. See who is at the crag, find a partner you can count on, and make a plan. Starting in the Gunks.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
