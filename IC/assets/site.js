@@ -140,19 +140,37 @@ near($('#bay3d'), async () => {
   } catch (e) { ld.style.opacity = 0; hint.textContent = '3D needs a browser with WebGL.'; }
 }, '500px');
 
-/* ---------- sign-up: only shown once config.js has an address to send to ---------- */
+/* ---------- sign-up: the list is kept by our own small service (listEndpoint in config.js), Jack gets a note through FormSubmit ---------- */
 {
-  const url = (window.IC_CONFIG || {}).signupEndpoint;
-  if (url) {
-    $('#signup').innerHTML = `<p class="lead" style="margin-inline:auto">Playtest invites go to the list first.</p><form class="sign"><input type="email" name="email" required autocomplete="email" placeholder="Your email" aria-label="Your email"><input type="hidden" name="_subject" value="Dawnline playtest sign-up"><input type="hidden" name="_template" value="table"><input type="hidden" name="_captcha" value="false"><input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="btn">Join the list</button><span class="ok" role="status"></span></form>`;
-    $('.sign').onsubmit = async (e) => {
-      e.preventDefault(); const f = e.target, ok = $('.ok', f), b = $('button', f); b.disabled = true; ok.textContent = 'Sending…';
+  const C = window.IC_CONFIG || {}, url = C.listEndpoint, note = C.signupEndpoint, box = $('#signup');
+  const from = (new URLSearchParams(location.search).get('from') || '').replace(/[^a-z0-9_-]/gi, '').slice(0, 24);
+  if (url && box) {
+    box.innerHTML = `<p class="lead" style="margin-inline:auto">Playtest invites go to the list first.</p><form class="sign" novalidate><fieldset class="pick"><legend>What should we write to you about?</legend><label><input type="checkbox" name="topics" value="playtest"><span>Playtest nights</span></label><label><input type="checkbox" name="topics" value="news"><span>Big news</span></label><label><input type="checkbox" name="topics" value="weekend"><span>Bonus weekends</span></label></fieldset><input type="email" name="email" required autocomplete="email" placeholder="Your email" aria-label="Your email"><input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="btn">Join the list</button><span class="ok" role="status"></span></form><p class="fine">Leave any time. We never sell or share your address. <a href="privacy.html">Privacy</a></p>`;
+    const f = $('.sign', box), ok = $('.ok', f), b = $('button', f);
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      const topics = [...f.querySelectorAll('[name=topics]:checked')].map((x) => x.value), mail = f.email.value.trim();
+      if (!topics.length) { ok.textContent = 'Pick at least one thing to hear about.'; f.querySelector('[name=topics]').focus(); return; }
+      if (!f.email.checkValidity() || !mail) { ok.textContent = 'That email address does not look right.'; f.email.focus(); return; }
+      b.disabled = true; ok.textContent = 'Sending…';
       try {
-        const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(f))) });
-        const d = await r.json().catch(() => ({})); if (!r.ok || String(d.success) !== 'true') throw 0;
-        f.reset(); ok.textContent = "You're on the list. We'll write when the playtest opens.";
-      } catch (_) { ok.textContent = 'That did not go through. Try again in a minute.'; }
-      b.disabled = false;
+        const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: mail, topics, website: f.website.value, source: from || 'front' }) });
+        const d = await r.json().catch(() => ({}));
+        if (r.status === 429) { ok.textContent = 'That is a lot of sign-ups from one place. Try again tomorrow.'; b.disabled = false; return; }
+        if (d.why === 'email') { ok.textContent = 'That email address does not look right.'; b.disabled = false; return; }
+        if (!r.ok || !d.ok) throw 0;
+        if (note && !f.website.value) fetch(note, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ email: mail, wants: topics.join(', '), _subject: 'Dawnline sign-up', _template: 'table', _captcha: 'false' }) }).catch(() => {});
+        thanks();
+      } catch (_) { ok.textContent = 'That did not go through. Try again in a minute.'; b.disabled = false; }
     };
+    /* The player's own phone or app sends the message, never we */
+    function thanks() {
+      const link = 'https://jackartisan.com/IC/?from=friend', msg = `Dawnline: three armies, six maps, free on PC. Join the list so we get into the playtest together: ${link}`;
+      const phone = /Android|iPhone|iPad/i.test(navigator.userAgent), sep = /iPhone|iPad/i.test(navigator.userAgent) ? '&' : '?';
+      box.innerHTML = `<h3 class="yes" tabindex="-1">You're on the list.</h3><p class="lead" style="margin-inline:auto">Three armies need squads. Bring yours.</p><div class="squad">${phone ? `<a class="btn" href="sms:${sep}body=${encodeURIComponent(msg)}">Text a friend</a>` : ''}<button class="btn${phone ? ' alt' : ''}" data-copy>Copy the invite</button>${navigator.share ? '<button class="btn alt" data-share>Share</button>' : ''}</div><p class="ok" role="status"></p>`;
+      const st = $('.ok', box); $('.yes', box).focus({ preventScroll: true });
+      $('[data-copy]', box).onclick = async () => { try { await navigator.clipboard.writeText(msg); st.textContent = 'Copied. Paste it to your friends.'; } catch (_) { st.textContent = link; } };
+      const sh = $('[data-share]', box); if (sh) sh.onclick = () => navigator.share({ title: 'Dawnline', text: msg }).catch(() => {});
+    }
   }
 }
