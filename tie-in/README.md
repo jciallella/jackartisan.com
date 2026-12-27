@@ -1,21 +1,16 @@
 # Tie In
 
-A social climbing app with a holographic atlas. It starts with the Shawangunk Ridge ("the Gunks"), New York, and is meant to grow to other areas.
-One self-contained `index.html`. No build step, no server.
+A social climbing app with a 3D map of the Shawangunk Ridge ("the Gunks"), New York. See who is on the rock, find a partner, read the day, log your sends.
 
-## What it does
-- 3D hologram of the ridge: contour, mesh, solid and "Real" (USGS aerial colors) views
-- 12 map layers: crags, boulders, roads, trails, sky lakes, streams and falls, peaks, sights, land managers, geology, lat/long grid, scan beam
-- Wall scan: cliff hologram with route lines by grade
-- 123 climbs with fact sheets, original route sketches and a personal to-do list
-- Crowd estimates per area, a Mountain tab (geology, lakes, timeline) and an Access tab (fees, rules)
-- Coach tab: the bones of "Analyze my climb" (local video, key frames, tag-based feedback)
+- `index.html`, `privacy.html`, `terms.html`, `support.html`, `press.html`: the website.
+- `app/`: the web app (one page, works offline after the first visit). Other climbers, partner posts and messages are demo content until the server is turned on.
 
-## Honest limits
-- Relief is a stylized model, not survey data. Marker, trail and stream positions are approximate.
-- Route sketches are original illustrations, not topos. Not for navigation.
-- Crowd levels are estimates, not visitor counts.
-- Grades follow Mountain Project consensus. Carry a guidebook.
+Built from a separate workspace; do not edit these files by hand.
 
-## Run it
-Open `index.html` in a browser, or host the folder on any static host (GitHub Pages works).
+## Where the data comes from
+- Forecast: National Weather Service.
+- Climbs: OpenBeta open data (CC0), plus names, grades and protection notes for the Trapps and Near Trapps from the graded list in the guidebook Gunks Climbing (Salo, Fracchia and Ratkowski, Wolverine Publishing). Tie In is not connected to the book.
+- Map: U.S. Geological Survey elevation, water, roads, trails and base maps (public domain).
+- `app/terrain/osm_trails.json`: trails and carriage roads on the Mohonk lands, (c) OpenStreetMap contributors, Open Database License 1.0. That file may be shared and reused under the same licence.
+
+Tie In is not a guidebook, and the map is not for navigation.
