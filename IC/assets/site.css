@@ -26,7 +26,8 @@ section{position:relative;padding-block:var(--gap) 0}
 .nav .home{display:flex;align-items:center;gap:14px;text-decoration:none;margin-right:auto}
 .nav .home img:first-child{height:40px;width:auto}.nav .home img:last-child{height:19px;width:auto}
 .nav a.t{font:700 17px RajdhaniIC,Rajdhani,sans-serif;text-decoration:none;color:#d8cfc5;padding:12px 0}
-.nav a.t:hover{color:var(--gold)}.nav .btn{min-height:42px;padding:0 18px;font-size:17px}
+.nav a.t:hover{color:var(--gold)}.nav .btn{min-height:42px;padding:0 18px;font-size:17px;white-space:nowrap}
+@media (min-width:1081px) and (max-width:1260px){.nav{gap:15px}.nav a.t{font-size:16px}.nav .home img:last-child{height:15px}}
 .nav::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:radial-gradient(120px 1px at calc(var(--p,0)*100%) 50%,#fff,var(--gold) 40%,transparent),linear-gradient(90deg,var(--gold) calc(var(--p,0)*100%),transparent 0);opacity:0;transition:opacity .3s}
 .nav.on::after{opacity:.9}
 #menu{display:none}
