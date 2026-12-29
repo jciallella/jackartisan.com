@@ -367,6 +367,7 @@ html:not(.js) .listen { display: none; }
 .entry { align-items: start; margin-top: var(--section); }
 .entry-head { grid-column: 1 / 5; position: sticky; top: var(--stick); }
 .entry .tiles, .entry .player-wrap { grid-column: 5 / -1; }
+.suit { display: block; width: 80px; height: 88px; margin: 0 0 var(--s4) -5px; }
 .glyph { width: 48px; height: 48px; stroke-width: 1; margin: 0 0 var(--s5) calc((var(--ox, 0) + .075) * -2px); } /* 2px lines whose outer edge lands on a whole pixel */
 .entry-head h2 { position: relative; padding-top: var(--s4); }
 .entry-head h2::after { /* dimension line */
@@ -377,6 +378,7 @@ html:not(.js) .listen { display: none; }
 .entry-head > p { margin: var(--s5) 0 0; max-width: 40ch; color: var(--muted); }
 .entry-head .listen { margin-top: var(--s5); }
 /* Spec sheet: label / value rows on hairlines */
+.entry-head .spec { margin-top: var(--s8); }
 .spec { margin: var(--s8) 0 0; border-top: var(--hair); font-size: var(--fs-sm); }
 .spec div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: var(--s4); padding: 10px 0; border-bottom: var(--hair-soft); }
 .spec dt { color: var(--muted); }
